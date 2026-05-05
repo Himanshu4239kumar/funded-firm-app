@@ -1,0 +1,8 @@
+{
+  "name": "FundedFirm-APP",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite",
+  "id": "4ad162ce"
+}
