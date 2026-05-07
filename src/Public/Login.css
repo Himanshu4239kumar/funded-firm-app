@@ -1,0 +1,175 @@
+/* src/auth/Login.css */
+
+.login-page {
+  /* Creating the dark background with subtle glowing gradients */
+  --background: radial-gradient(circle at top left, rgba(74, 35, 35, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at top right, rgba(56, 32, 74, 0.4) 0%, transparent 40%),
+                #0b1014; 
+}
+
+.login-container {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+
+.header-text h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.header-text p {
+  color: #8b9bb4;
+  font-size: 15px;
+  margin-top: 0;
+  margin-bottom: 35px;
+}
+
+/* Custom Input Styling */
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-label {
+  display: block;
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.custom-input {
+  --background: #151a21;
+  --color: #ffffff;
+  --placeholder-color: #64748b;
+  --placeholder-opacity: 1;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 18px;
+  --border-radius: 12px;
+  border: 1px solid #2a3441;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.custom-input.has-error {
+  border-color: #ef4444;
+}
+
+.error-text {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-left: 4px;
+}
+
+.eye-icon {
+  color: #8b9bb4;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* Options Row (Remember Me & Forgot Password) */
+.options-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b9bb4;
+}
+
+.custom-checkbox {
+  --size: 18px;
+  --background: transparent;
+  --border-color: #334155;
+  --border-width: 1px;
+  --border-radius: 4px;
+  --checkmark-color: #22c55e;
+}
+
+.forgot-link {
+  color: #22c55e;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* Buttons */
+.sign-in-btn {
+  --background: linear-gradient(to right, #22c55e, #14b8a6);
+  --color: #000000;
+  --border-radius: 12px;
+  font-weight: bold;
+  font-size: 16px;
+  height: 56px;
+  margin-bottom: 25px;
+  --box-shadow: none;
+}
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #2a3441;
+}
+
+.divider::before { margin-right: 15px; }
+.divider::after { margin-left: 15px; }
+
+/* Google Button */
+.google-btn {
+  --background: #1a222d;
+  --color: #ffffff;
+  --border-radius: 12px;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: #2a3441;
+  font-size: 15px;
+  font-weight: 500;
+  height: 56px;
+  --box-shadow: none;
+}
+
+.google-btn ion-icon {
+  color: #ea4335; /* Google Red */
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+/* Footer Link */
+.signup-footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #8b9bb4;
+  font-size: 14px;
+}
+
+.signup-link {
+  color: #22c55e;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 5px;
+}

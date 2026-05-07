@@ -12,7 +12,7 @@ import {
 
 import { useLocation } from 'react-router-dom';
 import { archiveOutline, archiveSharp, bookmarkOutline, heartOutline, heartSharp, mailOutline, mailSharp, paperPlaneOutline, paperPlaneSharp, trashOutline, trashSharp, warningOutline, warningSharp } from 'ionicons/icons';
-import './Menu.css';
+import './SideMenu.css';
 
 interface AppPage {
   url: string;
@@ -62,7 +62,7 @@ const appPages: AppPage[] = [
 
 const labels = ['Family', 'Friends', 'Notes', 'Work', 'Travel', 'Reminders'];
 
-const Menu: React.FC = () => {
+const SideMenu: React.FC = () => {
   const location = useLocation();
 
   return (
@@ -97,4 +97,4 @@ const Menu: React.FC = () => {
   );
 };
 
-export default Menu;
+export default SideMenu;

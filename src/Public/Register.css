@@ -1,0 +1,193 @@
+/* src/auth/Register.css */
+
+.register-page {
+  /* Dark background with subtle glowing gradients */
+  --background: radial-gradient(circle at top left, rgba(74, 35, 35, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at top right, rgba(56, 32, 74, 0.4) 0%, transparent 40%),
+                #0b1014; 
+}
+
+.register-container {
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+}
+
+.header-text h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.header-text p {
+  color: #8b9bb4;
+  font-size: 15px;
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+/* Custom Input Styling */
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-label {
+  display: block;
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.custom-input {
+  --background: #151a21;
+  --color: #ffffff;
+  --placeholder-color: #64748b;
+  --placeholder-opacity: 1;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+  --border-radius: 12px;
+  border: 1px solid #2a3441;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.custom-input.has-error {
+  border-color: #ef4444;
+}
+
+.error-text {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-left: 4px;
+}
+
+/* Phone Prefix Styles */
+.phone-prefix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  color: #e2e8f0;
+}
+
+.flag-icon {
+  font-size: 18px;
+}
+
+.prefix-text {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.prefix-dropdown-icon {
+  font-size: 14px;
+  color: #8b9bb4;
+}
+
+.vertical-divider {
+  height: 20px;
+  width: 1px;
+  background-color: #2a3441;
+  margin-left: 6px;
+}
+
+/* Checkbox & Terms */
+.terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 25px;
+  margin-top: 10px;
+}
+
+.custom-checkbox {
+  --size: 20px;
+  --background: transparent;
+  --border-color: #334155;
+  --border-width: 1.5px;
+  --border-radius: 6px;
+  --checkmark-color: #22c55e;
+  margin-top: 2px;
+}
+
+.terms-text {
+  color: #8b9bb4;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.terms-link {
+  color: #22c55e;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* Button */
+.sign-up-btn {
+  --background: linear-gradient(to right, #22c55e, #14b8a6);
+  --color: #000000;
+  --border-radius: 12px;
+  font-weight: bold;
+  font-size: 16px;
+  height: 56px;
+  margin-bottom: 20px;
+  --box-shadow: none;
+}
+
+/* Footer Link */
+.signin-footer {
+  text-align: center;
+  margin-top: 15px;
+  color: #8b9bb4;
+  font-size: 14px;
+}
+
+.signin-link {
+  color: #22c55e;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 5px;
+}
+.eye-icon {
+  color: #8b9bb4;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 10;
+}
+/* Password Rules Box */
+.password-rules-box {
+  background: #151a21;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8b9bb4; /* Default gray text */
+  transition: color 0.3s ease;
+}
+
+.rule-item.valid {
+  color: #22c55e; /* Green text when valid */
+}
+
+.rule-icon {
+  font-size: 16px;
+}

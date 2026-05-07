@@ -1,0 +1,107 @@
+/* src/Public/Onboarding.css */
+
+.onboarding-page {
+  --background: #0d131a; /* Dark background matching the design */
+}
+
+/* Container to keep it responsive and centered on large screens */
+.onboarding-container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+
+/* Image Section */
+.hero-image-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.hero-image {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Typography */
+.title {
+  /* Using a fallback stylized font, you can add your custom font-family here */
+  font-family: 'Impact', 'Arial Black', sans-serif; 
+  font-size: 38px;
+  color: white;
+  margin: 10px 0;
+  line-height: 1.2;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  color: #8b9bb4;
+  font-size: 16px;
+  margin-bottom: 30px;
+  line-height: 1.5;
+  padding: 0 10px;
+}
+
+/* Feature List (Fast Approval, etc.) */
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 40px;
+  align-items: center;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a222d;
+  border: 1px solid #2a3441;
+  border-radius: 12px;
+  padding: 14px 20px;
+  color: #e2e8f0;
+  font-size: 16px;
+  width: 100%;
+  max-width: 260px;
+  font-weight: 500;
+}
+
+.feature-icon {
+  margin-right: 12px;
+  font-size: 20px;
+}
+
+.icon-lightning { color: #4ade80; } /* Green */
+.icon-shield { color: #4ade80; }    /* Green */
+.icon-chart { color: #4ade80; }     /* Green */
+
+/* Main Action Button */
+.get-started-btn {
+  --background: linear-gradient(to right, #22c55e, #14b8a6); /* Green to Teal gradient */
+  --color: #000000;
+  --border-radius: 12px;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 25px;
+  height: 60px;
+  --box-shadow: none;
+}
+
+/* Footer Link */
+.footer-link {
+  color: #8b9bb4;
+  text-decoration: none;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #ffffff;
+}
