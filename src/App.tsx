@@ -36,6 +36,7 @@ import Onboarding from './Public/Onboarding';
 import Login from './Public/Login';
 import Register from './Public/Register';
 import SideMenu from './components/SideMenu';
+import Home from './components/Home';
 
 setupIonicReact();
 
@@ -57,6 +58,9 @@ const App: React.FC = () => {
             </Route>
             <Route exact path="/register">
               <Register />
+            </Route>
+            <Route exact path="/home">
+              <Home/>
             </Route>
 
           </IonRouterOutlet>

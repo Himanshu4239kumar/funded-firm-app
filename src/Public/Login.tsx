@@ -6,17 +6,22 @@ import {
   IonInput,
   IonButton,
   IonIcon,
-  IonCheckbox
+  IonCheckbox,
+  useIonToast
 } from '@ionic/react';
 import { eyeOutline, eyeOffOutline, logoGoogle, chevronDownOutline } from 'ionicons/icons';
+import { useHistory } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import axios from 'axios';
 import './Login.css';
 
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [presentToast] = useIonToast();
+  const history = useHistory();
 
-  // Validation Schema using Yup (Email removed, Phone added)
+  // Validation Schema
   const validationSchema = Yup.object({
     phone: Yup.string()
       .matches(/^[6-9][0-9]{9}$/, 'Invalid number. Must be 10 digits and start with 6-9')
@@ -30,14 +35,52 @@ const Login: React.FC = () => {
   // Formik Setup
   const formik = useFormik({
     initialValues: {
-      phone: '', // Changed from email to phone
+      phone: '',
       password: '',
       rememberMe: false
     },
     validationSchema: validationSchema,
-    onSubmit: (values) => {
-      // Yahan aap apna login API call kar sakte hain
-      console.log('Login Form Submitted successfully:', values);
+    onSubmit: async (values, { setSubmitting }) => {
+      try {
+        // Backend API ko call kar rahe hain
+        const response = await axios.post('http://localhost:8090/api/auth/signin', {
+          phone: values.phone,
+          password: values.password
+        });
+
+        // Agar login successful raha aur token mila
+        if (response.data.accessToken) {
+          console.log('Login Success:', response.data);
+
+          // 1. Token aur User data ko LocalStorage mein save karein
+          localStorage.setItem('token', response.data.accessToken);
+          localStorage.setItem('user', JSON.stringify(response.data));
+
+          // 2. Success message dikhayein
+          presentToast({
+            message: 'Welcome back! Login Successful.',
+            duration: 2000,
+            color: 'success',
+            position: 'top'
+          });
+
+          // 3. User ko Home/Dashboard page par redirect karein
+          history.push('/home'); // Dhyan dein: App.tsx me /home ka route hona chahiye
+        }
+      } catch (error: any) {
+        console.error('Login Error:', error);
+        
+        // Error message backend se nikal kar dikhayein
+        const errorMsg = error.response?.data?.message || 'Invalid phone number or password.';
+        presentToast({
+          message: errorMsg,
+          duration: 3000,
+          color: 'danger',
+          position: 'top'
+        });
+      } finally {
+        setSubmitting(false); // Button ko wapas normal state me lane ke liye
+      }
     },
   });
 
@@ -57,7 +100,7 @@ const Login: React.FC = () => {
 
           <form onSubmit={formik.handleSubmit}>
             
-            {/* Phone Number Input (Replaced Email) */}
+            {/* Phone Number Input */}
             <div className="input-group">
               <label className="input-label">Phone Number</label>
               <IonInput
@@ -69,7 +112,6 @@ const Login: React.FC = () => {
                 onIonInput={(e) => formik.setFieldValue('phone', e.detail.value)}
                 onIonBlur={() => formik.setFieldTouched('phone', true)}
               >
-                {/* Custom Prefix Container */}
                 <div slot="start" className="phone-prefix">
                   <span className="flag-icon">🇮🇳</span>
                   <span className="prefix-text">+91</span>
