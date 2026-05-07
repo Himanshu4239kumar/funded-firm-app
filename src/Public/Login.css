@@ -173,3 +173,32 @@
   font-weight: 600;
   margin-left: 5px;
 }
+/* Phone Prefix Styles (Register page se match karne ke liye) */
+.phone-prefix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  color: #e2e8f0;
+}
+
+.flag-icon {
+  font-size: 18px;
+}
+
+.prefix-text {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.prefix-dropdown-icon {
+  font-size: 14px;
+  color: #8b9bb4;
+}
+
+.vertical-divider {
+  height: 20px;
+  width: 1px;
+  background-color: #2a3441;
+  margin-left: 6px;
+}

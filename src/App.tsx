@@ -2,7 +2,6 @@
 import { IonApp, IonRouterOutlet, IonSplitPane, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { Redirect, Route } from 'react-router-dom';
-import Menu from './components/SideMenu';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -36,6 +35,7 @@ import './theme/variables.css';
 import Onboarding from './Public/Onboarding';
 import Login from './Public/Login';
 import Register from './Public/Register';
+import SideMenu from './components/SideMenu';
 
 setupIonicReact();
 
@@ -44,18 +44,21 @@ const App: React.FC = () => {
     <IonApp>
       <IonReactRouter>
         <IonSplitPane contentId="main">
-          <Menu />
+          <SideMenu />
           <IonRouterOutlet id="main">
+            <Route exact path="/">
+              <Redirect to="/onboarding" />
+            </Route>
             <Route exact path="/onboarding">
               <Onboarding />
             </Route>
             <Route exact path="/login">
-          <Login />
-        </Route>
-        <Route exact path="/register"><Register /></Route>
-            <Route exact path="/">
-              <Redirect to="/onboarding" />
+              <Login />
             </Route>
+            <Route exact path="/register">
+              <Register />
+            </Route>
+
           </IonRouterOutlet>
         </IonSplitPane>
       </IonReactRouter>

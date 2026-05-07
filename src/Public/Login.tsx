@@ -8,7 +8,7 @@ import {
   IonIcon,
   IonCheckbox
 } from '@ionic/react';
-import { eyeOutline, eyeOffOutline, logoGoogle } from 'ionicons/icons';
+import { eyeOutline, eyeOffOutline, logoGoogle, chevronDownOutline } from 'ionicons/icons';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import './Login.css';
@@ -16,11 +16,11 @@ import './Login.css';
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
 
-  // Validation Schema using Yup
+  // Validation Schema using Yup (Email removed, Phone added)
   const validationSchema = Yup.object({
-    email: Yup.string()
-      .email('Please enter a valid email address')
-      .required('Email is required'),
+    phone: Yup.string()
+      .matches(/^[6-9][0-9]{9}$/, 'Invalid number. Must be 10 digits and start with 6-9')
+      .required('Phone number is required'),
     password: Yup.string()
       .min(6, 'Password must be at least 6 characters')
       .required('Password is required'),
@@ -30,14 +30,14 @@ const Login: React.FC = () => {
   // Formik Setup
   const formik = useFormik({
     initialValues: {
-      email: '',
+      phone: '', // Changed from email to phone
       password: '',
       rememberMe: false
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
       // Yahan aap apna login API call kar sakte hain
-      console.log('Form Submitted successfully:', values);
+      console.log('Login Form Submitted successfully:', values);
     },
   });
 
@@ -57,20 +57,28 @@ const Login: React.FC = () => {
 
           <form onSubmit={formik.handleSubmit}>
             
-            {/* Email Input */}
+            {/* Phone Number Input (Replaced Email) */}
             <div className="input-group">
-              <label className="input-label">Email Address</label>
+              <label className="input-label">Phone Number</label>
               <IonInput
-                className={`custom-input ${formik.touched.email && formik.errors.email ? 'has-error' : ''}`}
-                type="email"
-                placeholder="Enter your email"
-                name="email"
-                value={formik.values.email}
-                onIonInput={(e) => formik.setFieldValue('email', e.detail.value)}
-                onIonBlur={() => formik.setFieldTouched('email', true)}
-              />
-              {formik.touched.email && formik.errors.email ? (
-                <div className="error-text">{formik.errors.email}</div>
+                className={`custom-input ${formik.touched.phone && formik.errors.phone ? 'has-error' : ''}`}
+                type="tel"
+                placeholder="Enter your phone"
+                name="phone"
+                value={formik.values.phone}
+                onIonInput={(e) => formik.setFieldValue('phone', e.detail.value)}
+                onIonBlur={() => formik.setFieldTouched('phone', true)}
+              >
+                {/* Custom Prefix Container */}
+                <div slot="start" className="phone-prefix">
+                  <span className="flag-icon">🇮🇳</span>
+                  <span className="prefix-text">+91</span>
+                  <IonIcon icon={chevronDownOutline} className="prefix-dropdown-icon" />
+                  <div className="vertical-divider"></div>
+                </div>
+              </IonInput>
+              {formik.touched.phone && formik.errors.phone ? (
+                <div className="error-text">{formik.errors.phone}</div>
               ) : null}
             </div>
 
