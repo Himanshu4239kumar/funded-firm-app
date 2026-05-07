@@ -12,6 +12,7 @@ import { chevronDownOutline, eyeOutline, eyeOffOutline, ellipseOutline, checkmar
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import './Register.css';
+import axios from 'axios';
 
 const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -60,9 +61,9 @@ const Register: React.FC = () => {
       agreeTerms: false
     },
     validationSchema: validationSchema,
-    onSubmit: (values) => {
-      console.log('Registration Data Submitted:', values);
-      // API call idhar aayegi
+    onSubmit: async (values) => {
+      const response = await axios.post('http://localhost:8090/api/auth/signup', values)
+      console.log(response)
     },
   });
 
