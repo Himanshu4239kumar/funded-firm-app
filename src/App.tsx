@@ -37,6 +37,9 @@ import Login from './Public/Login';
 import Register from './Public/Register';
 import SideMenu from './components/SideMenu';
 import Home from './components/Home';
+import Accounts from './components/challenges/Accounts';
+import BillingDetails from './components/challenges/BillingDetails';
+import PaymentPage from './components/challenges/PaymentPage';
 
 setupIonicReact();
 
@@ -60,7 +63,16 @@ const App: React.FC = () => {
               <Register />
             </Route>
             <Route exact path="/home">
-              <Home/>
+              <Home />
+            </Route>
+            <Route exact path="/buy-challenge">
+              <Accounts />
+            </Route>
+            <Route exact path="/billing">
+              <BillingDetails />
+            </Route>
+            <Route exact path="/payment">
+              <PaymentPage />
             </Route>
 
           </IonRouterOutlet>

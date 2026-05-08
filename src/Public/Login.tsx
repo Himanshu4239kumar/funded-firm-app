@@ -42,35 +42,33 @@ const Login: React.FC = () => {
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        // Backend API ko call kar rahe hain
         const response = await axios.post('http://localhost:8090/api/auth/signin', {
-          phone: values.phone,
+          username: values.phone,
           password: values.password
         });
 
-        // Agar login successful raha aur token mila
         if (response.data.accessToken) {
           console.log('Login Success:', response.data);
 
-          // 1. Token aur User data ko LocalStorage mein save karein
           localStorage.setItem('token', response.data.accessToken);
           localStorage.setItem('user', JSON.stringify(response.data));
 
-          // 2. Success message dikhayein
           presentToast({
             message: 'Welcome back! Login Successful.',
-            duration: 2000,
+            duration: 1000, // 1 second ka message
             color: 'success',
             position: 'top'
           });
 
-          // 3. User ko Home/Dashboard page par redirect karein
-          history.push('/home'); // Dhyan dein: App.tsx me /home ka route hona chahiye
+          // Redirect Logic: 1 second baad force redirect karega
+          setTimeout(() => {
+             // Agar history.push fail ho raha hai, toh hum seedha window object use karke redirect karenge
+             window.location.href = '/buy-challenge"';
+          }, 1000); 
         }
       } catch (error: any) {
         console.error('Login Error:', error);
         
-        // Error message backend se nikal kar dikhayein
         const errorMsg = error.response?.data?.message || 'Invalid phone number or password.';
         presentToast({
           message: errorMsg,
@@ -79,7 +77,7 @@ const Login: React.FC = () => {
           position: 'top'
         });
       } finally {
-        setSubmitting(false); // Button ko wapas normal state me lane ke liye
+        setSubmitting(false);
       }
     },
   });

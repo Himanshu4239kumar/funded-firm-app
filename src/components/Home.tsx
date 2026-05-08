@@ -5,10 +5,11 @@ import {
   IonContent,
   IonIcon
 } from '@ionic/react';
-import {
-  menuOutline,
-  notificationsOutline,
-  bagHandleOutline,
+import { useHistory } from 'react-router-dom'; 
+import { 
+  menuOutline, 
+  notificationsOutline, 
+  bagHandleOutline, 
   chevronDownOutline,
   pulseOutline, // For equity
   trendingUpOutline, // For P&L
@@ -25,6 +26,8 @@ import './Home.css';
 const Home: React.FC = () => {
   const [userName, setUserName] = useState('Trader');
   const [greeting, setGreeting] = useState('Good evening');
+  const history = useHistory(); 
+
   useEffect(() => {
     // 1. Dynamic Greeting based on time
     const hour = new Date().getHours();
@@ -32,36 +35,26 @@ const Home: React.FC = () => {
     else if (hour < 18) setGreeting('Good afternoon');
     else setGreeting('Good evening');
 
-    // 2. Fetch User Name from LocalStorage
+    // 2. Fetch User Name from LocalStorage (Jo login se save hua tha)
     const userDataStr = localStorage.getItem('user');
-
     if (userDataStr) {
       const userData = JSON.parse(userDataStr);
-      console.log("User Data in Home:", userData); // Inspect > Console me check karne ke liye
-
-      // Agar firstName available hai
       if (userData.firstName) {
-        // Naam ka pehla akshar Capital karne ke liye (e.g., himanshu -> Himanshu)
-        const capitalizedName = userData.firstName.charAt(0).toUpperCase() + userData.firstName.slice(1);
-        setUserName(capitalizedName);
-      }
-      // Agar kisi wajah se firstName na mile, par username ho
-      else if (userData.username) {
-        setUserName(userData.username);
+        setUserName(userData.firstName);
       }
     }
-  }, []); F
+  }, []);
 
   return (
     <IonPage>
       <IonContent className="home-page" scrollY={true}>
-
+        
         {/* Top Header */}
         <div className="top-header">
           <div className="icon-btn">
             <IonIcon icon={menuOutline} />
           </div>
-
+          
           <div className="account-selector">
             Select Account <IonIcon icon={chevronDownOutline} />
           </div>
@@ -84,7 +77,7 @@ const Home: React.FC = () => {
 
         {/* 2x2 Stats Grid */}
         <div className="stats-grid">
-
+          
           {/* Equity Card */}
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark">
@@ -153,9 +146,11 @@ const Home: React.FC = () => {
           <IonIcon icon={personOutline} className="nav-icon" />
           <span>Account</span>
         </button>
-
+        
         {/* Floating Center Button */}
-        <div className="center-fab">
+        <div className="center-fab"
+          onClick={() => history.push('/buy-challenge')} 
+          style={{ cursor: 'pointer' }}>
           <IonIcon icon={addOutline} />
         </div>
 

@@ -1,0 +1,262 @@
+/* src/components/challenges/Accounts.css */
+
+/* Achha font add kiya gaya hai (Inter/Roboto) */
+.accounts-page {
+  --background: #060b0f;
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header Override */
+.custom-header {
+  --background: #0b1014;
+  --border-color: transparent;
+}
+.header-title {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+/* Stepper */
+.stepper-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #0b1014;
+  border-bottom: 1px solid #151a21;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+}
+
+.step-item.active {
+  color: #ffffff;
+}
+
+.step-icon-wrapper {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-divider {
+  width: 20px;
+  height: 2px;
+  background-color: #22c55e;
+  margin-top: -15px;
+}
+.step-divider.inactive {
+  background-color: #2a3441;
+}
+
+/* Main Content Container */
+.challenge-container {
+  padding: 20px;
+  padding-bottom: 80px; 
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  margin-top: 25px;
+  color: #e2e8f0;
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+/* Custom Chips (Buttons for selection) */
+.chip-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.custom-chip {
+  background: transparent;
+  border: 1px solid #2a3441;
+  color: #8b9bb4;
+  padding: 12px 24px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 500;
+  position: relative;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.custom-chip.active {
+  background: #52b788; 
+  border-color: #52b788;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(82, 183, 136, 0.3);
+}
+
+.platform-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #52b788;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+/* Radio Option (Only Monthly left) */
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.custom-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #52b788;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.custom-radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #52b788;
+  border-radius: 50%;
+}
+
+/* Cards (Price, Summary, Rules) */
+.dark-card {
+  background: #0b1014;
+  border: 1px solid #1a222d;
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.price-display {
+  text-align: center;
+  margin: 15px 0;
+}
+
+/* Yahan Price ke upar wale text ko WHITE aur BOLD kiya gaya hai */
+.price-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff; 
+  margin-bottom: 12px;
+}
+
+.old-price {
+  text-decoration: line-through;
+  color: #64748b;
+  font-size: 26px;
+  margin-right: 12px;
+  font-weight: 500;
+}
+
+.new-price {
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.crypto-icons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+.crypto-circle {
+  width: 26px;
+  height: 26px;
+  background: #22c55e;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  color: white;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-outline, .btn-solid {
+  flex: 1;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.btn-outline {
+  border: 1px solid #52b788;
+  color: #52b788;
+  background: transparent;
+}
+
+.btn-solid {
+  background: #52b788;
+  color: #ffffff;
+  border: none;
+}
+
+/* Order Summary & Challenge Info */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 15px;
+}
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label { color: #e2e8f0; font-weight: 500; }
+.info-value { color: #ffffff; font-weight: bold; }
+
+/* Floating Help Button */
+.fab-help {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1a222d;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  z-index: 100;
+  border: 1px solid #2a3441;
+}

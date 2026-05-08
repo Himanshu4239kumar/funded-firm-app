@@ -1,0 +1,194 @@
+/* src/components/challenges/PaymentPage.css */
+
+.payment-page {
+  --background: #060b0f;
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header & Stepper Reused */
+.custom-header {
+  --background: #0b1014;
+  --border-color: transparent;
+}
+.header-title {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.stepper-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #0b1014;
+  border-bottom: 1px solid #151a21;
+}
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #64748b; }
+.step-item.active { color: #ffffff; }
+.step-icon-wrapper { font-size: 20px; margin-bottom: 2px; }
+.step-label { font-size: 12px; font-weight: 600; }
+.step-divider { width: 20px; height: 2px; background-color: #22c55e; margin-top: -15px; }
+
+/* Main Container */
+.payment-container {
+  padding: 20px;
+  padding-bottom: 80px;
+}
+
+/* Challenge Summary Card */
+.summary-card {
+  background: #0b1014;
+  border: 1px solid #1a222d;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.summary-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+}
+
+.coupon-text {
+  font-size: 14px;
+  color: #8b9bb4;
+  cursor: pointer;
+  margin: 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.product-name {
+  font-size: 15px;
+  color: #8b9bb4;
+}
+
+.product-price {
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.divider-line {
+  height: 1px;
+  background-color: #1a222d;
+  margin: 15px 0;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.total-label {
+  font-size: 20px;
+  font-weight: 500;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-icon {
+  color: #8b9bb4;
+  font-size: 18px;
+}
+
+.total-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #22c55e; /* Green color exactly like screenshot */
+}
+
+/* Payment Methods Section */
+.payment-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  background: transparent;
+  color: #8b9bb4;
+  border: none;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.payment-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+}
+
+.payment-method-btn {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  background: #0b1014;
+  border: 1px solid #1a222d;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.payment-method-btn:hover, .payment-method-btn:active {
+  border-color: #52b788;
+  background: #0f161c;
+}
+
+.method-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Floating Help Button */
+.fab-help {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1a222d;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  z-index: 100;
+  border: 1px solid #2a3441;
+}

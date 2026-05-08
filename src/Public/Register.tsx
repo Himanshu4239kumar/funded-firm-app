@@ -61,9 +61,27 @@ const Register: React.FC = () => {
       agreeTerms: false
     },
     validationSchema: validationSchema,
-    onSubmit: async (values) => {
-      const response = await axios.post('http://localhost:8090/api/auth/signup', values)
-      console.log(response)
+    onSubmit: async (values, { setSubmitting }) => {
+      try {
+        // NAYA CODE: Backend ke format se match karne ke liye 'phone' ko 'username' mein badla
+        const apiData = {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          username: values.phone, // 👈 Yahan Jadoo hua hai (phone ko username bana diya)
+          password: values.password
+        };
+
+        const response = await axios.post('http://localhost:8090/api/auth/signup', apiData);
+        console.log('Registration Success:', response.data);
+        
+        // Success alert or redirect here (pichle messages me jo code diya tha)
+        
+      } catch (error) {
+        console.error('Registration Error:', error);
+      } finally {
+        setSubmitting(false);
+      }
     },
   });
 

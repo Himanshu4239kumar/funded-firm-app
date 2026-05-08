@@ -1,0 +1,280 @@
+/* src/components/challenges/BillingDetails.css */
+
+/* Achha font add kiya gaya hai (Inter/Roboto) */
+.billing-page {
+  --background: #060b0f;
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header Override */
+.custom-header {
+  --background: #0b1014;
+  --border-color: transparent;
+}
+.header-title {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+/* Stepper */
+.stepper-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #0b1014;
+  border-bottom: 1px solid #151a21;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+}
+
+.step-item.active {
+  color: #ffffff;
+}
+
+.step-icon-wrapper {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-divider {
+  width: 20px;
+  height: 2px;
+  background-color: #22c55e;
+  margin-top: -15px;
+}
+.step-divider.inactive {
+  background-color: #2a3441;
+}
+
+/* Main Billing Card */
+.billing-container {
+  padding: 20px;
+  padding-bottom: 80px;
+}
+
+.billing-card {
+  background: #0b1014;
+  border: 1px solid #1a222d;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+/* Back Button & Title Header */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid #1a222d;
+  padding-bottom: 15px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: #8b9bb4;
+  border: none;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Custom Form Inputs */
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 13px;
+  color: #8b9bb4;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.billing-input {
+  --background: #060b0f;
+  --color: #ffffff;
+  --placeholder-color: #64748b;
+  --padding-start: 15px;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  font-size: 15px;
+  min-height: 48px;
+}
+
+.billing-input.has-error {
+  border-color: #ef4444;
+}
+
+.billing-input:focus-within {
+  border-color: #52b788;
+}
+
+/* Two column grid for First/Last name */
+.row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+/* Formik Error Text */
+.error-text {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Custom Select Dropdown Styling */
+.billing-select {
+  width: 100%;
+  min-height: 48px;
+  background: #060b0f;
+  color: #ffffff;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+}
+.billing-select::part(icon) {
+  color: #8b9bb4;
+}
+
+/* Proceed Button */
+.proceed-btn {
+  margin-top: 10px;
+  --background: #52b788;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  height: 50px;
+}
+
+/* --- Modal (Popup) Styles --- */
+.custom-modal {
+  --background: transparent;
+  --width: 90%;
+  --max-width: 400px;
+  --height: auto;
+  --border-radius: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-wrapper {
+  background: #1a222d;
+  border-radius: 16px;
+  padding: 25px 20px;
+  border: 1px solid #2a3441;
+  position: relative;
+  width: 100%;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  color: #8b9bb4;
+  font-size: 24px;
+  border: none;
+  cursor: pointer;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+  margin: 0 0 8px 0;
+}
+
+.modal-subtitle {
+  font-size: 14px;
+  color: #8b9bb4;
+  text-align: center;
+  margin: 0 0 25px 0;
+}
+
+.agreement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.agreement-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* --- ✅ CORRECTION YAHAN HAI: Specificity badhayi gayi hai aur variables sahi se target kiye gaye hain ✅ --- */
+.agreement-item ion-checkbox.agreement-checkbox {
+  --size: 20px;
+  --border-radius: 50%;
+  
+  /* Unchecked state */
+  --background: transparent;
+  --border-color: #27c027 !important;
+  
+  /* Checked state logic */
+  --checkmark-color: #ffffff; /* Safed tick */
+  --background-checked: #52b788 !important; /* Green background */
+  --border-color-checked: #52b788 !important; /* Green border */
+  
+  margin-top: 2px;
+}
+
+.agreement-text {
+  font-size: 14px;
+  color: #e2e8f0;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.green-link {
+  color: #52b788;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.agree-btn {
+  --background: #52b788;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  height: 50px;
+  margin: 0;
+}
+
+.agree-btn[disabled] {
+  opacity: 0.5;
+}
