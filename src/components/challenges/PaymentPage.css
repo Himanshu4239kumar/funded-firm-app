@@ -6,7 +6,7 @@
   font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
 }
 
-/* Header & Stepper Reused */
+/* Header & Stepper */
 .custom-header {
   --background: #0b1014;
   --border-color: transparent;
@@ -50,72 +50,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap; 
+  gap: 10px;
   margin-bottom: 20px;
 }
 
-.summary-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #ffffff;
-  margin: 0;
-}
-
-.coupon-text {
-  font-size: 14px;
-  color: #8b9bb4;
-  cursor: pointer;
-  margin: 0;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.product-name {
-  font-size: 15px;
-  color: #8b9bb4;
-}
-
-.product-price {
-  font-size: 16px;
-  color: #ffffff;
-  font-weight: 500;
-}
-
-.divider-line {
-  height: 1px;
-  background-color: #1a222d;
-  margin: 15px 0;
-}
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.total-label {
-  font-size: 20px;
-  font-weight: 500;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.info-icon {
-  color: #8b9bb4;
-  font-size: 18px;
-}
-
-.total-amount {
-  font-size: 22px;
-  font-weight: 700;
-  color: #22c55e; /* Green color exactly like screenshot */
-}
+.summary-title { font-size: 16px; font-weight: 500; color: #ffffff; margin: 0; }
+.coupon-text { font-size: 14px; color: #8b9bb4; cursor: pointer; margin: 0; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.product-name { font-size: 15px; color: #8b9bb4; }
+.product-price { font-size: 16px; color: #ffffff; font-weight: 500; }
+.divider-line { height: 1px; background-color: #1a222d; margin: 15px 0; }
+.total-row { display: flex; justify-content: space-between; align-items: center; }
+.total-label { font-size: 20px; font-weight: 500; color: #ffffff; display: flex; align-items: center; gap: 8px; }
+.info-icon { color: #8b9bb4; font-size: 18px; }
+.total-amount { font-size: 22px; font-weight: 700; color: #22c55e; }
 
 /* Payment Methods Section */
 .payment-section-header {
@@ -125,23 +74,8 @@
   margin-bottom: 20px;
 }
 
-.back-btn {
-  background: transparent;
-  color: #8b9bb4;
-  border: none;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  padding: 0;
-}
-
-.payment-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #ffffff;
-  margin: 0;
-}
+.back-btn { background: transparent; color: #8b9bb4; border: none; font-size: 18px; display: flex; align-items: center; cursor: pointer; padding: 0; }
+.payment-title { font-size: 16px; font-weight: 500; color: #ffffff; margin: 0; }
 
 .payment-method-btn {
   display: flex;
@@ -160,18 +94,166 @@
   transition: all 0.2s ease;
 }
 
-.payment-method-btn:hover, .payment-method-btn:active {
+.method-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+
+/* --- PAYMENT DETAILS MODAL STYLES --- */
+.payment-modal { --background: #060b0f; }
+.modal-content-container { padding: 20px; color: #ffffff; }
+
+.modal-back-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 25px;
+}
+
+.modal-back-btn {
+  background: transparent;
+  color: #8b9bb4;
+  border: none;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.payment-details-card {
+  background: #0b1014;
+  border: 1px solid #1a222d;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.crypto-subtitle { font-size: 12px; color: #8b9bb4; margin-bottom: 4px; }
+.crypto-title { font-size: 18px; font-weight: 600; color: #ffffff; margin-bottom: 20px; }
+.address-label { font-size: 14px; color: #8b9bb4; margin-bottom: 8px; }
+
+.address-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  word-break: break-all;
+  font-size: 15px;
+  color: #ffffff;
+  margin-bottom: 25px;
+  gap: 10px;
+}
+
+.copy-icon { font-size: 20px; color: #8b9bb4; cursor: pointer; flex-shrink: 0; }
+
+.qr-container {
+  background: #1a222d;
+  border-radius: 16px;
+  padding: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.qr-image { width: 180px; height: 180px; border-radius: 8px; background: #fff; padding: 10px; }
+.procedure-title { font-size: 14px; color: #8b9bb4; margin-bottom: 15px; }
+.procedure-list { display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; }
+.procedure-item { font-size: 14px; color: #e2e8f0; line-height: 1.5; }
+.green-text { color: #52b788; font-weight: 500; }
+
+.info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #8b9bb4;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.info-box-icon { color: #52b788; font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+.continue-btn {
+  --background: #52b788;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  height: 50px;
+  margin: 0;
+}
+
+/* --- STEP 2: TXID & FILE UPLOAD FORM STYLES --- */
+.form-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 13px;
+  color: #8b9bb4;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.custom-input {
+  --background: #060b0f;
+  --color: #ffffff;
+  --placeholder-color: #64748b;
+  --padding-start: 15px;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  font-size: 15px;
+  min-height: 48px;
+}
+
+.custom-input:focus-within {
+  border-color: #52b788;
+}
+
+.upload-box {
+  background: #0b1014;
+  border: 1px dashed #2a3441;
+  border-radius: 12px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 25px;
+  transition: all 0.2s ease;
+}
+
+.upload-box:hover {
   border-color: #52b788;
   background: #0f161c;
 }
 
-.method-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.upload-icon {
+  font-size: 32px;
+  color: #8b9bb4;
+  margin-bottom: 10px;
+}
+
+.upload-text {
+  font-size: 14px;
+  color: #8b9bb4;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.upload-text a {
+  color: #52b788;
+  text-decoration: underline;
+}
+
+.file-name-text {
+  margin-top: 10px;
+  color: #52b788;
+  font-weight: 500;
+  font-size: 14px;
 }
 
 /* Floating Help Button */

@@ -8,6 +8,8 @@ import {
   IonCheckbox,
   IonIcon
 } from '@ionic/react';
+import { useHistory } from 'react-router-dom';
+import { useIonToast } from '@ionic/react';
 import { chevronDownOutline, eyeOutline, eyeOffOutline, ellipseOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -17,7 +19,8 @@ import axios from 'axios';
 const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
-
+  const history = useHistory();      
+  const [presentToast] = useIonToast();
   // Toggle function for password visibility
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -63,22 +66,42 @@ const Register: React.FC = () => {
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        // NAYA CODE: Backend ke format se match karne ke liye 'phone' ko 'username' mein badla
         const apiData = {
           firstName: values.firstName,
           lastName: values.lastName,
           email: values.email,
-          username: values.phone, // 👈 Yahan Jadoo hua hai (phone ko username bana diya)
+          username: values.phone,
           password: values.password
         };
 
         const response = await axios.post('http://localhost:8090/api/auth/signup', apiData);
         console.log('Registration Success:', response.data);
-        
-        // Success alert or redirect here (pichle messages me jo code diya tha)
-        
-      } catch (error) {
+
+
+        // 1. Success Message Dikhayein
+        presentToast({
+          message: 'Account created successfully! Redirecting to login...',
+          duration: 2000,
+          color: 'success',
+          position: 'top'
+        });
+
+        // 2. 1.5 Second baad automatically Login page par bhej dein
+        setTimeout(() => {
+          history.push('/login');
+        }, 1500);
+
+      } catch (error: any) {
         console.error('Registration Error:', error);
+
+        // Agar backend se koi error aaye (jaise Number pehle se registered hai)
+        const errorMsg = error.response?.data?.message || 'Registration failed. Try again.';
+        presentToast({
+          message: errorMsg,
+          duration: 3000,
+          color: 'danger',
+          position: 'top'
+        });
       } finally {
         setSubmitting(false);
       }

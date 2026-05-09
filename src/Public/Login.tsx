@@ -63,7 +63,7 @@ const Login: React.FC = () => {
           // Redirect Logic: 1 second baad force redirect karega
           setTimeout(() => {
              // Agar history.push fail ho raha hai, toh hum seedha window object use karke redirect karenge
-             window.location.href = '/buy-challenge"';
+             window.location.href = '/buy-challenge';
           }, 1000); 
         }
       } catch (error: any) {
