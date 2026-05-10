@@ -1,0 +1,191 @@
+/* src/components/TradingRules.css */
+
+.rules-page {
+  --background: #060b0f;
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header Override */
+.custom-header {
+  --background: #0b1014;
+  --border-color: transparent;
+}
+.header-title {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+/* Custom Segment (Step 1 | Step 2) */
+.segment-wrapper {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.segment-title {
+  color: #52b788;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.custom-segment {
+  background: #111820;
+  border-radius: 30px;
+  display: flex;
+  padding: 5px;
+  width: 100%;
+  max-width: 350px;
+  border: 1px solid #1a222d;
+}
+
+.segment-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  text-align: center;
+  color: #8b9bb4;
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.segment-btn.active {
+  background: #2a3441;
+  color: #ffffff;
+}
+
+/* Accordion Styles */
+.rules-container {
+  padding-bottom: 80px;
+}
+
+.accordion-item {
+  background: #111820;
+  border-radius: 16px;
+  margin: 0 20px 15px 20px;
+  border: 1px solid #1a222d;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.accordion-header {
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  background: transparent;
+}
+
+.header-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.4;
+}
+
+.accordion-icon {
+  color: #8b9bb4;
+  font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+.accordion-item.expanded .accordion-icon {
+  transform: rotate(180deg);
+}
+
+.accordion-item.expanded {
+  border-color: #2a3441;
+}
+
+/* Content inside Accordion */
+.accordion-content {
+  padding: 0 20px 20px 20px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rule-section {
+  margin-bottom: 20px;
+}
+
+.rule-section:last-child {
+  margin-bottom: 0;
+}
+
+.rule-subtitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 8px;
+  margin-top: 15px;
+}
+
+.highlight-green {
+  color: #52b788;
+  font-weight: 600;
+}
+
+/* Custom Table for Leverage */
+.leverage-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  background: #0b1014;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.leverage-table th, .leverage-table td {
+  padding: 10px 15px;
+  text-align: left;
+  border-bottom: 1px solid #1a222d;
+}
+
+.leverage-table th {
+  color: #8b9bb4;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.leverage-table td {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+ul {
+  padding-left: 20px;
+  margin-top: 5px;
+}
+
+li {
+  margin-bottom: 5px;
+}
+
+/* Floating Help Button */
+.fab-help {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1a222d;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  z-index: 100;
+  border: 1px solid #2a3441;
+}

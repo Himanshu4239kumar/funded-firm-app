@@ -6,6 +6,7 @@ import {
   IonIcon
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom'; 
+import { menuController } from '@ionic/core/components'; 
 import { 
   menuOutline, 
   notificationsOutline, 
@@ -51,7 +52,7 @@ const Home: React.FC = () => {
         
         {/* Top Header */}
         <div className="top-header">
-          <div className="icon-btn">
+          <div className="icon-btn" onClick={() => menuController.open('main-menu')} style={{ cursor: 'pointer' }}>
             <IonIcon icon={menuOutline} />
           </div>
           

@@ -14,7 +14,8 @@ import {
   IonSelect,
   IonSelectOption,
   IonModal,
-  IonCheckbox
+  IonCheckbox,
+  useIonToast // <-- Error/Success dikhane ke liye import kiya
 } from '@ionic/react';
 import { 
   briefcaseOutline, 
@@ -27,6 +28,7 @@ import {
 import { useHistory } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import axios from 'axios'; // <-- API call ke liye Axios import kiya
 import './BillingDetails.css';
 
 const COUNTRIES_LIST = [
@@ -35,24 +37,27 @@ const COUNTRIES_LIST = [
 
 const BillingDetails: React.FC = () => {
   const history = useHistory();
-  const [initialData, setInitialData] = useState({ firstName: '', lastName: '' });
+  const [presentToast] = useIonToast(); // Toast initialize kiya
+  const [initialData, setInitialData] = useState({ firstName: '', lastName: '', userId: '' });
   
   // Modal aur agreements ke states
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState<any>(null); // Form ka data yahan save hoga
+  const [formData, setFormData] = useState<any>(null);
   const [agreements, setAgreements] = useState({
     rule1: false,
     rule2: false,
     rule3: false
   });
 
+  // LocalStorage se User data aur ID nikalna
   useEffect(() => {
     const userDataStr = localStorage.getItem('user');
     if (userDataStr) {
       const userData = JSON.parse(userDataStr);
       setInitialData({
         firstName: userData.firstName || '',
-        lastName: userData.lastName || ''
+        lastName: userData.lastName || '',
+        userId: userData.id || '' // User ID save kar li
       });
     }
   }, []);
@@ -85,29 +90,52 @@ const BillingDetails: React.FC = () => {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      // Form sahi hone par Modal kholo, aur form data state me save kar lo
       setFormData(values);
-      setShowModal(true);
+      setShowModal(true); // Validation paas hone par Modal khulega
     },
   });
 
-  // Jab user "I Agree" par click karega
-  const handleFinalSubmit = () => {
-    const finalPayload = {
-      ...formData,
-      agreements: agreements
-    };
+  // --- API CALL LOGIC ---
+  const handleFinalSubmit = async () => {
+    // Agar kisi wajah se user id na ho toh error show karein
+    if (!initialData.userId) {
+      presentToast({ message: 'Session expired. Please login again.', duration: 3000, color: 'danger', position: 'top' });
+      return;
+    }
 
-    console.log('--- Final Data for Payment ---');
-    console.log(JSON.stringify(finalPayload, null, 2));
+    try {
+      // Backend ke format ke hisaab se payload banaya
+      const apiPayload = {
+        userId: initialData.userId,
+        title: formData.title,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        street: formData.street,
+        city: formData.city,
+        postalCode: formData.postalCode,
+        country: formData.country
+      };
 
-    setShowModal(false);
-    history.push('/payment');
-    // Yahan aap payment gateway ya agle page par bhej sakte hain
-    // history.push('/payment');
+      // Backend API par data bhejna (POST Request)
+      const response = await axios.post('http://localhost:8090/api/addresses', apiPayload);
+
+      console.log('Address Successfully Saved:', response.data);
+
+      // Success message aur redirect
+      setShowModal(false);
+      history.push('/payment');
+
+    } catch (error) {
+      console.error('API Error:', error);
+      presentToast({ 
+        message: 'Failed to save billing details. Please try again.', 
+        duration: 3000, 
+        color: 'danger', 
+        position: 'top' 
+      });
+    }
   };
 
-  // Check if all 3 rules are checked
   const allAgreed = agreements.rule1 && agreements.rule2 && agreements.rule3;
 
   return (
@@ -151,7 +179,6 @@ const BillingDetails: React.FC = () => {
 
             <form onSubmit={formik.handleSubmit}>
               
-              {/* Title Select */}
               <div className="form-group">
                 <label className="form-label">Title</label>
                 <IonSelect 
@@ -168,7 +195,6 @@ const BillingDetails: React.FC = () => {
                 </IonSelect>
               </div>
 
-              {/* First Name & Last Name (Grid) */}
               <div className="row-grid">
                 <div className="form-group">
                   <label className="form-label">First Name</label>
@@ -201,7 +227,6 @@ const BillingDetails: React.FC = () => {
                 </div>
               </div>
 
-              {/* Street */}
               <div className="form-group">
                 <label className="form-label">Street</label>
                 <IonInput
@@ -217,7 +242,6 @@ const BillingDetails: React.FC = () => {
                 )}
               </div>
 
-              {/* City (Only Alphabets) */}
               <div className="form-group">
                 <label className="form-label">City</label>
                 <IonInput
@@ -233,7 +257,6 @@ const BillingDetails: React.FC = () => {
                 )}
               </div>
 
-              {/* Postal Code (Only Numbers) */}
               <div className="form-group">
                 <label className="form-label">Postal code</label>
                 <IonInput
@@ -249,7 +272,6 @@ const BillingDetails: React.FC = () => {
                 )}
               </div>
 
-              {/* Country Select */}
               <div className="form-group">
                 <label className="form-label">Country</label>
                 <IonSelect 
@@ -267,7 +289,6 @@ const BillingDetails: React.FC = () => {
                 </IonSelect>
               </div>
 
-              {/* Proceed To Pay Button */}
               <IonButton expand="block" type="submit" className="proceed-btn">
                 Proceed To Pay
               </IonButton>
@@ -322,7 +343,7 @@ const BillingDetails: React.FC = () => {
             <IonButton 
               expand="block" 
               className="agree-btn" 
-              disabled={!allAgreed} // Button disabled rahega jab tak teeno tick na hon
+              disabled={!allAgreed} 
               onClick={handleFinalSubmit}
             >
               I Agree
@@ -332,7 +353,6 @@ const BillingDetails: React.FC = () => {
 
       </IonContent>
 
-      {/* Floating Need Help Button */}
       <div className="fab-help">
         <IonIcon icon={chatbubbleEllipsesOutline} style={{fontSize: '18px'}} />
         Need Help?

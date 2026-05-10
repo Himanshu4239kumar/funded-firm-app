@@ -35,11 +35,13 @@ import './theme/variables.css';
 import Onboarding from './Public/Onboarding';
 import Login from './Public/Login';
 import Register from './Public/Register';
-import SideMenu from './components/SideMenu';
+
 import Home from './components/Home';
 import Accounts from './components/challenges/Accounts';
 import BillingDetails from './components/challenges/BillingDetails';
 import PaymentPage from './components/challenges/PaymentPage';
+import SideMenu from './components/menucomponents/SideMenu';
+import TradingRules from './Public/TradingRules';
 
 setupIonicReact();
 
@@ -47,8 +49,8 @@ const App: React.FC = () => {
   return (
     <IonApp>
       <IonReactRouter>
-        <IonSplitPane contentId="main">
-          <SideMenu />
+        
+          <SideMenu/>
           <IonRouterOutlet id="main">
             <Route exact path="/">
               <Redirect to="/onboarding" />
@@ -74,9 +76,12 @@ const App: React.FC = () => {
             <Route exact path="/payment">
               <PaymentPage />
             </Route>
+            <Route exact path="/trading-rules">
+              <TradingRules />
+            </Route>
 
           </IonRouterOutlet>
-        </IonSplitPane>
+      
       </IonReactRouter>
     </IonApp>
   );

@@ -1,0 +1,151 @@
+/* src/components/SideMenu.css */
+
+.custom-side-menu {
+  --background: #060b0f; /* Dark background */
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header */
+.menu-header {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: #060b0f;
+  margin-top: 10px;
+}
+
+.menu-back-btn {
+  background: #151c24;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.menu-title {
+  flex-grow: 1;
+  text-align: center;
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  color: #ffffff;
+  letter-spacing: 1px;
+  margin-right: 40px; /* To center the title accounting for the back button */
+}
+
+/* Profile Card */
+.profile-card {
+  background: #111820;
+  border: 1px solid #1a222d;
+  border-radius: 12px;
+  margin: 0 20px 25px 20px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.profile-initials {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 2px solid #52b788; /* Green border */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #52b788;
+  font-weight: 700;
+  font-size: 16px;
+  background: rgba(82, 183, 136, 0.1);
+}
+
+.profile-info {
+  flex-grow: 1;
+}
+
+.profile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+}
+
+.profile-email {
+  font-size: 13px;
+  color: #8b9bb4;
+  margin: 0;
+}
+
+.profile-arrow {
+  color: #8b9bb4;
+  font-size: 18px;
+}
+
+/* Menu Sections */
+.menu-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 25px 20px 10px 20px;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  text-decoration: none;
+  width: 100%;
+}
+
+.menu-item:active {
+  background: #151c24;
+}
+
+.menu-icon {
+  font-size: 22px;
+  color: #52b788; /* Green icons */
+  margin-right: 15px;
+}
+
+.menu-text {
+  flex-grow: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  text-align: left;
+}
+
+.menu-right-icon {
+  color: #64748b;
+  font-size: 18px;
+}
+
+/* Custom Toggle Switch for Dark Mode */
+.custom-toggle {
+  --background: #2a3441;
+  --background-checked: #52b788;
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+  padding: 0;
+  margin: 0;
+}
