@@ -5,12 +5,12 @@ import {
   IonContent,
   IonIcon
 } from '@ionic/react';
-import { useHistory } from 'react-router-dom'; 
-import { menuController } from '@ionic/core/components'; 
-import { 
-  menuOutline, 
-  notificationsOutline, 
-  bagHandleOutline, 
+import { useHistory } from 'react-router-dom';
+import { menuController } from '@ionic/core/components';
+import {
+  menuOutline,
+  notificationsOutline,
+  bagHandleOutline,
   chevronDownOutline,
   pulseOutline, // For equity
   trendingUpOutline, // For P&L
@@ -22,12 +22,16 @@ import {
   ribbonOutline,
   cashOutline
 } from 'ionicons/icons';
+import { useSelector } from "react-redux";
 import './Home.css';
 
 const Home: React.FC = () => {
-  const [userName, setUserName] = useState('Trader');
-  const [greeting, setGreeting] = useState('Good evening');
-  const history = useHistory(); 
+  // const [userName, setUserName] = useState('Trader');
+ 
+  const { user: currentUser } = useSelector((state: any) => state.auth);
+  console.log(currentUser);
+   const [greeting, setGreeting] = useState('Good evening');
+  const history = useHistory();
 
   useEffect(() => {
     // 1. Dynamic Greeting based on time
@@ -38,24 +42,24 @@ const Home: React.FC = () => {
 
     // 2. Fetch User Name from LocalStorage (Jo login se save hua tha)
     const userDataStr = localStorage.getItem('user');
+    console.log(userDataStr);
     if (userDataStr) {
       const userData = JSON.parse(userDataStr);
       if (userData.firstName) {
-        setUserName(userData.firstName);
+        // setUserName(userData.firstName);
       }
     }
   }, []);
-
   return (
     <IonPage>
       <IonContent className="home-page" scrollY={true}>
-        
+
         {/* Top Header */}
         <div className="top-header">
           <div className="icon-btn" onClick={() => menuController.open('main-menu')} style={{ cursor: 'pointer' }}>
             <IonIcon icon={menuOutline} />
           </div>
-          
+
           <div className="account-selector">
             Select Account <IonIcon icon={chevronDownOutline} />
           </div>
@@ -72,13 +76,13 @@ const Home: React.FC = () => {
 
         {/* Greeting & Balance */}
         <div className="greeting-section">
-          <p className="greeting-text">{greeting}, {userName}</p>
+          <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName:""}</p>
           <h1 className="balance-text">$0.00</h1>
         </div>
 
         {/* 2x2 Stats Grid */}
         <div className="stats-grid">
-          
+
           {/* Equity Card */}
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark">
