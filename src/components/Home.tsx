@@ -137,34 +137,6 @@ const Home: React.FC = () => {
 
       </IonContent>
 
-      {/* Custom Bottom Tab Bar (Can be separated into BottomTabs.tsx later) */}
-      <div className="custom-bottom-bar">
-        <button className="nav-item active">
-          <IonIcon icon={home} className="nav-icon" />
-          <span>Home</span>
-        </button>
-        <button className="nav-item">
-          <IonIcon icon={personOutline} className="nav-icon" />
-          <span>Account</span>
-        </button>
-        
-        {/* Floating Center Button */}
-        <div className="center-fab"
-          onClick={() => history.push('/buy-challenge')} 
-          style={{ cursor: 'pointer' }}>
-          <IonIcon icon={addOutline} />
-        </div>
-
-        <button className="nav-item">
-          <IonIcon icon={ribbonOutline} className="nav-icon" />
-          <span>Leader</span>
-        </button>
-        <button className="nav-item">
-          <IonIcon icon={cashOutline} className="nav-icon" />
-          <span>Payout</span>
-        </button>
-      </div>
-
     </IonPage>
   );
 };

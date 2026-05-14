@@ -1,0 +1,129 @@
+/* src/components/AccountOverview.css */
+
+.accounts-page {
+  --background: #060b0f; /* Dark background */
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, sans-serif;
+}
+
+/* Header */
+.custom-header {
+  --background: #0b1014;
+  --border-color: transparent;
+}
+.header-title {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.header-icon-btn {
+  background: #151c24;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  margin: 0 10px;
+}
+
+/* Page Content */
+.accounts-container {
+  padding: 20px 0;
+}
+
+.page-title-section {
+  padding: 0 20px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 5px 0;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #8b9bb4;
+  margin: 0;
+}
+
+/* Scrollable Tabs */
+.tabs-scroll-container {
+  display: flex;
+  overflow-x: auto;
+  gap: 12px;
+  padding: 0 20px 10px 20px;
+  scrollbar-width: none; /* Firefox */
+}
+.tabs-scroll-container::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.tab-btn {
+  background: #111820;
+  border: 1px solid #1a222d;
+  color: #8b9bb4;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.tab-btn.active {
+  color: #52b788; /* Green text */
+  background: rgba(82, 183, 136, 0.05); /* Slight green tint */
+  border-color: #2a3441;
+}
+
+/* Empty State */
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 80px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.empty-icon-wrapper {
+  background: #111820;
+  border: 1px solid #1a222d;
+  width: 70px;
+  height: 70px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.empty-icon {
+  font-size: 32px;
+  color: #8b9bb4;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 10px 0;
+}
+
+.empty-subtitle {
+  font-size: 14px;
+  color: #8b9bb4;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 250px;
+}

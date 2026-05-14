@@ -42,6 +42,7 @@ import BillingDetails from './components/challenges/BillingDetails';
 import PaymentPage from './components/challenges/PaymentPage';
 import SideMenu from './components/menucomponents/SideMenu';
 import TradingRules from './Public/TradingRules';
+import AccountOverview from './components/AccountDetailes/AccountOverview';
 
 setupIonicReact();
 
@@ -49,39 +50,41 @@ const App: React.FC = () => {
   return (
     <IonApp>
       <IonReactRouter>
-        
-          <SideMenu/>
-          <IonRouterOutlet id="main">
-            <Route exact path="/">
-              <Redirect to="/onboarding" />
-            </Route>
-            <Route exact path="/onboarding">
-              <Onboarding />
-            </Route>
-            <Route exact path="/login">
-              <Login />
-            </Route>
-            <Route exact path="/register">
-              <Register />
-            </Route>
-            <Route exact path="/home">
-              <Home />
-            </Route>
-            <Route exact path="/buy-challenge">
-              <Accounts />
-            </Route>
-            <Route exact path="/billing">
-              <BillingDetails />
-            </Route>
-            <Route exact path="/payment">
-              <PaymentPage />
-            </Route>
-            <Route exact path="/trading-rules">
-              <TradingRules />
-            </Route>
 
-          </IonRouterOutlet>
-      
+        <SideMenu />
+        <IonRouterOutlet id="main">
+          <Route exact path="/">
+            <Redirect to="/onboarding" />
+          </Route>
+          <Route exact path="/onboarding">
+            <Onboarding />
+          </Route>
+          <Route exact path="/login">
+            <Login />
+          </Route>
+          <Route exact path="/register">
+            <Register />
+          </Route>
+          <Route exact path="/home">
+            <Home />
+          </Route>
+          <Route exact path="/buy-challenge">
+            <Accounts />
+          </Route>
+          <Route exact path="/billing">
+            <BillingDetails />
+          </Route>
+          <Route exact path="/payment">
+            <PaymentPage />
+          </Route>
+          <Route exact path="/trading-rules">
+            <TradingRules />
+          </Route>
+          <Route exact path="/account">
+            <AccountOverview />
+          </Route>
+        </IonRouterOutlet>
+
       </IonReactRouter>
     </IonApp>
   );
