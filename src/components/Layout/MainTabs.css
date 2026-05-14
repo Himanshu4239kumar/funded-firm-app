@@ -1,0 +1,69 @@
+/* src/components/MainTabs.css */
+
+.custom-ionic-tab-bar {
+  --background: #0b1014;
+  --border: none;
+  border-top: 1px solid #1a222d;
+  height: 65px; /* Default height of bar */
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: visible; /* Standard overflow visible */
+  contain: none;     /* Critical: Ionic ko shadow DOM boundary clip karne se rokta hai */
+}
+
+/* Style for individual tab buttons (Home, Account, etc.) */
+ion-tab-button {
+  --color: #8b9bb4;
+  --color-selected: #ffffff;
+  background: transparent;
+}
+
+ion-tab-button ion-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+ion-tab-button ion-label {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Center Floating Green Button Logic */
+.center-fab-tab {
+  overflow: visible !important; /* Force overflow visible */
+  contain: none;               /* Force shadow DOM clipping off */
+}
+
+/* Ye important hai taaki native Ionic wrapper clip na kare */
+.center-fab-tab::part(native) {
+  overflow: visible;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.center-fab-wrapper {
+  /* Maine gradient ko screenshot se match karne ke liye change kiya hai: Blue to Mint Green */
+  background: linear-gradient(135deg, #24bdff, #48f3ac);
+  width: 52px;  /* Slightly bigger than standard icons */
+  height: 52px;
+  border-radius: 16px; /* Gold corners matching reference */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  /* Absolute positioning tab native wrapper ke relative */
+  position: absolute;
+  top: -26px; /* Isse button Tab Bar se KAFEE upar ki taraf float karega ✅ */
+  
+  /* Strong shadow matching screenshot for that floating depth */
+  box-shadow: 0 6px 18px rgba(82, 183, 136, 0.5); 
+  
+  z-index: 10; /* Ensures it stays on top */
+}
+
+.center-fab-wrapper ion-icon {
+  color: #000000; /* Plus icon dark color */
+  font-size: 30px; /* Strong plus icon size */
+  margin-bottom: 0;
+}

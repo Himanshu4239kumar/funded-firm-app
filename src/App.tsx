@@ -1,5 +1,4 @@
-
-import { IonApp, IonRouterOutlet, IonSplitPane, setupIonicReact } from '@ionic/react';
+import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { Redirect, Route } from 'react-router-dom';
 
@@ -26,23 +25,23 @@ import '@ionic/react/css/display.css';
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
-/* import '@ionic/react/css/palettes/dark.always.css'; */
-/* import '@ionic/react/css/palettes/dark.class.css'; */
 import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+
 import Onboarding from './Public/Onboarding';
 import Login from './Public/Login';
 import Register from './Public/Register';
 
-import Home from './components/Home';
 import Accounts from './components/challenges/Accounts';
 import BillingDetails from './components/challenges/BillingDetails';
 import PaymentPage from './components/challenges/PaymentPage';
 import SideMenu from './components/menucomponents/SideMenu';
 import TradingRules from './Public/TradingRules';
-import AccountOverview from './components/AccountDetailes/AccountOverview';
+
+// NAYA IMPORT: Aapka tab wala main component
+import MainTabs from './components/Layout/MainTabs'; 
 
 setupIonicReact();
 
@@ -52,10 +51,14 @@ const App: React.FC = () => {
       <IonReactRouter>
 
         <SideMenu />
+        
         <IonRouterOutlet id="main">
+          {/* Default Route */}
           <Route exact path="/">
             <Redirect to="/onboarding" />
           </Route>
+
+          {/* Public Pages (Without Tabs) */}
           <Route exact path="/onboarding">
             <Onboarding />
           </Route>
@@ -65,9 +68,11 @@ const App: React.FC = () => {
           <Route exact path="/register">
             <Register />
           </Route>
-          <Route exact path="/home">
-            <Home />
-          </Route>
+
+          {/* 🌟 TAB WALE PAGES (Home, Account, etc.) YAHAN HANDLE HONGE 🌟 */}
+          <Route path="/app" component={MainTabs} />
+
+          {/* Full Screen Private Pages (Without Tabs) */}
           <Route exact path="/buy-challenge">
             <Accounts />
           </Route>
@@ -80,9 +85,7 @@ const App: React.FC = () => {
           <Route exact path="/trading-rules">
             <TradingRules />
           </Route>
-          <Route exact path="/account">
-            <AccountOverview />
-          </Route>
+
         </IonRouterOutlet>
 
       </IonReactRouter>

@@ -15,20 +15,23 @@ import {
   IonSelectOption,
   IonModal,
   IonCheckbox,
-  useIonToast // <-- Error/Success dikhane ke liye import kiya
+  useIonToast,
+  IonSpinner
 } from '@ionic/react';
-import { 
-  briefcaseOutline, 
-  shieldCheckmarkOutline, 
+import {
+  briefcaseOutline,
+  shieldCheckmarkOutline,
   cashOutline,
   chatbubbleEllipsesOutline,
   returnUpBackOutline,
-  closeOutline
+  closeOutline,
+  addOutline,
+  trashOutline // Naya icon delete ke liye
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios'; // <-- API call ke liye Axios import kiya
+import axios from 'axios';
 import './BillingDetails.css';
 
 const COUNTRIES_LIST = [
@@ -37,103 +40,147 @@ const COUNTRIES_LIST = [
 
 const BillingDetails: React.FC = () => {
   const history = useHistory();
-  const [presentToast] = useIonToast(); // Toast initialize kiya
+  const [presentToast] = useIonToast();
+
+  // --- NAYE STATES ---
   const [initialData, setInitialData] = useState({ firstName: '', lastName: '', userId: '' });
-  
-  // Modal aur agreements ke states
+  const [addresses, setAddresses] = useState<any[]>([]); // Saved addresses ki list
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(true); // Form dikhana hai ya List
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Modal States
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState<any>(null);
-  const [agreements, setAgreements] = useState({
-    rule1: false,
-    rule2: false,
-    rule3: false
-  });
+  const [agreements, setAgreements] = useState({ rule1: false, rule2: false, rule3: false });
 
-  // LocalStorage se User data aur ID nikalna
+  // --- 1. GET API: Load User Details & Addresses ---
   useEffect(() => {
-    const userDataStr = localStorage.getItem('user');
-    if (userDataStr) {
-      const userData = JSON.parse(userDataStr);
-      setInitialData({
-        firstName: userData.firstName || '',
-        lastName: userData.lastName || '',
-        userId: userData.id || '' // User ID save kar li
-      });
-    }
+    const fetchUserData = async () => {
+      const userDataStr = localStorage.getItem('user');
+      if (userDataStr) {
+        const userData = JSON.parse(userDataStr);
+        const userId = userData.id || '';
+
+        setInitialData({
+          firstName: userData.firstName || '',
+          lastName: userData.lastName || '',
+          userId: userId
+        });
+
+        if (userId) {
+          try {
+            const res = await axios.get(`http://localhost:8090/api/addresses/user/${userId}`);
+            if (res.data && res.data.length > 0) {
+              setAddresses(res.data);
+              setSelectedAddressId(res.data[0].id); // Pehla address by default select
+              setShowForm(false); // Agar address hai toh form mat dikhao, list dikhao
+            } else {
+              setShowForm(true); // Agar koi address nahi hai toh form dikhao
+            }
+          } catch (error) {
+            console.error("Failed to fetch addresses:", error);
+            setShowForm(true);
+          }
+        }
+      }
+      setIsLoading(false);
+    };
+
+    fetchUserData();
   }, []);
 
+  // --- 2. DELETE: Address Delete karna ---
+  const handleDeleteAddress = (e: any, addressId: string) => {
+    e.stopPropagation(); 
+
+    
+    const updatedList = addresses.filter(addr => addr.id !== addressId);
+    setAddresses(updatedList); // React State Update ho jayegi
+
+    presentToast({ message: 'Address removed from your view', duration: 2000, color: 'medium', position: 'top' });
+
+    if (updatedList.length === 0) {
+      setShowForm(true);
+    } else if (selectedAddressId === addressId) {
+      setSelectedAddressId(updatedList[0].id);
+    }
+  };
+
+  // Formik Validation
   const validationSchema = Yup.object({
-    title: Yup.string().required('Title is required'),
-    firstName: Yup.string().required('First name is required'),
-    lastName: Yup.string().required('Last name is required'),
-    street: Yup.string().required('Street is required'),
-    city: Yup.string()
-      .matches(/^[A-Za-z\s]+$/, 'City must contain only alphabets')
-      .required('City is required'),
-    postalCode: Yup.string()
-      .matches(/^[0-9]+$/, 'Postal code must contain only numbers')
-      .min(4, 'Postal code is too short')
-      .required('Postal code is required'),
-    country: Yup.string().required('Country is required')
+    title: Yup.string().required('Required'),
+    firstName: Yup.string().required('Required'),
+    lastName: Yup.string().required('Required'),
+    street: Yup.string().required('Required'),
+    city: Yup.string().matches(/^[A-Za-z\s]+$/, 'Only alphabets').required('Required'),
+    postalCode: Yup.string().matches(/^[0-9]+$/, 'Only numbers').min(4, 'Too short').required('Required'),
+    country: Yup.string().required('Required')
   });
 
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      title: 'Mr.', 
+      title: 'Mr.',
       firstName: initialData.firstName,
       lastName: initialData.lastName,
-      street: '',
-      city: '',
-      postalCode: '',
-      country: 'India' 
+      street: '', city: '', postalCode: '', country: 'India'
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
       setFormData(values);
-      setShowModal(true); // Validation paas hone par Modal khulega
+      setShowModal(true); // Form fill karke proceed
     },
   });
 
-  // --- API CALL LOGIC ---
+  // List se proceed karna (Bina naya form bhare)
+  const handleProceedFromList = () => {
+    if (!selectedAddressId) {
+      presentToast({ message: 'Please select a billing address', duration: 2000, color: 'warning', position: 'top' });
+      return;
+    }
+    setShowModal(true);
+  };
+
+  // --- 3. FINAL SUBMIT (POST API if new form, otherwise direct proceed) ---
   const handleFinalSubmit = async () => {
-    // Agar kisi wajah se user id na ho toh error show karein
     if (!initialData.userId) {
-      presentToast({ message: 'Session expired. Please login again.', duration: 3000, color: 'danger', position: 'top' });
+      presentToast({ message: 'Session expired. Login again.', duration: 3000, color: 'danger', position: 'top' });
       return;
     }
 
     try {
-      // Backend ke format ke hisaab se payload banaya
-      const apiPayload = {
-        userId: initialData.userId,
-        title: formData.title,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        street: formData.street,
-        city: formData.city,
-        postalCode: formData.postalCode,
-        country: formData.country
-      };
+      if (showForm) {
+        // Naya address bhara gaya hai -> POST API
+        const apiPayload = {
+          userId: initialData.userId,
+          title: formData.title,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          street: formData.street,
+          city: formData.city,
+          postalCode: formData.postalCode,
+          country: formData.country
+        };
+        await axios.post('http://localhost:8090/api/addresses', apiPayload);
+        console.log('New Address Saved');
+      } else {
+        // Purana address use hua hai -> Direct proceed
+        console.log('Using existing Address ID:', selectedAddressId);
+      }
 
-      // Backend API par data bhejna (POST Request)
-      const response = await axios.post('http://localhost:8090/api/addresses', apiPayload);
-
-      console.log('Address Successfully Saved:', response.data);
-
-      // Success message aur redirect
       setShowModal(false);
       history.push('/payment');
 
     } catch (error) {
       console.error('API Error:', error);
-      presentToast({ 
-        message: 'Failed to save billing details. Please try again.', 
-        duration: 3000, 
-        color: 'danger', 
-        position: 'top' 
-      });
+      presentToast({ message: 'Failed to process. Try again.', duration: 3000, color: 'danger', position: 'top' });
     }
+  };
+
+  const openTradingRules = () => {
+    setShowModal(false);
+    history.push('/trading-rules');
   };
 
   const allAgreed = agreements.rule1 && agreements.rule2 && agreements.rule3;
@@ -150,10 +197,9 @@ const BillingDetails: React.FC = () => {
       </IonHeader>
 
       <IonContent className="billing-page" scrollY={true}>
-        {/* Top Stepper */}
         <div className="stepper-container">
           <div className="step-item active">
-            <div className="step-icon-wrapper" style={{color: '#22c55e'}}><IonIcon icon={briefcaseOutline} /></div>
+            <div className="step-icon-wrapper" style={{ color: '#22c55e' }}><IonIcon icon={briefcaseOutline} /></div>
             <span className="step-label">1 Configure</span>
           </div>
           <div className="step-divider"></div>
@@ -171,181 +217,197 @@ const BillingDetails: React.FC = () => {
         <div className="billing-container">
           <div className="billing-card">
             <div className="card-header">
-              <button className="back-btn" onClick={() => history.goBack()}>
+              <button className="back-btn" onClick={() => {
+                if (showForm && addresses.length > 0) setShowForm(false);
+                else history.goBack();
+              }}>
                 <IonIcon icon={returnUpBackOutline} /> Back
               </button>
               <h2 className="card-title">Billing Details</h2>
             </div>
 
-            <form onSubmit={formik.handleSubmit}>
-              
-              <div className="form-group">
-                <label className="form-label">Title</label>
-                <IonSelect 
-                  className="billing-select"
-                  interface="popover"
-                  name="title"
-                  value={formik.values.title}
-                  onIonChange={(e) => formik.setFieldValue('title', e.detail.value)}
-                >
-                  <IonSelectOption value="Mr.">Mr.</IonSelectOption>
-                  <IonSelectOption value="Mrs.">Mrs.</IonSelectOption>
-                  <IonSelectOption value="Ms.">Ms.</IonSelectOption>
-                  <IonSelectOption value="Mx.">Mx.</IonSelectOption>
-                </IonSelect>
+            {isLoading ? (
+              <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                <IonSpinner color="success" />
               </div>
+            ) : !showForm ? (
 
-              <div className="row-grid">
-                <div className="form-group">
-                  <label className="form-label">First Name</label>
-                  <IonInput
-                    className={`billing-input ${formik.touched.firstName && formik.errors.firstName ? 'has-error' : ''}`}
-                    type="text"
-                    name="firstName"
-                    value={formik.values.firstName}
-                    onIonInput={(e) => formik.setFieldValue('firstName', e.detail.value)}
-                    onIonBlur={() => formik.setFieldTouched('firstName', true)}
-                  />
-                  {formik.touched.firstName && formik.errors.firstName && (
-                    <div className="error-text">{formik.errors.firstName}</div>
-                  )}
-                </div>
+              /* ========================================= */
+              /* LIST VIEW (Jo sketch mein banaya gaya hai) */
+              /* ========================================= */
+              /* ========================================= */
+              /* LIST VIEW (Premium Dark Theme Fixed) */
+              /* ========================================= */
+              <div className="address-list-view">
 
-                <div className="form-group">
-                  <label className="form-label">Last name</label>
-                  <IonInput
-                    className={`billing-input ${formik.touched.lastName && formik.errors.lastName ? 'has-error' : ''}`}
-                    type="text"
-                    name="lastName"
-                    value={formik.values.lastName}
-                    onIonInput={(e) => formik.setFieldValue('lastName', e.detail.value)}
-                    onIonBlur={() => formik.setFieldTouched('lastName', true)}
-                  />
-                  {formik.touched.lastName && formik.errors.lastName && (
-                    <div className="error-text">{formik.errors.lastName}</div>
-                  )}
-                </div>
-              </div>
+                {/* Upar ka hissa: Addresses aur Add New button */}
+                <div className="address-list-content">
+                  {addresses.map((addr) => (
+                    <div
+                      key={addr.id}
+                      className={`address-box ${selectedAddressId === addr.id ? 'selected' : ''}`}
+                      onClick={() => setSelectedAddressId(addr.id)}
+                    >
+                      <div className="radio-circle">
+                        {selectedAddressId === addr.id && <div className="inner-dot"></div>}
+                      </div>
 
-              <div className="form-group">
-                <label className="form-label">Street</label>
-                <IonInput
-                  className={`billing-input ${formik.touched.street && formik.errors.street ? 'has-error' : ''}`}
-                  type="text"
-                  name="street"
-                  value={formik.values.street}
-                  onIonInput={(e) => formik.setFieldValue('street', e.detail.value)}
-                  onIonBlur={() => formik.setFieldTouched('street', true)}
-                />
-                {formik.touched.street && formik.errors.street && (
-                  <div className="error-text">{formik.errors.street}</div>
-                )}
-              </div>
+                      <div className="address-info">
+                        <h4>{addr.firstName} {addr.lastName}</h4>
+                        <p>{addr.street}, {addr.city}</p>
+                        <p>{addr.postalCode}, {addr.country}</p>
+                      </div>
 
-              <div className="form-group">
-                <label className="form-label">City</label>
-                <IonInput
-                  className={`billing-input ${formik.touched.city && formik.errors.city ? 'has-error' : ''}`}
-                  type="text"
-                  name="city"
-                  value={formik.values.city}
-                  onIonInput={(e) => formik.setFieldValue('city', e.detail.value)}
-                  onIonBlur={() => formik.setFieldTouched('city', true)}
-                />
-                {formik.touched.city && formik.errors.city && (
-                  <div className="error-text">{formik.errors.city}</div>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Postal code</label>
-                <IonInput
-                  className={`billing-input ${formik.touched.postalCode && formik.errors.postalCode ? 'has-error' : ''}`}
-                  type="tel"
-                  name="postalCode"
-                  value={formik.values.postalCode}
-                  onIonInput={(e) => formik.setFieldValue('postalCode', e.detail.value)}
-                  onIonBlur={() => formik.setFieldTouched('postalCode', true)}
-                />
-                {formik.touched.postalCode && formik.errors.postalCode && (
-                  <div className="error-text">{formik.errors.postalCode}</div>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">Country</label>
-                <IonSelect 
-                  className="billing-select"
-                  interface="action-sheet"
-                  name="country"
-                  value={formik.values.country}
-                  onIonChange={(e) => formik.setFieldValue('country', e.detail.value)}
-                >
-                  {COUNTRIES_LIST.map((country, index) => (
-                    <IonSelectOption key={index} value={country}>
-                      {country}
-                    </IonSelectOption>
+                      <button className="delete-address-btn" onClick={(e) => handleDeleteAddress(e, addr.id)}>
+                        <IonIcon icon={trashOutline} />
+                      </button>
+                    </div>
                   ))}
-                </IonSelect>
+
+                  <button className="add-new-btn" onClick={() => setShowForm(true)}>
+                    <IonIcon icon={addOutline} /> Add New Billing Details
+                  </button>
+                </div>
+
+                {/* Niche ka hissa: Fixed Button */}
+                <div className="fixed-bottom-btn">
+                  <IonButton expand="block" onClick={handleProceedFromList} className="proceed-btn">
+                    PROCEED TO PAY
+                  </IonButton>
+                </div>
+
               </div>
 
-              <IonButton expand="block" type="submit" className="proceed-btn">
-                Proceed To Pay
-              </IonButton>
+            ) : (
 
-            </form>
+              /* ========================================= */
+              /* FORM VIEW (Pehli baar ya Add New dabane par) */
+              /* ========================================= */
+              <form onSubmit={formik.handleSubmit}>
+                <div className="form-group">
+                  <label className="form-label">Title</label>
+                  <IonSelect
+                    className="billing-select"
+                    interface="popover"
+                    name="title"
+                    value={formik.values.title}
+                    onIonChange={(e) => formik.setFieldValue('title', e.detail.value)}
+                  >
+                    <IonSelectOption value="Mr.">Mr.</IonSelectOption>
+                    <IonSelectOption value="Mrs.">Mrs.</IonSelectOption>
+                    <IonSelectOption value="Ms.">Ms.</IonSelectOption>
+                    <IonSelectOption value="Mx.">Mx.</IonSelectOption>
+                  </IonSelect>
+                </div>
+
+                <div className="row-grid">
+                  <div className="form-group">
+                    <label className="form-label">First Name</label>
+                    <IonInput
+                      className={`billing-input ${formik.touched.firstName && formik.errors.firstName ? 'has-error' : ''}`}
+                      type="text"
+                      value={formik.values.firstName}
+                      onIonInput={(e) => formik.setFieldValue('firstName', e.detail.value)}
+                      onIonBlur={() => formik.setFieldTouched('firstName', true)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Last name</label>
+                    <IonInput
+                      className={`billing-input ${formik.touched.lastName && formik.errors.lastName ? 'has-error' : ''}`}
+                      type="text"
+                      value={formik.values.lastName}
+                      onIonInput={(e) => formik.setFieldValue('lastName', e.detail.value)}
+                      onIonBlur={() => formik.setFieldTouched('lastName', true)}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Street</label>
+                  <IonInput
+                    className={`billing-input ${formik.touched.street && formik.errors.street ? 'has-error' : ''}`}
+                    type="text"
+                    value={formik.values.street}
+                    onIonInput={(e) => formik.setFieldValue('street', e.detail.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">City</label>
+                  <IonInput
+                    className={`billing-input ${formik.touched.city && formik.errors.city ? 'has-error' : ''}`}
+                    type="text"
+                    value={formik.values.city}
+                    onIonInput={(e) => formik.setFieldValue('city', e.detail.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Postal code</label>
+                  <IonInput
+                    className={`billing-input ${formik.touched.postalCode && formik.errors.postalCode ? 'has-error' : ''}`}
+                    type="tel"
+                    value={formik.values.postalCode}
+                    onIonInput={(e) => formik.setFieldValue('postalCode', e.detail.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Country</label>
+                  <IonSelect
+                    className="billing-select"
+                    interface="action-sheet"
+                    value={formik.values.country}
+                    onIonChange={(e) => formik.setFieldValue('country', e.detail.value)}
+                  >
+                    {COUNTRIES_LIST.map((country, idx) => (
+                      <IonSelectOption key={idx} value={country}>{country}</IonSelectOption>
+                    ))}
+                  </IonSelect>
+                </div>
+
+                <IonButton expand="block" type="submit" className="proceed-btn">
+                  Proceed To Pay
+                </IonButton>
+
+                {/* Cancel Button agar pehle se addresses exist karte hain */}
+                {addresses.length > 0 && (
+                  <IonButton fill="clear" color="medium" expand="block" onClick={() => setShowForm(false)}>
+                    Cancel
+                  </IonButton>
+                )}
+              </form>
+
+            )}
           </div>
         </div>
 
-        {/* --- CUSTOM MODAL FOR AGREEMENTS --- */}
-        <IonModal 
-          isOpen={showModal} 
-          onDidDismiss={() => setShowModal(false)}
-          className="custom-modal"
-        >
+        {/* AGREEMENTS MODAL */}
+        <IonModal isOpen={showModal} onDidDismiss={() => setShowModal(false)} className="custom-modal">
           <div className="modal-wrapper">
             <button className="modal-close-btn" onClick={() => setShowModal(false)}>
               <IonIcon icon={closeOutline} />
             </button>
-            
             <h2 className="modal-title">Before you proceed</h2>
             <p className="modal-subtitle">Please agree to the trading rules</p>
 
             <div className="agreement-list">
               <div className="agreement-item">
-                <IonCheckbox 
-                  className="agreement-checkbox" 
-                  checked={agreements.rule1}
-                  onIonChange={e => setAgreements({...agreements, rule1: e.detail.checked})}
-                />
-                <p className="agreement-text">I have read and agreed to the <span className="green-link">Trading Rules</span>.</p>
+                <IonCheckbox className="agreement-checkbox" checked={agreements.rule1} onIonChange={e => setAgreements({ ...agreements, rule1: e.detail.checked })} />
+                <p className="agreement-text">I have read and agreed to the <span className="green-link" onClick={openTradingRules}>Trading Rules</span>.</p>
               </div>
-
               <div className="agreement-item">
-                <IonCheckbox 
-                  className="agreement-checkbox" 
-                  checked={agreements.rule2}
-                  onIonChange={e => setAgreements({...agreements, rule2: e.detail.checked})}
-                />
+                <IonCheckbox className="agreement-checkbox" checked={agreements.rule2} onIonChange={e => setAgreements({ ...agreements, rule2: e.detail.checked })} />
                 <p className="agreement-text">I declare that all information filled are correct and corresponds to government issued identification.</p>
               </div>
-
               <div className="agreement-item">
-                <IonCheckbox 
-                  className="agreement-checkbox" 
-                  checked={agreements.rule3}
-                  onIonChange={e => setAgreements({...agreements, rule3: e.detail.checked})}
-                />
+                <IonCheckbox className="agreement-checkbox" checked={agreements.rule3} onIonChange={e => setAgreements({ ...agreements, rule3: e.detail.checked })} />
                 <p className="agreement-text">I declare that I have read and agreed with the <span className="green-link">Terms & Conditions</span>.</p>
               </div>
             </div>
 
-            <IonButton 
-              expand="block" 
-              className="agree-btn" 
-              disabled={!allAgreed} 
-              onClick={handleFinalSubmit}
-            >
+            <IonButton expand="block" className="agree-btn" disabled={!allAgreed} onClick={handleFinalSubmit}>
               I Agree
             </IonButton>
           </div>
@@ -354,7 +416,7 @@ const BillingDetails: React.FC = () => {
       </IonContent>
 
       <div className="fab-help">
-        <IonIcon icon={chatbubbleEllipsesOutline} style={{fontSize: '18px'}} />
+        <IonIcon icon={chatbubbleEllipsesOutline} style={{ fontSize: '18px' }} />
         Need Help?
       </div>
     </IonPage>

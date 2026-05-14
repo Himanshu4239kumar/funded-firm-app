@@ -66,7 +66,7 @@ const Accounts: React.FC = () => {
             <IonHeader className="custom-header ion-no-border">
                 <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
                     <IonButtons slot="start">
-                        <IonBackButton defaultHref="/home" />
+                        <IonBackButton defaultHref="/app/home" />
                     </IonButtons>
                     <IonTitle className="header-title">New Challenge</IonTitle>
                 </IonToolbar>

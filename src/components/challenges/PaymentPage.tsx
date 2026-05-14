@@ -1,5 +1,6 @@
 // src/components/challenges/PaymentPage.tsx
 import React, { useEffect, useState, useRef } from 'react';
+import axios from 'axios';
 import {
   IonPage,
   IonContent,
@@ -117,7 +118,7 @@ const PaymentPage: React.FC = () => {
     }
   };
 
-  const handleFinalSubmit = () => {
+  const handleFinalSubmit = async () => {
     if (!txid) {
       presentToast({ message: 'Please enter TXID', duration: 2000, color: 'danger', position: 'top' });
       return;
@@ -130,30 +131,53 @@ const PaymentPage: React.FC = () => {
       presentToast({ message: 'Session Error. Please login again.', duration: 3000, color: 'danger', position: 'top' });
       return;
     }
-    const finalPaymentPayload = {
-      userId: userId,
-      challengeSize: orderData.size,
-      challengeType: orderData.type,
-      amount: orderData.price,
-      method: selectedMethod,
-      txid: txid,
-      fileName: proofFile.name,
-      fileSize: `${(proofFile.size / 1024).toFixed(2)} KB`
-    };
 
-    console.log('--- Payment Proof Submitted ---');
-    console.log(JSON.stringify(finalPaymentPayload, null, 2));
+    try {
+      // Kyunki file upload karni hai, hume FormData use karna hoga (JSON nahi)
+      const formData = new FormData();
 
-    presentToast({
-      message: 'Submit successful!',
-      duration: 3000,
-      color: 'success',
-      position: 'top'
-    });
+      // Exact wahi names jo aapke Postman screenshot mein hain
+      formData.append('userId', userId);
+      formData.append('challengeSize', orderData.size.toString());
+      formData.append('challengeType', orderData.type);
+      formData.append('amount', orderData.price.toString());
+      formData.append('method', selectedMethod);
+      formData.append('txid', txid);
+      formData.append('file', proofFile); // Actual photo file object ja raha hai yahan
 
-    setShowModal(false);
+      // API call (POST method)
+      const response = await axios.post('http://localhost:8090/api/payments', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data', // File upload ke liye zaroori
+        },
+      });
+
+      console.log('--- Payment Successfully Submitted to Backend ---', response.data);
+
+      // Success Message
+      presentToast({
+        message: 'Submit successful!',
+        duration: 3000,
+        color: 'success',
+        position: 'top'
+      });
+
+      // Modal close karein
+      setShowModal(false);
+
+      // Submit hone ke baad Home page par bhejna
+      history.push('/app/home');
+
+    } catch (error) {
+      console.error('API Payment Error:', error);
+      presentToast({
+        message: 'Failed to submit payment. Please try again.',
+        duration: 3000,
+        color: 'danger',
+        position: 'top'
+      });
+    }
   };
-
   return (
     <IonPage>
       <IonHeader className="custom-header ion-no-border">
