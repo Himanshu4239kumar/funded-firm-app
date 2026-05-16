@@ -18,12 +18,12 @@ import {
 } from 'ionicons/icons';
 
 // Aapke pages import karein (Paths apne project ke hisaab se check kar lein)
-// import Leaderboard from './Leaderboard'; // Jab ban jayega tab un-comment karein
 // import Payout from './Payout';         // Jab ban jayega tab un-comment karein
 
 import './MainTabs.css';
 import Home from '../Home';
 import AccountOverview from '../AccountDetailes/AccountOverview';
+import Leaderboard from '../leaderboard/Leaderboard';
 
 const MainTabs: React.FC = () => {
   return (
@@ -37,7 +37,7 @@ const MainTabs: React.FC = () => {
           <AccountOverview />
         </Route>
         {/* Jab baaki pages ban jayein toh yahan add karein */}
-        {/* <Route exact path="/app/leaderboard"><Leaderboard /></Route> */}
+        <Route exact path="/app/leaderboard"><Leaderboard/></Route>
         {/* <Route exact path="/app/payout"><Payout /></Route> */}
         
         {/* Default redirect agar koi sirf /app type kare */}
@@ -66,7 +66,7 @@ const MainTabs: React.FC = () => {
           </div>
         </IonTabButton>
 
-        <IonTabButton tab="leaderboard" href="/app/leaderboard">
+        <IonTabButton tab="Leaderboard" href="/app/leaderboard">
           <IonIcon icon={ribbonOutline} />
           <IonLabel>Leader</IonLabel>
         </IonTabButton>

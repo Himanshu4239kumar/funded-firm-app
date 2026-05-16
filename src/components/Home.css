@@ -50,7 +50,7 @@
 
 .greeting-text {
   color: #8b9bb4;
-  font-size: 14px;
+  font-size: 16px !important;
   margin: 0 0 5px 0;
 }
 
@@ -106,7 +106,7 @@
 
 .stat-label {
   color: #8b9bb4;
-  font-size: 12px;
+  font-size: 16px !important;
   font-weight: 600;
   letter-spacing: 0.5px;
   margin: 0;
@@ -204,3 +204,112 @@
   margin-top: -20px; /* Floating effect */
   box-shadow: 0 8px 20px rgba(34, 197, 94, 0.2);
 }
+/* src/dashboard/Home.css */
+.home-page {
+  --background: #060b0f;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+}
+
+.icon-btn {
+  background: #111820;
+  border: 1px solid #1a222d;
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; justify-content: center; align-items: center;
+  font-size: 20px; color: #8b9bb4;
+}
+
+.account-selector {
+  background: #111820;
+  border: 1px solid #1a222d;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.right-icons { display: flex; gap: 10px; }
+
+.greeting-section { padding: 10px 20px 20px; }
+.greeting-flex { display: flex; justify-content: space-between; align-items: flex-start; }
+.greeting-text { margin: 0 0 5px; color: #8b9bb4; font-size: 14px; }
+.balance-text { margin: 0; font-size: 32px; font-weight: bold; }
+.account-badge { margin: 5px 0 0; color: #8b9bb4; font-size: 13px; }
+
+.status-badge {
+  background: #111820; border: 1px solid #1a222d;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 20px; display: flex; align-items: center; gap: 6px;
+  color: #64748b;
+}
+.dot { width: 8px; height: 8px; background: #52b788; border-radius: 50%; }
+
+.stats-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 15px; padding: 0 20px 20px;
+}
+.stat-card {
+  background: #111820; border: 1px solid #1a222d;
+  border-radius: 16px; padding: 15px;
+  display: flex; flex-direction: column; gap: 15px;
+}
+.stat-icon-wrapper {
+  width: 35px; height: 35px; border-radius: 8px;
+  display: flex; justify-content: center; align-items: center; font-size: 18px;
+}
+.bg-green-dark { background: rgba(82, 183, 136, 0.1); color: #52b788; }
+.bg-yellow-dark { background: rgba(250, 204, 21, 0.1); color: #facc15; }
+.bg-purple-dark { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+
+.stat-value { margin: 0 0 2px; font-size: 18px; font-weight: bold; }
+.stat-label { margin: 0; font-size: 11px; color: #64748b; font-weight: 600; letter-spacing: 0.5px; }
+.positive { color: #4ade80; }
+
+.section-container { padding: 0 20px 20px; }
+.section-title { font-size: 18px; font-weight: 600; margin: 0 0 15px; }
+
+.chart-card, .performance-card, .trade-summary-card, .progress-card {
+  background: #111820; border: 1px solid #1a222d;
+  border-radius: 16px; padding: 20px;
+}
+
+/* Gauges */
+.performance-card { display: flex; justify-content: space-between; }
+.gauge-container { display: flex; flex-direction: column; align-items: center; position: relative; }
+.gauge-text { position: absolute; bottom: 0; text-align: center; }
+.gauge-text h3 { margin: 0; font-size: 16px; font-weight: bold; }
+.gauge-text p { margin: 2px 0 0; font-size: 10px; color: #64748b; font-weight: 600; }
+
+/* Trade Summary */
+.summary-numbers { display: flex; justify-content: space-between; margin-bottom: 20px; text-align: center; }
+.num-box h2 { margin: 0; font-size: 24px; font-weight: bold; color: #ffffff;}
+.num-box p { margin: 5px 0 0; font-size: 13px; color: #64748b; font-weight: 600; }
+.red-text { color: #f43f5e !important; }
+.green-text { color: #4ade80 !important; }
+.yellow-text { color: #facc15 !important; }
+
+.progress-bar-container { display: flex; flex-direction: column; gap: 8px; }
+.progress-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px;}
+.progress-win { background: #4ade80; }
+.progress-loss { background: #f43f5e; }
+.progress-labels { display: flex; justify-content: space-between; font-size: 14px; color: #8b9bb4; }
+
+/* Account Progress */
+.prog-item { display: flex; flex-direction: column; gap: 8px; }
+.mt-3 { margin-top: 20px; }
+.prog-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+.prog-header span { display: flex; align-items: center; gap: 5px; color: #64748b; font-size: 16px;  }
+.bar-bg { background: #1a222d; height: 6px; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; }
+.bg-green { background: #4ade80; }
+.bg-yellow { background: #facc15; }
+.bg-orange { background: #f97316; }
+.prog-footer { display: flex; justify-content: space-between; font-size: 16px; color: #64748b; }

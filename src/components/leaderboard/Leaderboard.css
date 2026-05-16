@@ -1,0 +1,159 @@
+/* src/components/Leaderboard.css */
+.leader-page {
+  --background: #0b1014; /* Dark Background */
+  color: #8b9bb4;
+  font-family: 'Inter', sans-serif;
+}
+
+.loader-box {
+  display: flex; justify-content: center; align-items: center; height: 80vh;
+}
+
+/* Header */
+.custom-header { --background: #0b1014; --border-color: transparent; }
+/* --- YAHAN SE REPLACE KAREIN --- */
+
+.header-title { 
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; 
+  font-size: 20px !important; 
+  font-weight: 700 !important; /* Bold kiya taaki highlight ho */
+  letter-spacing: normal !important; /* Spacing normal ki */
+  color: #ffffff; 
+}
+
+/* --- YAHAN TAK REPLACE KAREIN --- */
+.header-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #ffffff; font-size: 20px; cursor: pointer; margin: 0 10px; }
+
+/* Podium Structure Styles */
+.podium-container {
+  display: flex; justify-content: center; align-items: flex-end;
+  padding: 30px 20px 20px; gap: 10px;
+}
+
+.podium-user {
+  display: flex; flex-direction: column; align-items: center;
+  width: 32%; position: relative;
+}
+
+.avatar-circle {
+  width: 60px; height: 60px; border-radius: 50%; border: 2px solid #2a3441;
+  background: #111820; display: flex; justify-content: center; align-items: center;
+  font-weight: bold; color: #ffffff; font-size: 16px; z-index: 2;
+}
+
+.active-crown { width: 75px; height: 75px; font-size: 20px; }
+.crown-gold { color: #facc15; font-size: 22px; margin-bottom: -5px; z-index: 3; }
+
+/* Find these selectors in src/components/Leaderboard.css and REPLACE them */
+
+.user-name {
+  /* Text bada aur clear kiya taaki padhne mein aaye ✅ */
+  font-size: 13px !important; 
+  font-weight: 600;
+  color: #ffffff;
+  /* Avatar circle se kaafi niche gap diya taaki text dabega nahi ✅ */
+  margin: 12px 0 4px !important; 
+  text-align: center;
+  /* Letters ke beech gap badhaya (Clarity) ✅ */
+  letter-spacing: 0.5px;
+  
+  /* Baaki styles same... */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.profit-text {
+  /* Amount ko bada aur bold kiya (Primary highlight) ✅ */
+  font-size: 14px !important; 
+  font-weight: 800;
+  color: #ffffff;
+  /* NicheRanking number se gap badhaya taaki distinct dikhe ✅ */
+  margin: 0 0 12px !important; 
+  letter-spacing: 0.5px;
+}
+
+.green-txt {
+  color: #4ade80 !important;
+  /* Halka glow effect numbers par (Reference match) ✅ */
+  text-shadow: 0px 0px 8px rgba(74, 222, 128, 0.4); 
+}
+
+.podium-block {
+  width: 100%; display: flex; justify-content: center; align-items: center;
+  font-weight: bold; font-size: 24px; border-radius: 8px 8px 0 0;
+}
+.rank-1 { height: 120px; background: linear-gradient(to bottom, #facc15, #854d0e); color: #ffffff; }
+.rank-2 { height: 90px; background: linear-gradient(to bottom, #cbd5e1, #475569); color: #ffffff; }
+.rank-3 { height: 70px; background: linear-gradient(to bottom, #d97706, #78350f); color: #ffffff; }
+
+/* Payout Card */
+.payout-card {
+  background: #151c24; border: 1px solid #2a3441;
+  border-radius: 12px; padding: 18px; margin: 0 20px 25px;
+}
+.card-header-flex { display: flex; justify-content: space-between; align-items: center; }
+.payout-title-lbl { font-size: 11px; font-weight: 600; color: #64748b; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
+.payout-pct-badge { color: #4ade80; font-size: 18px; font-weight: bold; }
+.payout-usr-name { font-size: 16px; font-weight: bold; color: #ffffff; margin: 12px 0 4px; }
+.payout-acc-size { font-size: 13px; color: #64748b; margin: 0; }
+
+/* Filter Headers */
+.filter-section { padding: 0 20px; }
+.section-heading { font-size: 16px; font-weight: bold; color: #ffffff; margin-bottom: 20px; }
+.filter-lbl { font-size: 11px; font-weight: 600; color: #64748b; margin: 0 0 10px; letter-spacing: 0.5px;}
+.scroll-filter-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+.scroll-filter-row::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+  background: transparent; border: 1px solid #2a3441; color: #8b9bb4;
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+}
+.filter-btn.active { background: rgba(82, 183, 136, 0.1); border-color: #52b788; color: #4ade80; }
+.mt-2 { margin-top: 15px; }
+
+/* Table Heading Labels */
+.table-header-labels {
+  display: flex; padding: 15px 20px 10px; font-size: 11px; font-weight: 600; color: #64748b; letter-spacing: 0.5px;
+}
+
+/* Grid Columns */
+.col-rank { width: 15%; display: flex; align-items: center; }
+.col-user { width: 40%; }
+.col-size { width: 20%; display: flex; justify-content: center; align-items: center; }
+.col-profit { width: 25%; }
+
+/* List rows layouts */
+.leaders-list-container { padding: 0 20px 100px; display: flex; flex-direction: column; gap: 10px; }
+.leader-row-card {
+  background: #111820; border: 1px solid #1a222d;
+  border-radius: 12px; padding: 12px; display: flex; align-items: center;
+}
+
+/* Rank Badges */
+.rank-badge-num {
+  width: 26px; height: 26px; border-radius: 6px;
+  display: flex; justify-content: center; align-items: center;
+  font-size: 12px; font-weight: bold; color: #8b9bb4; background: transparent; border: 1px solid #2a3441;
+}
+.rank-badge-num.r-1 { background: #facc15; color: #000000; border: none; }
+.rank-badge-num.r-2 { background: #cbd5e1; color: #000000; border: none; }
+.rank-badge-num.r-3 { background: #d97706; color: #000000; border: none; }
+
+.user-cell-flex { display: flex; align-items: center; gap: 10px; }
+.row-avatar {
+  width: 32px; height: 32px; border-radius: 8px; background: #2a3441;
+  display: flex; justify-content: center; align-items: center;
+  font-size: 12px; font-weight: bold; color: #ffffff;
+}
+.row-avatar.r-bg-1 { background: #facc15; color: #000000;}
+.row-avatar.r-bg-3 { background: #d97706; color: #000000;}
+
+.row-name-txt { font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60px;}
+.text-muted-lbl { font-size: 13px; color: #8b9bb4; font-weight: 500; }
+.text-right-align { text-align: right; }
+.row-profit-val { font-size: 13px; font-weight: bold; color: #4ade80; }
+.row-profit-pct { font-size: 11px; color: #52b788; margin-top: 2px; }
+.no-data-msg { text-align: center; font-size: 13px; color: #64748b; padding: 30px 0; }

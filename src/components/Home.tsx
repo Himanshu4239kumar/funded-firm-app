@@ -1,150 +1,260 @@
 // src/dashboard/Home.tsx
 import React, { useState, useEffect } from 'react';
-import {
-  IonPage,
-  IonContent,
-  IonIcon
-} from '@ionic/react';
-
-import { Bar } from 'react-chartjs-2';
+import { IonPage, IonContent, IonIcon } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
-
 import { menuController } from '@ionic/core/components';
 import {
-  menuOutline,
-  notificationsOutline,
-  bagHandleOutline,
-  chevronDownOutline,
-  pulseOutline, // For equity
-  trendingUpOutline, // For P&L
-  scaleOutline, // For profit factor
-  swapVerticalOutline, // For trades
-  home,
-  personOutline,
-  addOutline,
-  ribbonOutline,
-  cashOutline
+  menuOutline, notificationsOutline, bagHandleOutline, chevronDownOutline,
+  pulseOutline, trendingUpOutline, scaleOutline, swapVerticalOutline,
+  shieldCheckmarkOutline, locateOutline
 } from 'ionicons/icons';
 import { useSelector } from "react-redux";
+import axios from 'axios';
+
+// Chart.js Setup
+import {
+  Chart as ChartJS, CategoryScale, LinearScale, PointElement,
+  LineElement, Title, Tooltip, Filler
+} from 'chart.js';
+import { Line } from 'react-chartjs-2';
 import './Home.css';
 
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler);
+
+// --- HELPER COMPONENT FOR HALF CIRCLE GAUGE ---
+const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, color: string, label: string, subLabel: string }) => {
+  const radius = 40;
+  const circumference = Math.PI * radius;
+  const strokeDashoffset = circumference - (value / 100) * circumference;
+
+  return (
+    <div className="gauge-container">
+      <svg width="100" height="55" viewBox="0 0 100 55">
+        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#2a3441" strokeWidth="8" strokeLinecap="round" />
+        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke={color} strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={circumference} strokeDashoffset={strokeDashoffset}
+          style={{ transition: 'stroke-dashoffset 1s ease-in-out' }} />
+      </svg>
+      <div className="gauge-text">
+        <h3 style={{ color: color }}>{label}</h3>
+        <p>{subLabel}</p>
+      </div>
+    </div>
+  );
+};
 
 const Home: React.FC = () => {
-  // const [userName, setUserName] = useState('Trader');
- 
   const { user: currentUser } = useSelector((state: any) => state.auth);
-  console.log(currentUser);
-   const [greeting, setGreeting] = useState('Good evening');
+  const [greeting, setGreeting] = useState('Good evening');
+  const [accounts, setAccounts] = useState<any[]>([]);
+  const [selectedAccount, setSelectedAccount] = useState<any>(null);
+
   const history = useHistory();
 
   useEffect(() => {
-    // 1. Dynamic Greeting based on time
     const hour = new Date().getHours();
     if (hour < 12) setGreeting('Good morning');
     else if (hour < 18) setGreeting('Good afternoon');
     else setGreeting('Good evening');
 
-    // 2. Fetch User Name from LocalStorage (Jo login se save hua tha)
-    const userDataStr = localStorage.getItem('user');
-    console.log(userDataStr);
-    if (userDataStr) {
-      const userData = JSON.parse(userDataStr);
-      if (userData.firstName) {
-        // setUserName(userData.firstName);
+    // API CALL: Fetch Purchased Accounts
+    const fetchAccounts = async () => {
+      if (currentUser?.id) {
+        try {
+          const res = await axios.get(`http://localhost:8090/api/payments/user/${currentUser.id}`);
+          if (res.data && res.data.length > 0) {
+            setAccounts(res.data);
+            setSelectedAccount(res.data[0]); // Select latest account
+          }
+        } catch (err) {
+          console.error("Failed to fetch accounts", err);
+        }
       }
-    }
-  }, []);
+    };
+    fetchAccounts();
+  }, [currentUser]);
+
+  // Dummy Chart Data
+  const chartData = {
+    labels: ['May-4', 'May-5', 'May-6', 'May-7', 'May-8'],
+    datasets: [
+      {
+        fill: true,
+        label: 'Equity',
+        data: [33, 8, 100, 12, 8],
+        borderColor: '#52b788',
+        backgroundColor: 'rgba(82, 183, 136, 0.1)',
+        tension: 0.4, // Smooth curve
+        pointRadius: 0,
+      },
+    ],
+  };
+
+const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { 
+        grid: { 
+          display: true,       // YAHAN CHANGE KIYA: isko true kiya hai
+          color: '#1a222d', 
+          borderDash: [5, 5]   // YAHAN CHANGE KIYA: vertical lines ko bhi dotted banaya
+        }, 
+        ticks: { color: '#64748b' } 
+      },
+      y: { 
+        grid: { 
+          display: true,
+          color: '#1a222d', 
+          borderDash: [5, 5] 
+        }, 
+        ticks: { color: '#64748b', stepSize: 25 } 
+      },
+    },
+  };
+
   return (
     <IonPage>
       <IonContent className="home-page" scrollY={true}>
-
+        
         {/* Top Header */}
         <div className="top-header">
-          <div className="icon-btn" onClick={() => menuController.open('main-menu')} style={{ cursor: 'pointer' }}>
+          <div className="icon-btn" onClick={() => menuController.open('main-menu')}>
             <IonIcon icon={menuOutline} />
           </div>
-
+          
           <div className="account-selector">
-            Select Account <IonIcon icon={chevronDownOutline} />
+            {selectedAccount ? `Account: ${selectedAccount.challengeSize}` : 'Select Account'} <IonIcon icon={chevronDownOutline} />
           </div>
 
           <div className="right-icons">
-            <div className="icon-btn">
-              <IonIcon icon={notificationsOutline} />
-            </div>
-            <div className="icon-btn">
-              <IonIcon icon={bagHandleOutline} />
-            </div>
+            <div className="icon-btn"><IonIcon icon={notificationsOutline} /></div>
+            <div className="icon-btn"><IonIcon icon={bagHandleOutline} /></div>
           </div>
         </div>
 
         {/* Greeting & Balance */}
         <div className="greeting-section">
-          <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName:""}</p>
-          <h1 className="balance-text">$0.00</h1>
+          <div className="greeting-flex">
+            <div>
+              <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
+              <h1 className="balance-text">${selectedAccount ? (Number(selectedAccount.challengeSize) + 174.24).toLocaleString() : '0.00'}</h1>
+              <p className="account-badge">
+                {selectedAccount ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
+              </p>
+            </div>
+            <div className="status-badge"><span className="dot"></span> Student</div>
+          </div>
         </div>
 
         {/* 2x2 Stats Grid */}
         <div className="stats-grid">
-
-          {/* Equity Card */}
           <div className="stat-card">
-            <div className="stat-icon-wrapper bg-green-dark">
-              <IonIcon icon={pulseOutline} />
-            </div>
+            <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
             <div>
-              <h2 className="stat-value">-</h2>
+              <h2 className="stat-value">${selectedAccount ? (Number(selectedAccount.challengeSize) + 75).toLocaleString() : '0'}</h2>
               <p className="stat-label">EQUITY</p>
             </div>
           </div>
-
-          {/* Today P&L Card */}
           <div className="stat-card">
-            <div className="stat-icon-wrapper bg-green-dark">
-              <IonIcon icon={trendingUpOutline} />
-            </div>
+            <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={trendingUpOutline} /></div>
             <div>
               <h2 className="stat-value positive">+$0.00</h2>
               <p className="stat-label">TODAY P&L</p>
             </div>
           </div>
-
-          {/* Profit Factor Card */}
           <div className="stat-card">
-            <div className="stat-icon-wrapper bg-yellow-dark">
-              <IonIcon icon={scaleOutline} />
-            </div>
+            <div className="stat-icon-wrapper bg-yellow-dark"><IonIcon icon={scaleOutline} /></div>
             <div>
-              <h2 className="stat-value">-</h2>
+              <h2 className="stat-value">0.43</h2>
               <p className="stat-label">PROFIT FACTOR</p>
             </div>
           </div>
-
-          {/* Trades Card */}
           <div className="stat-card">
-            <div className="stat-icon-wrapper bg-purple-dark">
-              <IonIcon icon={swapVerticalOutline} />
-            </div>
+            <div className="stat-icon-wrapper bg-purple-dark"><IonIcon icon={swapVerticalOutline} /></div>
             <div>
-              <h2 className="stat-value">-</h2>
+              <h2 className="stat-value">63</h2>
               <p className="stat-label">TRADES</p>
             </div>
           </div>
-
         </div>
 
         {/* Chart Section */}
-        <div className="chart-section">
+        {/* Chart Section */}
+        <div className="section-container">
           <h2 className="section-title">Account Balance</h2>
           <div className="chart-card">
-            <IonIcon icon={trendingUpOutline} className="chart-placeholder-icon" />
-            <h3>No chart data yet</h3>
-            <p>Start trading to see your equity curve</p>
+            <div style={{ position: 'relative', height: '220px', width: '100%' }}>
+              <Line data={chartData} options={chartOptions as any} />
+            </div>
+          </div>
+        </div>
+
+        {/* Performance Section (Gauges) */}
+        <div className="section-container">
+          <h2 className="section-title">Performance</h2>
+          <div className="performance-card">
+            <SemiCircleGauge value={60.3} color="#facc15" label="60.3%" subLabel="WIN RATE" />
+            <SemiCircleGauge value={75} color="#4ade80" label="$9.15" subLabel="AVG WIN" />
+            <SemiCircleGauge value={40} color="#f43f5e" label="$6.38" subLabel="AVG LOSS" />
+          </div>
+        </div>
+
+        {/* Trade Summary */}
+        <div className="section-container">
+          <h2 className="section-title">Trade Summary</h2>
+          <div className="trade-summary-card">
+            <div className="summary-numbers">
+              <div className="num-box"><h2>38</h2><p>WINNING</p></div>
+              <div className="num-box"><h2 className="red-text">25</h2><p className="red-text">LOSING</p></div>
+              <div className="num-box"><h2>63</h2><p>TOTAL</p></div>
+            </div>
+            <div className="progress-bar-container">
+              <div className="progress-bar">
+                <div className="progress-win" style={{ width: '60.3%' }}></div>
+                <div className="progress-loss" style={{ width: '39.7%' }}></div>
+              </div>
+              <div className="progress-labels">
+                <span>60.3% wins</span>
+                <span>39.7% losses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Account Progress */}
+        <div className="section-container" style={{ paddingBottom: '100px' }}>
+          <h2 className="section-title">Account Progress</h2>
+          <div className="progress-card">
+            <div className="prog-item">
+              <div className="prog-header">
+                <span><IonIcon icon={locateOutline} className="green-text"/> Profit Target</span>
+                <span className="green-text">34.8%</span>
+              </div>
+              <div className="bar-bg"><div className="bar-fill bg-green" style={{width: '34.8%'}}></div></div>
+              <div className="prog-footer"><span>$325.76 remaining</span><span>Target: $500.00</span></div>
+            </div>
+
+            <div className="prog-item mt-3">
+              <div className="prog-header">
+                <span><IonIcon icon={shieldCheckmarkOutline} className="red-text"/> Daily Loss Used</span>
+                <span className="yellow-text">69.7%</span>
+              </div>
+              <div className="bar-bg"><div className="bar-fill bg-yellow" style={{width: '69.7%'}}></div></div>
+            </div>
+
+            <div className="prog-item mt-3">
+              <div className="prog-header">
+                <span><IonIcon icon={shieldCheckmarkOutline} className="yellow-text"/> Overall Loss Used</span>
+                <span className="yellow-text">34.8%</span>
+              </div>
+              <div className="bar-bg"><div className="bar-fill bg-orange" style={{width: '34.8%'}}></div></div>
+            </div>
           </div>
         </div>
 
       </IonContent>
-
     </IonPage>
   );
 };

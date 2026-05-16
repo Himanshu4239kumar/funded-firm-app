@@ -41,7 +41,8 @@ import SideMenu from './components/menucomponents/SideMenu';
 import TradingRules from './Public/TradingRules';
 
 // NAYA IMPORT: Aapka tab wala main component
-import MainTabs from './components/Layout/MainTabs'; 
+import MainTabs from './components/Layout/MainTabs';
+import Leaderboard from './components/leaderboard/Leaderboard';
 
 setupIonicReact();
 
@@ -51,7 +52,7 @@ const App: React.FC = () => {
       <IonReactRouter>
 
         <SideMenu />
-        
+
         <IonRouterOutlet id="main">
           {/* Default Route */}
           <Route exact path="/">
@@ -85,7 +86,6 @@ const App: React.FC = () => {
           <Route exact path="/trading-rules">
             <TradingRules />
           </Route>
-
         </IonRouterOutlet>
 
       </IonReactRouter>
