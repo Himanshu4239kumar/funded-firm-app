@@ -5,7 +5,10 @@ import {
   IonContent,
   IonIcon
 } from '@ionic/react';
+
+import { Bar } from 'react-chartjs-2';
 import { useHistory } from 'react-router-dom';
+
 import { menuController } from '@ionic/core/components';
 import {
   menuOutline,
@@ -24,6 +27,7 @@ import {
 } from 'ionicons/icons';
 import { useSelector } from "react-redux";
 import './Home.css';
+
 
 const Home: React.FC = () => {
   // const [userName, setUserName] = useState('Trader');
