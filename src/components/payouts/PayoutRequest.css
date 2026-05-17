@@ -1,0 +1,64 @@
+/* src/components/PayoutRequest.css */
+.payout-req-page {
+  --background: #0b1014;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Header */
+.custom-header { --background: #0b1014; --border-color: transparent; }
+.header-title { font-size: 18px; font-weight: 700; color: #ffffff; margin-left: -10px; }
+.back-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #ffffff; font-size: 20px; cursor: pointer; margin-left: 15px; }
+.right-icons-container { display: flex; gap: 8px; margin-right: 15px; }
+.header-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #8b9bb4; font-size: 20px; cursor: pointer; }
+
+/* Steps */
+.steps-container {
+  display: flex; gap: 10px; padding: 20px 20px 10px;
+}
+.step-badge {
+  padding: 8px 24px; border-radius: 6px; font-size: 14px; font-weight: 600;
+}
+.active-step { background: #22c55e; color: #ffffff; }
+.inactive-step { background: #2a3441; color: #8b9bb4; }
+
+/* Stylized Headings (Matches the gaming/impact style in screenshot) */
+.section-heading-container { padding: 15px 20px; }
+.stylized-heading {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-style: italic;
+  font-size: 18px;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+/* Empty State (Wallet) */
+.empty-account-state {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 40px 20px 50px;
+}
+.empty-wallet-icon { font-size: 48px; color: #8b9bb4; margin-bottom: 15px; opacity: 0.8; }
+.empty-wallet-text { font-size: 16px; font-weight: 500; color: #8b9bb4; margin: 0; }
+
+/* Active Account Card (For when profit >= 500) */
+.active-account-card {
+  background: #151c24; border: 1px solid #2a3441; border-radius: 12px;
+  padding: 20px; margin: 0 20px 30px; display: flex; align-items: center; gap: 15px;
+}
+.acc-icon { font-size: 32px; color: #22c55e; }
+.active-account-card h3 { color: #ffffff; font-size: 16px; margin: 0 0 5px; font-weight: bold; }
+.green-txt { color: #4ade80; font-size: 13px; margin: 0; }
+
+/* Notes Card */
+.notes-card {
+  background: #111820; border: 1px solid #1a222d; border-radius: 12px;
+  padding: 20px; margin: 0 20px 40px;
+}
+.notes-title { margin-bottom: 15px; font-size: 16px; }
+.notes-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 15px; }
+.notes-list li { display: flex; align-items: flex-start; gap: 10px; }
+.bullet-dot { color: #8b9bb4; font-size: 14px; margin-top: -2px; }
+.note-text { 
+  color: #c0cad8; font-size: 13px; font-weight: 600; font-style: italic; 
+  line-height: 1.5; letter-spacing: 0.3px;
+}

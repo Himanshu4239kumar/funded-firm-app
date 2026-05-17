@@ -91,19 +91,32 @@ const BillingDetails: React.FC = () => {
   }, []);
 
   // --- 2. DELETE: Address Delete karna ---
-  const handleDeleteAddress = (e: any, addressId: string) => {
-    e.stopPropagation(); 
+  // --- 2. PERMANENT DELETE: Address ko Database aur UI dono se hatana ---
+  const handleDeleteAddress = async (e: any, addressId: string) => {
+    e.stopPropagation(); // Box click event ko rokne ke liye
 
-    
-    const updatedList = addresses.filter(addr => addr.id !== addressId);
-    setAddresses(updatedList); // React State Update ho jayegi
+    try {
+      // 1. Backend Database se delete karne ki API call
+      // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
+      await axios.delete(`http://localhost:8090/api/addresses/${addressId}`);
 
-    presentToast({ message: 'Address removed from your view', duration: 2000, color: 'medium', position: 'top' });
+      // 2. Agar API successful rahi, toh Frontend (React State) se bhi hata do
+      const updatedList = addresses.filter(addr => addr.id !== addressId);
+      setAddresses(updatedList);
 
-    if (updatedList.length === 0) {
-      setShowForm(true);
-    } else if (selectedAddressId === addressId) {
-      setSelectedAddressId(updatedList[0].id);
+      presentToast({ message: 'Address permanently deleted', duration: 2000, color: 'success', position: 'top' });
+
+      // 3. Agar saare addresses delete ho gaye, toh naya form dikhao
+      if (updatedList.length === 0) {
+        setShowForm(true);
+      } else if (selectedAddressId === addressId) {
+        // Agar jo address delete kiya wo select tha, toh bache hue pehle address ko select kar do
+        setSelectedAddressId(updatedList[0].id);
+      }
+
+    } catch (error) {
+      console.error("Failed to delete address:", error);
+      presentToast({ message: 'Failed to delete address. Please try again.', duration: 2000, color: 'danger', position: 'top' });
     }
   };
 

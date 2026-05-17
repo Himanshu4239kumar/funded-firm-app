@@ -24,6 +24,7 @@ import './MainTabs.css';
 import Home from '../Home';
 import AccountOverview from '../AccountDetailes/AccountOverview';
 import Leaderboard from '../leaderboard/Leaderboard';
+import Payouts from '../payouts/Payouts';
 
 const MainTabs: React.FC = () => {
   return (
@@ -38,7 +39,7 @@ const MainTabs: React.FC = () => {
         </Route>
         {/* Jab baaki pages ban jayein toh yahan add karein */}
         <Route exact path="/app/leaderboard"><Leaderboard/></Route>
-        {/* <Route exact path="/app/payout"><Payout /></Route> */}
+        <Route exact path="/app/payout"><Payouts/></Route>
         
         {/* Default redirect agar koi sirf /app type kare */}
         <Route exact path="/app">

@@ -1,0 +1,132 @@
+/* src/components/Payouts.css */
+.payouts-page {
+  --background: #0b1014;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Header Reusables (Agar App.css me nahi hai toh) */
+.custom-header { --background: #0b1014; --border-color: transparent; }
+.header-title { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700; color: #ffffff; }
+.header-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #ffffff; font-size: 20px; cursor: pointer; margin: 0 10px; }
+
+/* === TOTAL EARNED CARD === */
+.total-earned-card {
+  background: linear-gradient(180deg, #0d1b20 0%, #111820 100%);
+  border: 1px solid #1a2730;
+  border-radius: 12px;
+  margin: 15px 20px;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.earned-label {
+  font-size: 13px; font-weight: 600; color: #64748b; letter-spacing: 1px; margin: 0 0 10px;
+}
+.earned-amount {
+  font-size: 42px; font-weight: 800; color: #4ade80; margin: 0 0 15px;
+}
+.earned-accent-line {
+  width: 50px; height: 3px; background: #4ade80; border-radius: 2px;
+}
+
+/* === TOTAL DISBURSED CARD === */
+.disbursed-card {
+  background: #151c24;
+  border: 1px solid #2a3441;
+  border-radius: 16px;
+  margin: 20px;
+  padding: 20px;
+}
+.disbursed-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.check-icon-wrapper {
+  background: #102a20; color: #4ade80;
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; justify-content: center; align-items: center; font-size: 24px;
+}
+.disbursed-title { font-size: 15px; font-weight: 700; font-style: italic; color: #ffffff; margin: 0 0 2px; }
+.disbursed-subtitle { font-size: 13px; color: #8b9bb4; margin: 0; }
+.disbursed-amount { font-size: 32px; font-weight: 800; color: #4ade80; margin: 0 0 20px; }
+
+/* Stats Row */
+.disbursed-stats-row {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;
+}
+.stat-box { flex: 1; }
+.stat-separator { width: 1px; height: 30px; background: #2a3441; margin: 0 15px; }
+.stat-label { font-size: 12px; font-weight: 700; color: #8b9bb4; margin: 0 0 6px; display: flex; align-items: center; gap: 5px; letter-spacing: 0.5px;}
+.stat-icon-green { color: #4ade80; font-size: 16px; }
+.stat-icon-yellow { color: #facc15; font-size: 16px; }
+.stat-value { font-size: 18px; font-weight: bold; color: #ffffff; margin: 0; }
+
+/* Request Payout Button */
+.request-payout-btn {
+  width: 100%; background: #22c55e; color: #ffffff;
+  padding: 15px; border-radius: 12px;
+  font-size: 15px; font-weight: bold;
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  border: none; cursor: pointer; transition: 0.2s;
+}
+.request-payout-btn:active { opacity: 0.8; transform: scale(0.98); }
+.btn-left-icon, .btn-right-icon { font-size: 18px; }
+
+/* === PAYOUT HISTORY SECTION === */
+.history-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 20px;
+}
+.history-title { font-size: 16px; font-weight: bold; color: #ffffff; margin: 0; }
+.history-count { font-size: 13px; font-weight: 500; color: #64748b; }
+
+/* Filter Buttons Container */
+.payout-filters-container {
+  display: flex; gap: 10px; padding: 10px 20px 20px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.payout-filters-container::-webkit-scrollbar { display: none; }
+
+.payout-filter-btn {
+  background: transparent;
+  border: 1px solid #2a3441;
+  color: #8b9bb4;
+  padding: 8px 18px;
+  border-radius: 20px; /* Fully rounded capsule shape */
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap; cursor: pointer; transition: all 0.2s ease;
+}
+
+/* DYNAMIC FILTER COLORS */
+.payout-filter-btn.active-green {
+  border-color: #4ade80; color: #4ade80; background: rgba(74, 222, 128, 0.08);
+}
+.payout-filter-btn.active-yellow {
+  border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.08);
+}
+.payout-filter-btn.active-red {
+  border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.08);
+}
+
+/* === EMPTY STATE (NO RESULTS) === */
+.empty-state-container {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 40px 30px; text-align: center;
+}
+.empty-funnel-icon {
+  width: 60px; height: 60px; color: #64748b; margin-bottom: 15px; opacity: 0.8;
+}
+.empty-title {
+  font-size: 18px; font-weight: bold; color: #ffffff; margin: 0 0 10px;
+}
+.empty-subtitle {
+  font-size: 13px; color: #64748b; line-height: 1.5; margin: 0; padding: 0 10px;
+}
+.empty-funnel-icon {
+  width: 50px; 
+  height: 50px; 
+  color: #64748b; 
+  margin-bottom: 15px; 
+  opacity: 0.7;
+}

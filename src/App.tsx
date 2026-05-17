@@ -43,6 +43,7 @@ import TradingRules from './Public/TradingRules';
 // NAYA IMPORT: Aapka tab wala main component
 import MainTabs from './components/Layout/MainTabs';
 import Leaderboard from './components/leaderboard/Leaderboard';
+import PayoutRequest from './components/payouts/PayoutRequest';
 
 setupIonicReact();
 
@@ -85,6 +86,9 @@ const App: React.FC = () => {
           </Route>
           <Route exact path="/trading-rules">
             <TradingRules />
+          </Route>
+          <Route exact path="/request-payout">
+            <PayoutRequest />
           </Route>
         </IonRouterOutlet>
 
