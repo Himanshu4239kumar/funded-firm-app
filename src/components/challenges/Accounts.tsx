@@ -66,10 +66,11 @@ const Accounts: React.FC = () => {
         <IonPage>
             {/* Top Header */}
             <IonHeader className="custom-header ion-no-border">
-                <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' , '--padding-top':'20px' }}>
-                    <button className="back-icon-btn" onClick={() => history.goBack()}>
+                <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top': '20px' }}>
+                    <a href='/app/home'><button className="back-icon-btn">
                         <IonIcon icon={arrowBackOutline} />
                     </button>
+                    </a>
                     <IonTitle className="header-title">New Challenge</IonTitle>
                 </IonToolbar>
             </IonHeader>
