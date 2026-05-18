@@ -14,6 +14,7 @@ import {
   IonButton,
   useIonToast,
   IonInput
+  
 } from '@ionic/react';
 import {
   briefcaseOutline,
@@ -24,6 +25,7 @@ import {
   informationCircleOutline,
   copyOutline,
   cloudUploadOutline,
+  arrowBackOutline,
   checkmarkCircleOutline // Upload success icon
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
@@ -181,10 +183,13 @@ const PaymentPage: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="custom-header ion-no-border">
-        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
-          <IonButtons slot="start">
+        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top':'20px' }}>
+          {/* <IonButtons slot="start">
             <IonBackButton defaultHref="/billing" />
-          </IonButtons>
+          </IonButtons> */}
+          <button className="back-icon-btn" onClick={() => history.goBack()}>
+            <IonIcon icon={arrowBackOutline} />
+          </button>
           <IonTitle className="header-title">New Challenge</IonTitle>
         </IonToolbar>
       </IonHeader>

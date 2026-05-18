@@ -26,6 +26,7 @@ import {
   returnUpBackOutline,
   closeOutline,
   addOutline,
+  arrowBackOutline,
   trashOutline // Naya icon delete ke liye
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
@@ -201,10 +202,13 @@ const BillingDetails: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="custom-header ion-no-border">
-        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
-          <IonButtons slot="start">
+        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top':'20px'}}>
+          {/* <IonButtons slot="start">
             <IonBackButton defaultHref="/accounts" />
-          </IonButtons>
+          </IonButtons> */}
+          <button className="back-icon-btn" onClick={() => history.goBack()}>
+            <IonIcon icon={arrowBackOutline} />
+          </button>
           <IonTitle className="header-title">New Challenge</IonTitle>
         </IonToolbar>
       </IonHeader>

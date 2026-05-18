@@ -6,7 +6,7 @@ import { menuController } from '@ionic/core/components';
 import {
   menuOutline, notificationsOutline, bagHandleOutline, chevronDownOutline,
   pulseOutline, trendingUpOutline, scaleOutline, swapVerticalOutline,
-  shieldCheckmarkOutline, locateOutline
+  shieldCheckmarkOutline, locateOutline, checkmarkOutline
 } from 'ionicons/icons';
 import { useSelector } from "react-redux";
 import axios from 'axios';
@@ -43,11 +43,27 @@ const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, col
   );
 };
 
+// --- HELPER FUNCTION TO GENERATE DUMMY MT5 ID BASED ON ACCOUNT ID ---
+const generateMT5Id = (accountId: string) => {
+    // Generate a consistent 8-digit number based on the backend ID string
+    // If backend ID is not available, return a generic 8 digit number
+    if (!accountId) return "30189370";
+    let hash = 0;
+    for (let i = 0; i < accountId.length; i++) {
+        hash = accountId.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    // Make it positive, pad to 8 digits, and ensure it starts with 3 (like MT5)
+    return '3' + Math.abs(hash).toString().substring(0, 7).padStart(7, '0');
+}
+
 const Home: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
   const [greeting, setGreeting] = useState('Good evening');
   const [accounts, setAccounts] = useState<any[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
+  
+  // State for Switch Account Popover
+  const [showAccountPopover, setShowAccountPopover] = useState(false);
 
   const history = useHistory();
 
@@ -63,16 +79,37 @@ const Home: React.FC = () => {
         try {
           const res = await axios.get(`http://localhost:8090/api/payments/user/${currentUser.id}`);
           if (res.data && res.data.length > 0) {
-            setAccounts(res.data);
-            setSelectedAccount(res.data[0]); // Select latest account
+            
+            // Add MT5 dummy ID to each account
+            const accountsWithMT5 = res.data.map((acc: any) => ({
+                ...acc,
+                mt5Id: generateMT5Id(acc._id || acc.id) 
+            }));
+
+            setAccounts(accountsWithMT5);
+            setSelectedAccount(accountsWithMT5[0]); // Select latest account
+          } else {
+             // Fallback agar koi account nahi hai
+             const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
+             setAccounts([dummyFallback]);
+             setSelectedAccount(dummyFallback);
           }
         } catch (err) {
           console.error("Failed to fetch accounts", err);
+           // Fallback on error
+           const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
+           setAccounts([dummyFallback]);
+           setSelectedAccount(dummyFallback);
         }
       }
     };
     fetchAccounts();
   }, [currentUser]);
+
+  const handleAccountSelect = (acc: any) => {
+      setSelectedAccount(acc);
+      setShowAccountPopover(false);
+  }
 
   // Dummy Chart Data
   const chartData = {
@@ -97,9 +134,9 @@ const chartOptions = {
     scales: {
       x: { 
         grid: { 
-          display: true,       // YAHAN CHANGE KIYA: isko true kiya hai
+          display: true,       
           color: '#1a222d', 
-          borderDash: [5, 5]   // YAHAN CHANGE KIYA: vertical lines ko bhi dotted banaya
+          borderDash: [5, 5]   
         }, 
         ticks: { color: '#64748b' } 
       },
@@ -124,8 +161,44 @@ const chartOptions = {
             <IonIcon icon={menuOutline} />
           </div>
           
-          <div className="account-selector">
-            {selectedAccount ? `Account: ${selectedAccount.challengeSize}` : 'Select Account'} <IonIcon icon={chevronDownOutline} />
+          <div className="account-selector-container">
+              <div className="account-selector" onClick={() => setShowAccountPopover(!showAccountPopover)}>
+                {selectedAccount?.mt5Id}... <IonIcon icon={chevronDownOutline} className="dropdown-icon"/>
+              </div>
+
+              {/* Custom Popover Dropdown */}
+              {showAccountPopover && (
+                  <>
+                      {/* Backdrop to close popover when clicked outside */}
+                      <div className="popover-backdrop" onClick={() => setShowAccountPopover(false)}></div>
+                      
+                      <div className="custom-popover">
+                          <h4 className="popover-title">Switch Account</h4>
+                          <div className="popover-list">
+                              {accounts.map((acc, index) => (
+                                  <div 
+                                      key={index} 
+                                      className="popover-item" 
+                                      onClick={() => handleAccountSelect(acc)}
+                                  >
+                                      <div className="popover-item-details">
+                                          <div className="popover-item-header">
+                                              <span className="popover-mt5">{acc.mt5Id}</span>
+                                              <span className="popover-badge">STUDENT</span>
+                                          </div>
+                                          <div className="popover-balance">
+                                              ${acc.challengeSize ? (Number(acc.challengeSize) + 174.24).toLocaleString() : '0.00'}
+                                          </div>
+                                      </div>
+                                      {selectedAccount?.mt5Id === acc.mt5Id && (
+                                          <IonIcon icon={checkmarkOutline} className="popover-check" />
+                                      )}
+                                  </div>
+                              ))}
+                          </div>
+                      </div>
+                  </>
+              )}
           </div>
 
           <div className="right-icons">
@@ -139,9 +212,9 @@ const chartOptions = {
           <div className="greeting-flex">
             <div>
               <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
-              <h1 className="balance-text">${selectedAccount ? (Number(selectedAccount.challengeSize) + 174.24).toLocaleString() : '0.00'}</h1>
+              <h1 className="balance-text">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + 174.24).toLocaleString() : '0.00'}</h1>
               <p className="account-badge">
-                {selectedAccount ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
+                {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
               </p>
             </div>
             <div className="status-badge"><span className="dot"></span> Student</div>
@@ -153,7 +226,7 @@ const chartOptions = {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
             <div>
-              <h2 className="stat-value">${selectedAccount ? (Number(selectedAccount.challengeSize) + 75).toLocaleString() : '0'}</h2>
+              <h2 className="stat-value">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + 75).toLocaleString() : '0'}</h2>
               <p className="stat-label">EQUITY</p>
             </div>
           </div>
@@ -180,7 +253,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Chart Section */}
         {/* Chart Section */}
         <div className="section-container">
           <h2 className="section-title">Account Balance</h2>

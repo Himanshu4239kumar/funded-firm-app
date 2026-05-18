@@ -6,10 +6,10 @@
 
 /* Header */
 .custom-header { --background: #0b1014; --border-color: transparent; }
-.header-title { font-size: 18px; font-weight: 700; color: #ffffff; margin-left: -10px; }
+.header-title { font-size: 18px; font-weight: 700; color: #ffffff; text-align: left; }
 .back-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #ffffff; font-size: 20px; cursor: pointer; margin-left: 15px; }
 .right-icons-container { display: flex; gap: 8px; margin-right: 15px; }
-.header-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #8b9bb4; font-size: 20px; cursor: pointer; }
+.header-icon-btn { background: #151c24; border: 1px solid #2a3441; border-radius: 8px; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; color: #8b9bb4; font-size: 20px; cursor: pointer; margin-right: -10px;}
 
 /* Steps */
 .steps-container {
@@ -21,11 +21,12 @@
 .active-step { background: #22c55e; color: #ffffff; }
 .inactive-step { background: #2a3441; color: #8b9bb4; }
 
-/* Stylized Headings (Matches the gaming/impact style in screenshot) */
+/* Stylized Headings (Sidha aur Clean kiya) */
 .section-heading-container { padding: 15px 20px; }
 .stylized-heading {
-  font-family: 'Impact', 'Arial Black', sans-serif;
-  font-style: italic;
+  font-family: 'Inter', sans-serif !important; 
+  font-style: normal !important; /* Italic hata diya */
+  font-weight: 800;
   font-size: 18px;
   color: #ffffff;
   letter-spacing: 0.5px;
@@ -40,7 +41,7 @@
 .empty-wallet-icon { font-size: 48px; color: #8b9bb4; margin-bottom: 15px; opacity: 0.8; }
 .empty-wallet-text { font-size: 16px; font-weight: 500; color: #8b9bb4; margin: 0; }
 
-/* Active Account Card (For when profit >= 500) */
+/* Active Account Card */
 .active-account-card {
   background: #151c24; border: 1px solid #2a3441; border-radius: 12px;
   padding: 20px; margin: 0 20px 30px; display: flex; align-items: center; gap: 15px;
@@ -59,6 +60,124 @@
 .notes-list li { display: flex; align-items: flex-start; gap: 10px; }
 .bullet-dot { color: #8b9bb4; font-size: 14px; margin-top: -2px; }
 .note-text { 
-  color: #c0cad8; font-size: 13px; font-weight: 600; font-style: italic; 
+  color: #c0cad8; font-size: 13px; font-weight: 600; font-style: normal; /* Note text ko bhi sidha kar diya */
   line-height: 1.5; letter-spacing: 0.3px;
+}
+
+/* Payout Form Wrapper */
+.payout-form-wrapper {
+  padding: 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Eligible Account Card */
+.eligible-card {
+  margin: 0 0 10px;
+  border-color: rgba(74, 222, 128, 0.3);
+  background: rgba(74, 222, 128, 0.05);
+}
+
+.acc-details-flex {
+  display: flex; flex-direction: column; gap: 8px; width: 100%;
+}
+.acc-row {
+  display: flex; justify-content: space-between; font-size: 13px; color: #8b9bb4;
+}
+.acc-row strong {
+  color: #ffffff; font-size: 14px;
+}
+.payout-amt {
+  margin-top: 5px; padding-top: 8px; border-top: 1px dashed #2a3441;
+}
+.payout-amt strong {
+  color: #4ade80; font-size: 16px; font-weight: 800;
+}
+
+/* Form Inputs & Custom Dropdown Container */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative; /* Dropdown menu ke liye zaroori hai */
+}
+
+.input-group label {
+  font-size: 12px; font-weight: 600; color: #8b9bb4; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* Dropdown aur Input fields ko barabar design kiya */
+.dropdown-trigger, .custom-input {
+  background: #111820;
+  border: 1px solid #2a3441;
+  border-radius: 10px;
+  padding: 16px 15px !important; /* Perfect lamba box */
+  color: #ffffff;
+  font-size: 14px;
+  width: 100%;
+}
+
+.dropdown-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  margin-top: 4px; /* Label se theek thak gap */
+}
+
+/* Custom Dropdown Menu (Jo white wale ko replace karega) */
+.custom-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 5px;
+  background: #151c24;
+  border: 1px solid #2a3441;
+  border-radius: 10px;
+  z-index: 100;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.dropdown-menu-item {
+  padding: 15px;
+  border-bottom: 1px solid #1a222d;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dropdown-menu-item:hover, .dropdown-menu-item:active {
+  background: #1a222d;
+}
+
+.dropdown-menu-item:last-child {
+  border-bottom: none;
+}
+
+/* Submit Button */
+.submit-payout-btn {
+  margin-top: 10px;
+  background: #22c55e;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.submit-payout-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.sub-text {
+  font-size: 12px; color: #f43f5e; margin-top: 5px; text-align: center;
 }

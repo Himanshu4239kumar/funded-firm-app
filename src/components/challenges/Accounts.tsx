@@ -11,12 +11,14 @@ import {
     IonIcon
 } from '@ionic/react';
 import {
+    arrowBackOutline,
     briefcaseOutline,
     shieldCheckmarkOutline,
     cashOutline,
     chatbubbleEllipsesOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
+import { chevronBackOutline } from 'ionicons/icons';
 
 import mt5 from '../../../resources/mt5-icon.png';
 import usdtb from '../../../resources/USDT-B.png';
@@ -44,7 +46,7 @@ const Accounts: React.FC = () => {
     const [accountType, setAccountType] = useState<AccountTypeKey>('1 Step');
     const [accountSize, setAccountSize] = useState<AccountSizeKey>(5000);
     const history = useHistory();
-    
+
     // Jo bhi selection hoga, ye variable uska data auto-fetch kar lega
     const currentDetails = challengeData[accountType][accountSize];
 
@@ -64,10 +66,10 @@ const Accounts: React.FC = () => {
         <IonPage>
             {/* Top Header */}
             <IonHeader className="custom-header ion-no-border">
-                <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
-                    <IonButtons slot="start">
-                        <IonBackButton defaultHref="/app/home" />
-                    </IonButtons>
+                <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' , '--padding-top':'20px' }}>
+                    <button className="back-icon-btn" onClick={() => history.goBack()}>
+                        <IonIcon icon={arrowBackOutline} />
+                    </button>
                     <IonTitle className="header-title">New Challenge</IonTitle>
                 </IonToolbar>
             </IonHeader>

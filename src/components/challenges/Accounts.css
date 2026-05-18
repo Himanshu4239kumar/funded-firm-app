@@ -12,11 +12,31 @@
   --background: #0b1014;
   --border-color: transparent;
 }
+/* Custom Dark Back Button for New Challenge Page */
+.back-icon-btn {
+  
+  background: #151c24;
+  border: 1px solid #2a3441;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 20px;
+  
+  cursor: pointer;
+  margin-left: 15px;
+}
 .header-title {
   font-family: 'Impact', 'Arial Black', sans-serif;
   font-size: 18px;
+  padding-top: 20px;
+  text-align: center !important;
   letter-spacing: 1px;
 }
+
 
 /* Stepper */
 .stepper-container {
