@@ -44,6 +44,7 @@ import TradingRules from './Public/TradingRules';
 import MainTabs from './components/Layout/MainTabs';
 import Leaderboard from './components/leaderboard/Leaderboard';
 import PayoutRequest from './components/payouts/PayoutRequest';
+import AdminPayouts from './components/Admin/AdminPayouts';
 
 setupIonicReact();
 
@@ -91,6 +92,9 @@ const App: React.FC = () => {
             <PayoutRequest />
           </Route>
         </IonRouterOutlet>
+        <Route exact path="/admin/payouts">
+          <AdminPayouts />
+        </Route>
 
       </IonReactRouter>
     </IonApp>

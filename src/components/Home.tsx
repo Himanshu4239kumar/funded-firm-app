@@ -1,6 +1,6 @@
 // src/dashboard/Home.tsx
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonIcon } from '@ionic/react';
+import { IonPage, IonContent, IonIcon, useIonViewWillEnter } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { menuController } from '@ionic/core/components';
 import {
@@ -65,7 +65,19 @@ const Home: React.FC = () => {
   // State for Switch Account Popover
   const [showAccountPopover, setShowAccountPopover] = useState(false);
 
+
   const history = useHistory();
+  // --- NAYA LOGIC: Total Withdrawn Amount Calculate karna ---
+  const [currentProfit, setCurrentProfit] = useState(174.24);
+
+  useIonViewWillEnter(() => {
+    // LocalStorage se check karo kitna paisa nikal chuka hai ya pending/reject hai
+    const savedRequests = JSON.parse(localStorage.getItem('payoutRequests') || '[]');
+    const totalDeducted = savedRequests.reduce((sum: number, req: any) => sum + req.amount, 0);
+    
+    // Base profit (174.24) mein se deduct karo. Agar 0 se kam ho to 0 dikhao.
+    setCurrentProfit(Math.max(0, 174.24 - totalDeducted));
+  });
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -187,7 +199,7 @@ const chartOptions = {
                                               <span className="popover-badge">STUDENT</span>
                                           </div>
                                           <div className="popover-balance">
-                                              ${acc.challengeSize ? (Number(acc.challengeSize) + 174.24).toLocaleString() : '0.00'}
+                                              ${acc.challengeSize ? (Number(acc.challengeSize) + currentProfit).toLocaleString() : '0.00'}
                                           </div>
                                       </div>
                                       {selectedAccount?.mt5Id === acc.mt5Id && (
@@ -212,7 +224,7 @@ const chartOptions = {
           <div className="greeting-flex">
             <div>
               <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
-              <h1 className="balance-text">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + 174.24).toLocaleString() : '0.00'}</h1>
+              <h1 className="balance-text">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + currentProfit).toLocaleString() : '0.00'}</h1>
               <p className="account-badge">
                 {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
               </p>

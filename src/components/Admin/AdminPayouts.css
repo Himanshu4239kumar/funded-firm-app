@@ -1,0 +1,94 @@
+/* src/components/admin/AdminPayouts.css */
+.admin-page {
+  --background: #060b0f;
+  font-family: 'Inter', sans-serif;
+}
+
+.admin-container {
+  padding: 20px;
+}
+
+/* Stats Row */
+.admin-stats-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.admin-stat-box {
+  flex: 1;
+  background: #111820;
+  border: 1px solid #1a222d;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.admin-stat-box h4 { margin: 0 0 5px; color: #ffffff; font-size: 24px; font-weight: 800; }
+.admin-stat-box p { margin: 0; color: #8b9bb4; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+
+/* Table Styles */
+.table-responsive {
+  overflow-x: auto;
+  background: #111820;
+  border: 1px solid #1a222d;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table th, .admin-table td {
+  padding: 16px;
+  border-bottom: 1px solid #1a222d;
+}
+
+.admin-table th {
+  background: #151c24;
+  color: #64748b;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.admin-table td {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.admin-table tr:last-child td { border-bottom: none; }
+
+.text-muted { color: #8b9bb4; font-size: 12px; }
+.wallet-address { color: #8b9bb4; font-size: 12px; font-family: monospace; }
+.amount-col { color: #4ade80 !important; font-weight: bold; font-size: 16px !important; }
+
+/* Badges */
+.method-badge {
+  background: #2a3441; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;
+}
+
+.status-badge {
+  padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; text-transform: uppercase;
+}
+.status-pending { background: rgba(250, 204, 21, 0.1); color: #facc15; }
+.status-approved { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+.status-rejected { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+
+/* Action Buttons */
+.action-btns { display: flex; gap: 8px; }
+
+.approve-btn, .reject-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; border: none; color: white; transition: 0.2s;
+}
+
+.approve-btn { background: #22c55e; }
+.approve-btn:active { background: #16a34a; }
+
+.reject-btn { background: #ef4444; }
+.reject-btn:active { background: #dc2626; }
