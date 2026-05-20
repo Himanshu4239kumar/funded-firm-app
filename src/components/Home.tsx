@@ -215,7 +215,6 @@ const chartOptions = {
 
           <div className="right-icons">
             <div className="icon-btn"><IonIcon icon={notificationsOutline} /></div>
-            <div className="icon-btn"><IonIcon icon={bagHandleOutline} /></div>
           </div>
         </div>
 

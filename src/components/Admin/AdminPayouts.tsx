@@ -3,11 +3,44 @@ import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIc
 import { chevronBackOutline, checkmarkOutline, closeOutline } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import './AdminPayouts.css';
+import { useSelector } from 'react-redux';
 
 const AdminPayouts: React.FC = () => {
   const history = useHistory();
   const [presentToast] = useIonToast();
   const [payouts, setPayouts] = useState<any[]>([]);
+
+  // 1. TOP LEVEL PAR HOOKS (Inko function ke andar nahi dalte)
+  const { user: currentUser } = useSelector((state: any) => state.auth);
+
+  // 2. SECURITY GUARD (URL Protection & Role Check)
+ // 2. SECURITY GUARD (URL Protection & Role Check)
+  useEffect(() => {
+    if (!currentUser) {
+      presentToast({ message: 'Please login first', duration: 2000, color: 'warning' });
+      history.replace("/login"); 
+      return;
+    }
+
+    // YEH HAI FIX: Redux state mein data direct ya nested ho sakta hai
+    const userData = currentUser.user || currentUser; 
+    const roles = userData.roles || [];
+    
+    // Bulletproof Admin Check (Jo har format ko samajh lega)
+    const isAdmin = roles.some((role: any) => 
+        role === "69fb49d0e3f5fe8133be262e" ||       
+        role._id === "69fb49d0e3f5fe8133be262e" ||   
+        role.name === "ROLE_ADMIN" ||                
+        role === "ROLE_ADMIN"                        
+    );
+
+    if (!isAdmin) {
+      presentToast({ message: 'Access Denied: You are not an Admin!', duration: 3000, color: 'danger' });
+      // Galti se Home par bhej raha tha, ab wapas home route par jayega
+      history.replace("/app/home"); 
+    }
+  }, [currentUser, history, presentToast]);
+
 
   // Page load hote hi LocalStorage se saari requests nikalna
   useEffect(() => {
@@ -17,15 +50,14 @@ const AdminPayouts: React.FC = () => {
 
   // Action Handler (Approve ya Reject)
   const handleAction = (requestIndex: number, action: 'Approved' | 'Rejected') => {
-    // 1. Agar Reject kar rahe hain, toh admin se reason pucho (Optional)
     let reason = '';
     if (action === 'Rejected') {
       const input = prompt("Enter rejection reason (e.g., Rule Violated):");
-      if (input === null) return; // Agar cancel dabaya toh ruk jao
+      if (input === null) return; 
       reason = input;
     }
 
-    // 2. State aur LocalStorage dono update karo
+    // State aur LocalStorage dono update karo
     const updatedPayouts = [...payouts];
     updatedPayouts[requestIndex].status = action;
     if (reason) updatedPayouts[requestIndex].reason = reason;
@@ -33,10 +65,10 @@ const AdminPayouts: React.FC = () => {
     setPayouts(updatedPayouts);
     localStorage.setItem('payoutRequests', JSON.stringify(updatedPayouts));
 
-    // 3. Success Message
-    presentToast({ 
-      message: `Request has been ${action}!`, 
-      duration: 2000, 
+    // Success Message
+    presentToast({
+      message: `Request has been ${action}!`,
+      duration: 2000,
       color: action === 'Approved' ? 'success' : 'danger',
       position: 'top'
     });
@@ -57,16 +89,16 @@ const AdminPayouts: React.FC = () => {
 
       <IonContent className="admin-page" scrollY={true}>
         <div className="admin-container">
-          
+
           <div className="admin-stats-row">
-             <div className="admin-stat-box">
-                <h4>{payouts.filter(p => p.status === 'Pending').length}</h4>
-                <p>Pending Requests</p>
-             </div>
-             <div className="admin-stat-box">
-                <h4 className="green-txt">${payouts.filter(p => p.status === 'Approved').reduce((acc, curr) => acc + curr.amount, 0).toFixed(2)}</h4>
-                <p>Total Paid Out</p>
-             </div>
+            <div className="admin-stat-box">
+              <h4>{payouts.filter(p => p.status === 'Pending').length}</h4>
+              <p>Pending Requests</p>
+            </div>
+            <div className="admin-stat-box">
+              <h4 className="green-txt">${payouts.filter(p => p.status === 'Approved').reduce((acc, curr) => acc + curr.amount, 0).toFixed(2)}</h4>
+              <p>Total Paid Out</p>
+            </div>
           </div>
 
           <div className="table-responsive">

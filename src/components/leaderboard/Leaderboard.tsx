@@ -4,6 +4,9 @@ import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIc
 import { menuOutline, trophyOutline, trendingUpOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 import './Leaderboard.css';
+import { useSelector } from 'react-redux';
+
+import { useHistory } from "react-router-dom";
 
 // --- DUMMY DATA (No Backend API Needed) ---
 const DUMMY_LEADERBOARD_DATA = {
@@ -34,6 +37,7 @@ const DUMMY_LEADERBOARD_DATA = {
 const Leaderboard: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const history=useHistory();
   
   // Filters State
   const [activeType, setActiveType] = useState('All');
@@ -41,6 +45,21 @@ const Leaderboard: React.FC = () => {
 
   const types = ['All', 'Challenge', 'Real', 'Instant'];
   const sizes = ['All', '$5K', '$10K', '$15K', '$25K', '$50K', '$100K'];
+  //  const { user: currentUser } = useSelector((state: any) => state.auth);
+  // //  console.log(currentUser);
+  // useEffect(()=>{
+  //   if(!currentUser)
+  //   {
+  //     history.push("/login");
+  //   }
+  // else if(currentUser.roles[0]!="ROLE-ADMIN"){
+  //   history.push('/app/home');
+  //   console.log(currentUser);
+  // }
+  //   else{
+  //     console.log(currentUser);
+  //   }
+  // },[])
 
   useEffect(() => {
     // Bina API ke loader ka effect dene ke liye 500ms ka timeout

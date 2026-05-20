@@ -92,15 +92,29 @@
   color: #8b9bb4;
 }
 
-.custom-checkbox {
+/* Custom Checkbox (Normal State) */
+ion-checkbox.custom-checkbox {
   --size: 18px;
-  --background: transparent;
-  --border-color: #334155;
-  --border-width: 1px;
   --border-radius: 4px;
-  --checkmark-color: #22c55e;
+  --border-width: 1.5px;
+  --border-color: #334155;
+  
+  /* Ionic ke asli variables blue hatane ke liye */
+  --checkbox-background-checked: #22c55e !important;
+  --border-color-checked: #22c55e !important;
+  --checkmark-color: #ffffff !important;
 }
 
+/* ⚠️ BULLETPROOF FIX: Agar variables fail ho jayein toh ye fix andar ja kar color badlega */
+ion-checkbox.custom-checkbox.checkbox-checked::part(container),
+ion-checkbox.custom-checkbox[aria-checked="true"]::part(container) {
+  background: #22c55e !important;
+  border-color: #22c55e !important;
+}
+
+ion-checkbox.custom-checkbox::part(mark) {
+  stroke: #ffffff !important;
+}
 .forgot-link {
   color: #22c55e;
   text-decoration: none;
@@ -110,6 +124,12 @@
 /* Buttons */
 .sign-in-btn {
   --background: linear-gradient(to right, #22c55e, #14b8a6);
+  
+  /* Niche ki 3 lines Hover, Focus aur Click par blue hone se rokengi */
+  --background-hover: linear-gradient(to right, #22c55e, #14b8a6);
+  --background-focused: linear-gradient(to right, #22c55e, #14b8a6);
+  --background-activated: linear-gradient(to right, #16a34a, #0d9488); /* Click karne par thoda dark green hoga */
+  
   --color: #000000;
   --border-radius: 12px;
   font-weight: bold;
@@ -118,7 +138,6 @@
   margin-bottom: 25px;
   --box-shadow: none;
 }
-
 /* Divider */
 .divider {
   display: flex;
@@ -201,4 +220,13 @@
   width: 1px;
   background-color: #2a3441;
   margin-left: 6px;
+}
+/* Chrome Browser Autofill ka white box hatane ke liye */
+.custom-input input:-webkit-autofill,
+.custom-input input:-webkit-autofill:hover, 
+.custom-input input:-webkit-autofill:focus, 
+.custom-input input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #151a21 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    transition: background-color 5000s ease-in-out 0s;
 }

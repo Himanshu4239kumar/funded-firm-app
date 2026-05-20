@@ -163,6 +163,8 @@ const Register: React.FC = () => {
                 placeholder="Enter your email"
                 name="email"
                 value={formik.values.email}
+                autocapitalize="off"         
+                spellcheck={false}
                 onIonInput={(e) => formik.setFieldValue('email', e.detail.value)}
                 onIonBlur={() => formik.setFieldTouched('email', true)}
               />
@@ -180,6 +182,7 @@ const Register: React.FC = () => {
                 placeholder="Enter your phone"
                 name="phone"
                 value={formik.values.phone}
+                autocapitalize="off"          
                 onIonInput={(e) => formik.setFieldValue('phone', e.detail.value)}
                 onIonBlur={() => formik.setFieldTouched('phone', true)}
               >
@@ -206,6 +209,8 @@ const Register: React.FC = () => {
                 placeholder="Create a strong password"
                 name="password"
                 value={formik.values.password}
+                autocapitalize="off"         
+                spellcheck={false}
                 onIonInput={(e) => formik.setFieldValue('password', e.detail.value)}
 
                 // Jab click karega tab rules dikhenge

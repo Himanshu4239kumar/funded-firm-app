@@ -60,15 +60,37 @@ const Login: React.FC = () => {
             position: 'top'
           });
 
-          // Redirect Logic: 1 second baad force redirect karega
+
+          // Redirect Logic: 1 second baad Admin check karke rasta decide karega
+          // Redirect Logic: 1 second baad Admin check karke rasta decide karega
           setTimeout(() => {
-             // Agar history.push fail ho raha hai, toh hum seedha window object use karke redirect karenge
-             window.location.href = '/buy-challenge';
-          }, 1000); 
+            // Backend se jo data aaya hai usko nikalna
+            const userData = response.data.user || response.data;
+            const roles = userData.roles || [];
+
+            // YEH HAI BULLETPROOF CHECK:
+            // Yeh check karega ki role id direct array mein hai, ya kisi object ke andar hai, ya direct "ROLE_ADMIN" likha hai
+            const isAdmin = roles.some((role: any) =>
+              role === "69fb49d0e3f5fe8133be262e" ||       // Agar direct ID aa rahi hai
+              role._id === "69fb49d0e3f5fe8133be262e" ||   // Agar object ke andar _id hai
+              role.name === "ROLE_ADMIN" ||                // Agar role ka naam aa raha hai
+              role === "ROLE_ADMIN"                        // Agar direct array of strings hai
+            );
+
+            console.log("Is User Admin? :", isAdmin); // F12 daba kar console mein check karne ke liye
+
+            if (isAdmin) {
+              // Agar login karne wala Admin hai, toh seedha Admin Panel par!
+              window.location.href = '/admin/payouts';
+            } else {
+              // Agar normal user hai, toh Home par bhejo
+              window.location.href = '/buy-challenge';
+            }
+          }, 1000);
         }
       } catch (error: any) {
         console.error('Login Error:', error);
-        
+
         const errorMsg = error.response?.data?.message || 'Invalid phone number or password.';
         presentToast({
           message: errorMsg,
@@ -90,14 +112,14 @@ const Login: React.FC = () => {
     <IonPage>
       <IonContent className="login-page" scrollY={true}>
         <div className="login-container">
-          
+
           <div className="header-text">
             <h1>Welcome Back</h1>
             <p>Please enter your details to continue.</p>
           </div>
 
           <form onSubmit={formik.handleSubmit}>
-            
+
             {/* Phone Number Input */}
             <div className="input-group">
               <label className="input-label">Phone Number</label>
@@ -134,9 +156,9 @@ const Login: React.FC = () => {
                 onIonInput={(e) => formik.setFieldValue('password', e.detail.value)}
                 onIonBlur={() => formik.setFieldTouched('password', true)}
               >
-                <IonIcon 
-                  slot="end" 
-                  icon={showPassword ? eyeOutline : eyeOffOutline} 
+                <IonIcon
+                  slot="end"
+                  icon={showPassword ? eyeOutline : eyeOffOutline}
                   className="eye-icon"
                   onClick={togglePasswordVisibility}
                 />
@@ -149,7 +171,7 @@ const Login: React.FC = () => {
             {/* Remember Me & Forgot Password */}
             <div className="options-row">
               <div className="remember-me">
-                <IonCheckbox 
+                <IonCheckbox
                   className="custom-checkbox"
                   checked={formik.values.rememberMe}
                   onIonChange={(e) => formik.setFieldValue('rememberMe', e.detail.checked)}
@@ -177,7 +199,7 @@ const Login: React.FC = () => {
 
           {/* Sign Up Link */}
           <div className="signup-footer">
-            Don't have an account? 
+            Don't have an account?
             <a href="/register" className="signup-link">Sign Up</a>
           </div>
 
