@@ -1,0 +1,45 @@
+/* src/components/AdminMenu.css */
+
+/* Menu ka background dark karne ke liye */
+ion-menu#admin-menu::part(backdrop) {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+ion-menu#admin-menu::part(container) {
+    background: #0b1014;
+    border-right: 1px solid #2a3441;
+}
+
+/* Items ka Custom Look */
+.admin-menu-item {
+    --background: transparent;
+    --color: #e2e8f0;
+    --border-radius: 12px;
+    margin: 4px 12px;
+    font-weight: 500;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.admin-menu-item::part(native) {
+    padding-left: 10px;
+    border-radius: 12px;
+}
+
+/* Hover/Click par halka grey highlight */
+.admin-menu-item:hover::part(native) {
+    background: #151a21;
+}
+
+/* Icons ki spacing */
+.admin-menu-item ion-icon {
+    font-size: 20px;
+    margin-right: 12px;
+}
+
+/* Line divider */
+.admin-menu-divider {
+    height: 1px;
+    background: #2a3441;
+    margin: 15px 20px;
+}

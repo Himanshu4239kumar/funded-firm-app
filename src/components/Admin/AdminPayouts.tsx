@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, useIonToast } from '@ionic/react';
-import { chevronBackOutline, checkmarkOutline, closeOutline } from 'ionicons/icons';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonMenuToggle, useIonToast, IonMenuButton } from '@ionic/react';
+import { chevronBackOutline, checkmarkOutline, closeOutline,menuOutline } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import './AdminPayouts.css';
 import { useSelector } from 'react-redux';
@@ -14,30 +14,30 @@ const AdminPayouts: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
 
   // 2. SECURITY GUARD (URL Protection & Role Check)
- // 2. SECURITY GUARD (URL Protection & Role Check)
+  // 2. SECURITY GUARD (URL Protection & Role Check)
   useEffect(() => {
     if (!currentUser) {
       presentToast({ message: 'Please login first', duration: 2000, color: 'warning' });
-      history.replace("/login"); 
+      history.replace("/login");
       return;
     }
 
     // YEH HAI FIX: Redux state mein data direct ya nested ho sakta hai
-    const userData = currentUser.user || currentUser; 
+    const userData = currentUser.user || currentUser;
     const roles = userData.roles || [];
-    
+
     // Bulletproof Admin Check (Jo har format ko samajh lega)
-    const isAdmin = roles.some((role: any) => 
-        role === "69fb49d0e3f5fe8133be262e" ||       
-        role._id === "69fb49d0e3f5fe8133be262e" ||   
-        role.name === "ROLE_ADMIN" ||                
-        role === "ROLE_ADMIN"                        
+    const isAdmin = roles.some((role: any) =>
+      role === "69fb49d0e3f5fe8133be262e" ||
+      role._id === "69fb49d0e3f5fe8133be262e" ||
+      role.name === "ROLE_ADMIN" ||
+      role === "ROLE_ADMIN"
     );
 
     if (!isAdmin) {
       presentToast({ message: 'Access Denied: You are not an Admin!', duration: 3000, color: 'danger' });
       // Galti se Home par bhej raha tha, ab wapas home route par jayega
-      history.replace("/app/home"); 
+      history.replace("/app/home");
     }
   }, [currentUser, history, presentToast]);
 
@@ -53,7 +53,7 @@ const AdminPayouts: React.FC = () => {
     let reason = '';
     if (action === 'Rejected') {
       const input = prompt("Enter rejection reason (e.g., Rule Violated):");
-      if (input === null) return; 
+      if (input === null) return;
       reason = input;
     }
 
@@ -79,9 +79,18 @@ const AdminPayouts: React.FC = () => {
       <IonHeader className="custom-header ion-no-border">
         <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
           <IonButtons slot="start">
-            <button className="back-icon-btn" onClick={() => history.goBack()}>
-              <IonIcon icon={chevronBackOutline} />
-            </button>
+            <IonMenuToggle menu="admin-menu" autoHide={false}>
+                            <button style={{ 
+                                background: 'transparent', 
+                                color: '#ffffff', 
+                                border: 'none', 
+                                fontSize: '28px', 
+                                marginTop: '5px',
+                                cursor: 'pointer' 
+                            }}>
+                                <IonIcon icon={menuOutline} />
+                            </button>
+                        </IonMenuToggle>
           </IonButtons>
           <IonTitle className="header-title">Admin - Payout Requests</IonTitle>
         </IonToolbar>

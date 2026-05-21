@@ -45,6 +45,8 @@ import MainTabs from './components/Layout/MainTabs';
 import Leaderboard from './components/leaderboard/Leaderboard';
 import PayoutRequest from './components/payouts/PayoutRequest';
 import AdminPayouts from './components/Admin/AdminPayouts';
+import AdminUserCount from './components/Admin/AdminUserCount';
+import AdminMenu from './components/Admin/AdminMenu/AdminMenu';
 
 setupIonicReact();
 
@@ -54,6 +56,7 @@ const App: React.FC = () => {
       <IonReactRouter>
 
         <SideMenu />
+        <AdminMenu />
 
         <IonRouterOutlet id="main">
           {/* Default Route */}
@@ -91,10 +94,14 @@ const App: React.FC = () => {
           <Route exact path="/request-payout">
             <PayoutRequest />
           </Route>
+          <Route exact path="/admin/payouts">
+            <AdminPayouts />
+          </Route>
+          <Route exact path="/admin/usercount">
+            <AdminUserCount />
+          </Route>
         </IonRouterOutlet>
-        <Route exact path="/admin/payouts">
-          <AdminPayouts />
-        </Route>
+
 
       </IonReactRouter>
     </IonApp>

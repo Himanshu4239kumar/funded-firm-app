@@ -1,0 +1,148 @@
+import React, { useState, useEffect } from 'react';
+import {
+    IonPage,
+    IonContent,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButtons,
+    IonIcon,
+    useIonToast,
+    IonMenuButton,
+    IonMenuToggle
+} from '@ionic/react';
+import { chevronBackOutline, personOutline, menuOutline } from 'ionicons/icons';
+
+import { useHistory } from 'react-router-dom';
+import axios from 'axios';
+import './AdminUserCount.css'; // Styling file
+
+const AdminUserCount: React.FC = () => {
+    const history = useHistory();
+    const [presentToast] = useIonToast();
+    const [users, setUsers] = useState<any[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+
+    // API se Users ka Data Fetch karna
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const token = localStorage.getItem('token'); // Agar JWT use kar rahe ho
+                const response = await axios.get('http://localhost:8090/api/auth/users', {
+                });
+
+                const data = Array.isArray(response.data) ? response.data : (response.data.users || []);
+                console.log("Backend se aane wala Total Users Data:", data);
+                setUsers(data);
+            } catch (error) {
+                console.error('Error fetching users:', error);
+                presentToast({
+                    message: 'Failed to load users data.',
+                    duration: 3000,
+                    color: 'danger',
+                    position: 'top'
+                });
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUsers();
+    }, [presentToast]);
+
+    return (
+        <IonPage>
+            {/* Header Section */}
+            <IonHeader className="custom-header ion-no-border">
+                <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
+                    <IonButtons slot="start">
+                        <IonMenuToggle menu="admin-menu" autoHide={false}>
+                            <button style={{ 
+                                background: 'transparent', 
+                                color: '#ffffff', 
+                                border: 'none', 
+                                fontSize: '28px', 
+                                marginTop: '5px',
+                                cursor: 'pointer' 
+                            }}>
+                                <IonIcon icon={menuOutline} />
+                            </button>
+                        </IonMenuToggle>
+                    </IonButtons>
+                    <IonTitle className="header-title">Admin - Registered Users</IonTitle>
+                </IonToolbar>
+            </IonHeader>
+
+            <IonContent className="admin-users-page" scrollY={true}>
+                <div className="admin-users-container">
+
+                    {/* Total Counter Box */}
+                    <div className="admin-stats-row">
+                        <div className="admin-stat-box">
+                            <div className="stat-icon-title">
+                                <IonIcon icon={personOutline} className="stat-icon" />
+                                <p>Total Registered Users</p>
+                            </div>
+                            <h4>{loading ? '...' : users.length}</h4>
+                        </div>
+                    </div>
+
+                    {/* Responsive Users Table */}
+                    <div className="table-responsive">
+                        <table className="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Name</th>
+                                    <th>Mobile</th>
+                                    <th>Email</th>
+                                    <th>Permission</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    <tr>
+                                        <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: '#8b9bb4' }}>
+                                            Loading users data...
+                                        </td>
+                                    </tr>
+                                ) : users.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={6} style={{ textAlign: 'center', padding: '30px', color: '#8b9bb4' }}>
+                                            No registered users found.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    users.map((user, index) => {
+                                        // Permission Logic: Agar user active hai ya uska status block nahi hai
+                                        // Aap apne backend property ke hisaab se check kar sakte ho (e.g., user.isActive)
+                                        const isUserActive = user.isActive !== false;
+
+                                        return (
+                                            <tr key={user._id || index}>
+                                                <td>{index + 1}</td>
+                                                <td>
+                                                    <strong>{user.firstName} {user.lastName}</strong>
+                                                </td>
+                                                <td>{user.username || 'N/A'}</td>
+                                                <td className="email-col">{user.email}</td>
+                                                <td>
+                                                    <span className={`status-badge ${isUserActive ? 'status-active' : 'status-deactive'}`}>
+                                                        {isUserActive ? 'Active' : 'Deactive'}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </IonContent>
+        </IonPage>
+    );
+};
+
+export default AdminUserCount;

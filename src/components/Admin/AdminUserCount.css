@@ -1,0 +1,140 @@
+/* src/auth/AdminUserCount.css */
+
+.admin-users-page {
+  --background: #0b1014;
+}
+
+.admin-users-container {
+  padding: 24px;
+}
+
+/* Back Button styling */
+.back-icon-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.header-title {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+/* Stats Box */
+.admin-stats-row {
+  margin-bottom: 25px;
+}
+
+.admin-stat-box {
+  background: #151a21;
+  border: 1px solid #2a3441;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-icon {
+  font-size: 20px;
+  color: #22c55e;
+}
+
+.admin-stat-box p {
+  color: #8b9bb4;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.admin-stat-box h4 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+/* Table Design */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #2a3441;
+  border-radius: 14px;
+  background: #151a21;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.admin-table th {
+  background: #1e2530;
+  color: #8b9bb4;
+  padding: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid #2a3441;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.admin-table td {
+  padding: 16px;
+  color: #e2e8f0;
+  border-bottom: 1px solid #1e2530;
+  white-space: nowrap;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table tr:hover td {
+  background: rgba(34, 197, 94, 0.02);
+}
+
+/* Specific columns truncation */
+.id-col {
+  font-family: monospace;
+  color: #64748b;
+}
+
+.email-col {
+  color: #cbd5e1;
+}
+
+/* Active / Deactive Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+.status-deactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
