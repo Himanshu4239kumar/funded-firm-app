@@ -12,6 +12,7 @@ import {
     IonMenuToggle
 } from '@ionic/react';
 import { chevronBackOutline, personOutline, menuOutline } from 'ionicons/icons';
+import { menuController } from '@ionic/core/components';
 
 import { useHistory } from 'react-router-dom';
 import axios from 'axios';
@@ -56,18 +57,20 @@ const AdminUserCount: React.FC = () => {
             <IonHeader className="custom-header ion-no-border">
                 <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
                     <IonButtons slot="start">
-                        <IonMenuToggle menu="admin-menu" autoHide={false}>
-                            <button style={{ 
-                                background: 'transparent', 
-                                color: '#ffffff', 
-                                border: 'none', 
-                                fontSize: '28px', 
+                        <button
+                            onClick={() => menuController.open('admin-menu')}
+                            style={{
+                                background: 'transparent',
+                                color: '#ffffff',
+                                border: 'none',
+                                fontSize: '28px',
                                 marginTop: '5px',
-                                cursor: 'pointer' 
-                            }}>
-                                <IonIcon icon={menuOutline} />
-                            </button>
-                        </IonMenuToggle>
+                                cursor: 'pointer',
+                                paddingLeft: '10px'
+                            }}
+                        >
+                            <IonIcon icon={menuOutline} />
+                        </button>
                     </IonButtons>
                     <IonTitle className="header-title">Admin - Registered Users</IonTitle>
                 </IonToolbar>

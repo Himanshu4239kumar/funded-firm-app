@@ -97,7 +97,7 @@ const App: React.FC = () => {
           <Route exact path="/admin/payouts">
             <AdminPayouts />
           </Route>
-          <Route exact path="/admin/usercount">
+          <Route exact path="/admin/users">
             <AdminUserCount />
           </Route>
         </IonRouterOutlet>

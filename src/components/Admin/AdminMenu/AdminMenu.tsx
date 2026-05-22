@@ -1,79 +1,114 @@
 // src/components/AdminMenu.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   IonMenu,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
   IonContent,
-  IonList,
-  IonItem,
-  IonIcon,
-  IonLabel,
-  IonMenuToggle
+  IonIcon
 } from '@ionic/react';
-import {
+import { menuController } from '@ionic/core/components';
+import { 
+  arrowBackOutline,
+  chevronForwardOutline,
   peopleOutline,
   cashOutline,
-  shieldCheckmarkOutline,
-  logOutOutline,
-  desktopOutline
+  desktopOutline,
+  logOutOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
-import './AdminMenu.css'; // <-- Yeh zaroori tha premium look ke liye
+import './AdminMenu.css'; // Hum user wala hi CSS use karenge taaki design same rahe!
 
 const AdminMenu: React.FC = () => {
   const history = useHistory();
+  const [user, setUser] = useState({ name: 'Admin', email: '', initials: 'AD' });
+
+  // Admin ki details fetch karna
+  useEffect(() => {
+    const userDataStr = localStorage.getItem('user');
+    if (userDataStr) {
+      const parsedUser = JSON.parse(userDataStr);
+      const fName = parsedUser.firstName || '';
+      const lName = parsedUser.lastName || '';
+      const fullName = `${fName} ${lName}`.trim() || 'Admin';
+      
+      let initials = 'AD';
+      if (fName && lName) initials = (fName[0] + lName[0]).toUpperCase();
+      else if (fName) initials = fName.substring(0, 2).toUpperCase();
+
+      setUser({
+        name: fullName,
+        email: parsedUser.email || parsedUser.username || '',
+        initials: initials
+      });
+    }
+  }, []);
+
+  const closeMenu = async () => {
+    await menuController.close('admin-menu');
+  };
+
+  const handleLogout = async () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    await closeMenu();
+    history.push('/login');
+  };
 
   return (
-    <IonMenu menuId="admin-menu" contentId="main-content">
-      <IonHeader className="ion-no-border">
-        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
-          <IonTitle style={{ fontWeight: 'bold' }}>
-            <IonIcon icon={shieldCheckmarkOutline} style={{ color: '#22c55e', marginRight: '8px', verticalAlign: 'middle' }}/>
-            Admin Menu
-          </IonTitle>
-        </IonToolbar>
-      </IonHeader>
+    // contentId="main" rakhna zaroori hai tabhi menu slide hoga
+    <IonMenu type="overlay" contentId="main" menuId="admin-menu" side="start" className="custom-side-menu">
+      
+      <div className="menu-header">
+        <button className="menu-back-btn" onClick={closeMenu}>
+          <IonIcon icon={arrowBackOutline} />
+        </button>
+        <div className="menu-title">Admin Menu</div>
+      </div>
 
-      <IonContent style={{ '--background': '#151a21' }}>
-        <IonList style={{ background: 'transparent', padding: '10px 0' }}>
+      <IonContent className="custom-side-menu" scrollY={true}>
+        
+        {/* Profile Card */}
+        <div className="profile-card">
+          <div className="profile-initials">{user.initials}</div>
+          <div className="profile-info">
+            <h3 className="profile-name">{user.name}</h3>
+            <p className="profile-email">{user.email}</p>
+          </div>
+        </div>
+
+        {/* MANAGEMENT SECTION */}
+        <div className="menu-section-title">Management</div>
+        <div className="menu-list">
           
-          {/* IonMenuToggle automatically click par menu close karega */}
-          <IonMenuToggle autoHide={false}>
-            
-            {/* Payouts Page Link */}
-            <IonItem className="admin-menu-item" button onClick={() => history.push('/admin/payouts')}>
-              <IonIcon slot="start" icon={cashOutline} style={{ color: '#22c55e' }} />
-              <IonLabel>Payout Requests</IonLabel>
-            </IonItem>
-
-            {/* Users Page Link */}
-            <IonItem className="admin-menu-item" button onClick={() => history.push('/admin/users')}>
-              <IonIcon slot="start" icon={peopleOutline} style={{ color: '#3b82f6' }} />
-              <IonLabel>Registered Users</IonLabel>
-            </IonItem>
-
-            <div className="admin-menu-divider"></div>
-
-            {/* Switch to User View */}
-            <IonItem className="admin-menu-item" button onClick={() => history.push('/app/home')}>
-              <IonIcon slot="start" icon={desktopOutline} style={{ color: '#f59e0b' }} />
-              <IonLabel>Switch to User View</IonLabel>
-            </IonItem>
-
-            {/* Logout */}
-            <IonItem className="admin-menu-item" button onClick={() => {
-                localStorage.clear();
-                window.location.href = '/login';
-              }}>
-              <IonIcon slot="start" icon={logOutOutline} style={{ color: '#ef4444' }} />
-              <IonLabel style={{ color: '#ef4444' }}>Logout</IonLabel>
-            </IonItem>
-
-          </IonMenuToggle>
+          <button className="menu-item" onClick={() => { closeMenu(); history.push('/admin/users'); }}>
+            <IonIcon icon={peopleOutline} className="menu-icon" />
+            <span className="menu-text">Registered Users</span>
+            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+          </button>
           
-        </IonList>
+          <button className="menu-item" onClick={() => { closeMenu(); history.push('/admin/payouts'); }}>
+            <IonIcon icon={cashOutline} className="menu-icon" />
+            <span className="menu-text">Payout Requests</span>
+            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+          </button>
+
+        </div>
+
+        {/* SESSION SECTION */}
+        <div className="menu-section-title">Session</div>
+        <div className="menu-list" style={{ paddingBottom: '30px' }}>
+          
+          <button className="menu-item" onClick={() => { closeMenu(); history.push('/app/home'); }}>
+            <IonIcon icon={desktopOutline} className="menu-icon" />
+            <span className="menu-text">Switch to User View</span>
+          </button>
+
+          <button className="menu-item" onClick={handleLogout}>
+            <IonIcon icon={logOutOutline} className="menu-icon" style={{color: '#ef4444'}} />
+            <span className="menu-text" style={{color: '#ef4444'}}>Logout</span>
+          </button>
+
+        </div>
+
       </IonContent>
     </IonMenu>
   );

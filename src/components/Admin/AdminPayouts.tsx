@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonMenuToggle, useIonToast, IonMenuButton } from '@ionic/react';
-import { chevronBackOutline, checkmarkOutline, closeOutline,menuOutline } from 'ionicons/icons';
+import { chevronBackOutline, checkmarkOutline, closeOutline, menuOutline } from 'ionicons/icons';
+import { menuController } from '@ionic/core/components';
 import { useHistory } from 'react-router-dom';
 import './AdminPayouts.css';
 import { useSelector } from 'react-redux';
@@ -79,18 +80,20 @@ const AdminPayouts: React.FC = () => {
       <IonHeader className="custom-header ion-no-border">
         <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff' }}>
           <IonButtons slot="start">
-            <IonMenuToggle menu="admin-menu" autoHide={false}>
-                            <button style={{ 
-                                background: 'transparent', 
-                                color: '#ffffff', 
-                                border: 'none', 
-                                fontSize: '28px', 
-                                marginTop: '5px',
-                                cursor: 'pointer' 
-                            }}>
-                                <IonIcon icon={menuOutline} />
-                            </button>
-                        </IonMenuToggle>
+            <button
+              onClick={() => menuController.open('admin-menu')}
+              style={{
+                background: 'transparent',
+                color: '#ffffff',
+                border: 'none',
+                fontSize: '28px',
+                marginTop: '5px',
+                cursor: 'pointer',
+                paddingLeft: '10px'
+              }}
+            >
+              <IonIcon icon={menuOutline} />
+            </button>
           </IonButtons>
           <IonTitle className="header-title">Admin - Payout Requests</IonTitle>
         </IonToolbar>

@@ -43,72 +43,96 @@ const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, col
   );
 };
 
-// --- HELPER FUNCTION TO GENERATE DUMMY MT5 ID BASED ON ACCOUNT ID ---
+// --- HELPER FUNCTION TO GENERATE DUMMY MT5 ID ---
 const generateMT5Id = (accountId: string) => {
-    // Generate a consistent 8-digit number based on the backend ID string
-    // If backend ID is not available, return a generic 8 digit number
     if (!accountId) return "30189370";
     let hash = 0;
     for (let i = 0; i < accountId.length; i++) {
         hash = accountId.charCodeAt(i) + ((hash << 5) - hash);
     }
-    // Make it positive, pad to 8 digits, and ensure it starts with 3 (like MT5)
     return '3' + Math.abs(hash).toString().substring(0, 7).padStart(7, '0');
 }
 
 const Home: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
   const [greeting, setGreeting] = useState('Good evening');
+  const [displayFirstName, setDisplayFirstName] = useState('Trader'); // Naya State Name Ke Liye
   const [accounts, setAccounts] = useState<any[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
-  
-  // State for Switch Account Popover
   const [showAccountPopover, setShowAccountPopover] = useState(false);
-
-
   const history = useHistory();
-  // --- NAYA LOGIC: Total Withdrawn Amount Calculate karna ---
   const [currentProfit, setCurrentProfit] = useState(174.24);
 
-  useIonViewWillEnter(() => {
-    // LocalStorage se check karo kitna paisa nikal chuka hai ya pending/reject hai
-    const savedRequests = JSON.parse(localStorage.getItem('payoutRequests') || '[]');
-    const totalDeducted = savedRequests.reduce((sum: number, req: any) => sum + req.amount, 0);
-    
-    // Base profit (174.24) mein se deduct karo. Agar 0 se kam ho to 0 dikhao.
-    setCurrentProfit(Math.max(0, 174.24 - totalDeducted));
-  });
-
+  // --- NAME FETCH & TIME LOGIC ---
+// --- NAME FETCH & TIME LOGIC ---
   useEffect(() => {
+    // 1. Time ke hisab se Greeting set karna
     const hour = new Date().getHours();
     if (hour < 12) setGreeting('Good morning');
     else if (hour < 18) setGreeting('Good afternoon');
     else setGreeting('Good evening');
 
-    // API CALL: Fetch Purchased Accounts
+    // 2. Asli Naam dhundna
+    try {
+        const localUserStr = localStorage.getItem('user');
+        const localUser = localUserStr ? JSON.parse(localUserStr) : {};
+        
+        let foundName = 
+            currentUser?.firstName || 
+            currentUser?.user?.firstName || 
+            localUser?.firstName || 
+            localUser?.user?.firstName;
+
+        // 🔥 YEH HAI SMART JUGAAD 🔥
+        // Agar backend se firstName nahi aaya, toh Email se naam nikal lo
+        if (!foundName) {
+            const email = currentUser?.email || localUser?.email;
+            if (email) {
+                // "bharat@gmail.com" se "@" ke pehle wala "bharat" nikalega
+                let nameFromEmail = email.split('@')[0];
+                
+                // Pehla letter Capital kar dega (bharat -> Bharat)
+                foundName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+            }
+        }
+
+        if (foundName) {
+            setDisplayFirstName(foundName);
+        }
+
+        console.log("🔍 DEBUG - Final Name Selected:", foundName || "Kuch nahi mila");
+
+    } catch (error) {
+        console.error("Error reading user name:", error);
+    }
+  }, [currentUser]);
+
+  useIonViewWillEnter(() => {
+    const savedRequests = JSON.parse(localStorage.getItem('payoutRequests') || '[]');
+    const totalDeducted = savedRequests.reduce((sum: number, req: any) => sum + req.amount, 0);
+    setCurrentProfit(Math.max(0, 174.24 - totalDeducted));
+  });
+
+  useEffect(() => {
     const fetchAccounts = async () => {
-      if (currentUser?.id) {
+      if (currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id) {
+        const userId = currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id;
         try {
-          const res = await axios.get(`http://localhost:8090/api/payments/user/${currentUser.id}`);
+          const res = await axios.get(`http://localhost:8090/api/payments/user/${userId}`);
           if (res.data && res.data.length > 0) {
-            
-            // Add MT5 dummy ID to each account
             const accountsWithMT5 = res.data.map((acc: any) => ({
                 ...acc,
                 mt5Id: generateMT5Id(acc._id || acc.id) 
             }));
-
             setAccounts(accountsWithMT5);
-            setSelectedAccount(accountsWithMT5[0]); // Select latest account
+            setSelectedAccount(accountsWithMT5[0]); 
           } else {
-             // Fallback agar koi account nahi hai
              const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
              setAccounts([dummyFallback]);
              setSelectedAccount(dummyFallback);
           }
         } catch (err) {
-          console.error("Failed to fetch accounts", err);
-           // Fallback on error
+           console.error("Failed to fetch accounts", err);
            const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
            setAccounts([dummyFallback]);
            setSelectedAccount(dummyFallback);
@@ -123,7 +147,6 @@ const Home: React.FC = () => {
       setShowAccountPopover(false);
   }
 
-  // Dummy Chart Data
   const chartData = {
     labels: ['May-4', 'May-5', 'May-6', 'May-7', 'May-8'],
     datasets: [
@@ -133,7 +156,7 @@ const Home: React.FC = () => {
         data: [33, 8, 100, 12, 8],
         borderColor: '#52b788',
         backgroundColor: 'rgba(82, 183, 136, 0.1)',
-        tension: 0.4, // Smooth curve
+        tension: 0.4, 
         pointRadius: 0,
       },
     ],
@@ -145,19 +168,11 @@ const chartOptions = {
     plugins: { legend: { display: false } },
     scales: {
       x: { 
-        grid: { 
-          display: true,       
-          color: '#1a222d', 
-          borderDash: [5, 5]   
-        }, 
+        grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, 
         ticks: { color: '#64748b' } 
       },
       y: { 
-        grid: { 
-          display: true,
-          color: '#1a222d', 
-          borderDash: [5, 5] 
-        }, 
+        grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, 
         ticks: { color: '#64748b', stepSize: 25 } 
       },
     },
@@ -167,7 +182,6 @@ const chartOptions = {
     <IonPage>
       <IonContent className="home-page" scrollY={true}>
         
-        {/* Top Header */}
         <div className="top-header">
           <div className="icon-btn" onClick={() => menuController.open('main-menu')}>
             <IonIcon icon={menuOutline} />
@@ -178,21 +192,15 @@ const chartOptions = {
                 {selectedAccount?.mt5Id}... <IonIcon icon={chevronDownOutline} className="dropdown-icon"/>
               </div>
 
-              {/* Custom Popover Dropdown */}
               {showAccountPopover && (
                   <>
-                      {/* Backdrop to close popover when clicked outside */}
                       <div className="popover-backdrop" onClick={() => setShowAccountPopover(false)}></div>
                       
                       <div className="custom-popover">
                           <h4 className="popover-title">Switch Account</h4>
                           <div className="popover-list">
                               {accounts.map((acc, index) => (
-                                  <div 
-                                      key={index} 
-                                      className="popover-item" 
-                                      onClick={() => handleAccountSelect(acc)}
-                                  >
+                                  <div key={index} className="popover-item" onClick={() => handleAccountSelect(acc)}>
                                       <div className="popover-item-details">
                                           <div className="popover-item-header">
                                               <span className="popover-mt5">{acc.mt5Id}</span>
@@ -218,11 +226,11 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Greeting & Balance */}
         <div className="greeting-section">
           <div className="greeting-flex">
             <div>
-              <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
+              {/* ASLI NAAM YAHAN PRINT HOGA */}
+              <p className="greeting-text">{greeting}, {displayFirstName}</p>
               <h1 className="balance-text">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + currentProfit).toLocaleString() : '0.00'}</h1>
               <p className="account-badge">
                 {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
@@ -232,7 +240,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* 2x2 Stats Grid */}
         <div className="stats-grid">
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
@@ -264,7 +271,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Chart Section */}
         <div className="section-container">
           <h2 className="section-title">Account Balance</h2>
           <div className="chart-card">
@@ -274,7 +280,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Performance Section (Gauges) */}
         <div className="section-container">
           <h2 className="section-title">Performance</h2>
           <div className="performance-card">
@@ -284,7 +289,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Trade Summary */}
         <div className="section-container">
           <h2 className="section-title">Trade Summary</h2>
           <div className="trade-summary-card">
@@ -306,7 +310,6 @@ const chartOptions = {
           </div>
         </div>
 
-        {/* Account Progress */}
         <div className="section-container" style={{ paddingBottom: '100px' }}>
           <h2 className="section-title">Account Progress</h2>
           <div className="progress-card">
