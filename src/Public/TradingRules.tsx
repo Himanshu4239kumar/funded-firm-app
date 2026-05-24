@@ -250,7 +250,6 @@ const TradingRules: React.FC = () => {
         
         {/* Toggle Segment */}
         <div className="segment-wrapper">
-          <div className="segment-title">Trading Rules</div>
           <div className="custom-segment">
             <button 
               className={`segment-btn ${activeTab === 'step1' ? 'active' : ''}`}

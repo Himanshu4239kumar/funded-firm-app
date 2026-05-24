@@ -45,12 +45,12 @@ const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, col
 
 // --- HELPER FUNCTION TO GENERATE DUMMY MT5 ID ---
 const generateMT5Id = (accountId: string) => {
-    if (!accountId) return "30189370";
-    let hash = 0;
-    for (let i = 0; i < accountId.length; i++) {
-        hash = accountId.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return '3' + Math.abs(hash).toString().substring(0, 7).padStart(7, '0');
+  if (!accountId) return "30189370";
+  let hash = 0;
+  for (let i = 0; i < accountId.length; i++) {
+    hash = accountId.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return '3' + Math.abs(hash).toString().substring(0, 7).padStart(7, '0');
 }
 
 const Home: React.FC = () => {
@@ -64,7 +64,7 @@ const Home: React.FC = () => {
   const [currentProfit, setCurrentProfit] = useState(174.24);
 
   // --- NAME FETCH & TIME LOGIC ---
-// --- NAME FETCH & TIME LOGIC ---
+  // --- NAME FETCH & TIME LOGIC ---
   useEffect(() => {
     // 1. Time ke hisab se Greeting set karna
     const hour = new Date().getHours();
@@ -74,36 +74,36 @@ const Home: React.FC = () => {
 
     // 2. Asli Naam dhundna
     try {
-        const localUserStr = localStorage.getItem('user');
-        const localUser = localUserStr ? JSON.parse(localUserStr) : {};
-        
-        let foundName = 
-            currentUser?.firstName || 
-            currentUser?.user?.firstName || 
-            localUser?.firstName || 
-            localUser?.user?.firstName;
+      const localUserStr = localStorage.getItem('user');
+      const localUser = localUserStr ? JSON.parse(localUserStr) : {};
 
-        // 🔥 YEH HAI SMART JUGAAD 🔥
-        // Agar backend se firstName nahi aaya, toh Email se naam nikal lo
-        if (!foundName) {
-            const email = currentUser?.email || localUser?.email;
-            if (email) {
-                // "bharat@gmail.com" se "@" ke pehle wala "bharat" nikalega
-                let nameFromEmail = email.split('@')[0];
-                
-                // Pehla letter Capital kar dega (bharat -> Bharat)
-                foundName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
-            }
+      let foundName =
+        currentUser?.firstName ||
+        currentUser?.user?.firstName ||
+        localUser?.firstName ||
+        localUser?.user?.firstName;
+
+      // 🔥 YEH HAI SMART JUGAAD 🔥
+      // Agar backend se firstName nahi aaya, toh Email se naam nikal lo
+      if (!foundName) {
+        const email = currentUser?.email || localUser?.email;
+        if (email) {
+          // "bharat@gmail.com" se "@" ke pehle wala "bharat" nikalega
+          let nameFromEmail = email.split('@')[0];
+
+          // Pehla letter Capital kar dega (bharat -> Bharat)
+          foundName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
         }
+      }
 
-        if (foundName) {
-            setDisplayFirstName(foundName);
-        }
+      if (foundName) {
+        setDisplayFirstName(foundName);
+      }
 
-        console.log("🔍 DEBUG - Final Name Selected:", foundName || "Kuch nahi mila");
+      console.log("🔍 DEBUG - Final Name Selected:", foundName || "Kuch nahi mila");
 
     } catch (error) {
-        console.error("Error reading user name:", error);
+      console.error("Error reading user name:", error);
     }
   }, [currentUser]);
 
@@ -121,21 +121,21 @@ const Home: React.FC = () => {
           const res = await axios.get(`http://localhost:8090/api/payments/user/${userId}`);
           if (res.data && res.data.length > 0) {
             const accountsWithMT5 = res.data.map((acc: any) => ({
-                ...acc,
-                mt5Id: generateMT5Id(acc._id || acc.id) 
+              ...acc,
+              mt5Id: generateMT5Id(acc._id || acc.id)
             }));
             setAccounts(accountsWithMT5);
-            setSelectedAccount(accountsWithMT5[0]); 
+            setSelectedAccount(accountsWithMT5[0]);
           } else {
-             const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
-             setAccounts([dummyFallback]);
-             setSelectedAccount(dummyFallback);
+            const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
+            setAccounts([dummyFallback]);
+            setSelectedAccount(dummyFallback);
           }
         } catch (err) {
-           console.error("Failed to fetch accounts", err);
-           const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
-           setAccounts([dummyFallback]);
-           setSelectedAccount(dummyFallback);
+          console.error("Failed to fetch accounts", err);
+          const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
+          setAccounts([dummyFallback]);
+          setSelectedAccount(dummyFallback);
         }
       }
     };
@@ -143,8 +143,8 @@ const Home: React.FC = () => {
   }, [currentUser]);
 
   const handleAccountSelect = (acc: any) => {
-      setSelectedAccount(acc);
-      setShowAccountPopover(false);
+    setSelectedAccount(acc);
+    setShowAccountPopover(false);
   }
 
   const chartData = {
@@ -156,24 +156,24 @@ const Home: React.FC = () => {
         data: [33, 8, 100, 12, 8],
         borderColor: '#52b788',
         backgroundColor: 'rgba(82, 183, 136, 0.1)',
-        tension: 0.4, 
+        tension: 0.4,
         pointRadius: 0,
       },
     ],
   };
 
-const chartOptions = {
+  const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
     scales: {
-      x: { 
-        grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, 
-        ticks: { color: '#64748b' } 
+      x: {
+        grid: { display: true, color: '#1a222d', borderDash: [5, 5] },
+        ticks: { color: '#64748b' }
       },
-      y: { 
-        grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, 
-        ticks: { color: '#64748b', stepSize: 25 } 
+      y: {
+        grid: { display: true, color: '#1a222d', borderDash: [5, 5] },
+        ticks: { color: '#64748b', stepSize: 25 }
       },
     },
   };
@@ -181,44 +181,44 @@ const chartOptions = {
   return (
     <IonPage>
       <IonContent className="home-page" scrollY={true}>
-        
+
         <div className="top-header">
           <div className="icon-btn" onClick={() => menuController.open('main-menu')}>
             <IonIcon icon={menuOutline} />
           </div>
-          
-          <div className="account-selector-container">
-              <div className="account-selector" onClick={() => setShowAccountPopover(!showAccountPopover)}>
-                {selectedAccount?.mt5Id}... <IonIcon icon={chevronDownOutline} className="dropdown-icon"/>
-              </div>
 
-              {showAccountPopover && (
-                  <>
-                      <div className="popover-backdrop" onClick={() => setShowAccountPopover(false)}></div>
-                      
-                      <div className="custom-popover">
-                          <h4 className="popover-title">Switch Account</h4>
-                          <div className="popover-list">
-                              {accounts.map((acc, index) => (
-                                  <div key={index} className="popover-item" onClick={() => handleAccountSelect(acc)}>
-                                      <div className="popover-item-details">
-                                          <div className="popover-item-header">
-                                              <span className="popover-mt5">{acc.mt5Id}</span>
-                                              <span className="popover-badge">STUDENT</span>
-                                          </div>
-                                          <div className="popover-balance">
-                                              ${acc.challengeSize ? (Number(acc.challengeSize) + currentProfit).toLocaleString() : '0.00'}
-                                          </div>
-                                      </div>
-                                      {selectedAccount?.mt5Id === acc.mt5Id && (
-                                          <IonIcon icon={checkmarkOutline} className="popover-check" />
-                                      )}
-                                  </div>
-                              ))}
+          <div className="account-selector-container">
+            <div className="account-selector" onClick={() => setShowAccountPopover(!showAccountPopover)}>
+              {selectedAccount?.mt5Id}... <IonIcon icon={chevronDownOutline} className="dropdown-icon" />
+            </div>
+
+            {showAccountPopover && (
+              <>
+                <div className="popover-backdrop" onClick={() => setShowAccountPopover(false)}></div>
+
+                <div className="custom-popover">
+                  <h4 className="popover-title">Switch Account</h4>
+                  <div className="popover-list">
+                    {accounts.map((acc, index) => (
+                      <div key={index} className="popover-item" onClick={() => handleAccountSelect(acc)}>
+                        <div className="popover-item-details">
+                          <div className="popover-item-header">
+                            <span className="popover-mt5">{acc.mt5Id}</span>
+                            <span className="popover-badge">STUDENT</span>
                           </div>
+                          <div className="popover-balance">
+                            ${acc.challengeSize ? (Number(acc.challengeSize) + currentProfit).toLocaleString() : '0.00'}
+                          </div>
+                        </div>
+                        {selectedAccount?.mt5Id === acc.mt5Id && (
+                          <IonIcon icon={checkmarkOutline} className="popover-check" />
+                        )}
                       </div>
-                  </>
-              )}
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="right-icons">
@@ -239,6 +239,49 @@ const chartOptions = {
             <div className="status-badge"><span className="dot"></span> Student</div>
           </div>
         </div>
+        {/* --- PREMIUM CTRADER CONNECT BANNER --- */}
+        {/* Isko Greeting Section aur Stats Grid ke beech mein rakhna hai */}
+        <div style={{ margin: '0 20px 20px 20px', backgroundColor: '#161d26', borderRadius: '16px', padding: '20px', border: '1px solid #2a3441', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 15px rgba(0,0,0,0.2)' }}>
+          <div>
+            <h3 style={{ margin: '0 0 5px 0', color: '#fff', fontSize: '16px', fontWeight: 'bold' }}>
+              Link Trading Account
+            </h3>
+            <p style={{ margin: 0, color: '#64748b', fontSize: '12px' }}>
+              Connect cTrader to track live equity and performance.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              const userId = currentUser?._id || currentUser?.id || currentUser?.user?.id;
+              if (!userId) {
+                alert("Please login first to connect your account.");
+                return;
+              }
+              const clientId = "28927_mDVqb7BaglM4iZbD5o2uVQ9UtNYyh7zhvpuDt4B9wcHwlMIg2s";
+              const redirectUri = "http://localhost:8090/api/ctrader/callback";
+              const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=trading&state=${userId}`;
+              window.location.href = ctraderUrl;
+            }}
+            style={{
+              backgroundColor: '#22c55e',
+              color: '#000',
+              padding: '10px 16px',
+              borderRadius: '8px',
+              fontWeight: 'bold',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '13px',
+              transition: 'all 0.3s ease'
+            }}
+          >
+            <IonIcon icon={pulseOutline} style={{ fontSize: '18px' }} />
+            Connect Now
+          </button>
+        </div>
+        {/* --- END CTRADER BANNER --- */}
 
         <div className="stats-grid">
           <div className="stat-card">
@@ -270,6 +313,7 @@ const chartOptions = {
             </div>
           </div>
         </div>
+        {/* cTrader Connect Button */}
 
         <div className="section-container">
           <h2 className="section-title">Account Balance</h2>
@@ -315,27 +359,27 @@ const chartOptions = {
           <div className="progress-card">
             <div className="prog-item">
               <div className="prog-header">
-                <span><IonIcon icon={locateOutline} className="green-text"/> Profit Target</span>
+                <span><IonIcon icon={locateOutline} className="green-text" /> Profit Target</span>
                 <span className="green-text">34.8%</span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-green" style={{width: '34.8%'}}></div></div>
+              <div className="bar-bg"><div className="bar-fill bg-green" style={{ width: '34.8%' }}></div></div>
               <div className="prog-footer"><span>$325.76 remaining</span><span>Target: $500.00</span></div>
             </div>
 
             <div className="prog-item mt-3">
               <div className="prog-header">
-                <span><IonIcon icon={shieldCheckmarkOutline} className="red-text"/> Daily Loss Used</span>
+                <span><IonIcon icon={shieldCheckmarkOutline} className="red-text" /> Daily Loss Used</span>
                 <span className="yellow-text">69.7%</span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-yellow" style={{width: '69.7%'}}></div></div>
+              <div className="bar-bg"><div className="bar-fill bg-yellow" style={{ width: '69.7%' }}></div></div>
             </div>
 
             <div className="prog-item mt-3">
               <div className="prog-header">
-                <span><IonIcon icon={shieldCheckmarkOutline} className="yellow-text"/> Overall Loss Used</span>
+                <span><IonIcon icon={shieldCheckmarkOutline} className="yellow-text" /> Overall Loss Used</span>
                 <span className="yellow-text">34.8%</span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-orange" style={{width: '34.8%'}}></div></div>
+              <div className="bar-bg"><div className="bar-fill bg-orange" style={{ width: '34.8%' }}></div></div>
             </div>
           </div>
         </div>
