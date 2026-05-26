@@ -63,8 +63,8 @@ const Home: React.FC = () => {
   const history = useHistory();
   const [currentProfit, setCurrentProfit] = useState(174.24);
 
-  // --- NAME FETCH & TIME LOGIC ---
-  // --- NAME FETCH & TIME LOGIC ---
+  
+  // --- BACKEND SE NAAM FETCH & TIME LOGIC ---
   useEffect(() => {
     // 1. Time ke hisab se Greeting set karna
     const hour = new Date().getHours();
@@ -72,39 +72,39 @@ const Home: React.FC = () => {
     else if (hour < 18) setGreeting('Good afternoon');
     else setGreeting('Good evening');
 
-    // 2. Asli Naam dhundna
-    try {
-      const localUserStr = localStorage.getItem('user');
-      const localUser = localUserStr ? JSON.parse(localUserStr) : {};
+    // 2. Node.js Backend se Asli Naam Mangna
+    const fetchUserProfile = async () => {
+      // Redux se User ID nikalo
+      const userId = currentUser?._id || currentUser?.id || currentUser?.user?.id;
+      
+      if (!userId) return; // Agar ID nahi hai toh aage mat badho
 
-      let foundName =
-        currentUser?.firstName ||
-        currentUser?.user?.firstName ||
-        localUser?.firstName ||
-        localUser?.user?.firstName;
+      try {
+        // Backend API ko call karo (Apne route ke hisaab se URL adjust kar lena)
+        const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/users/${userId}`);
+        
+        // Backend se jo data aaya, usme se naam nikalo
+        const backendName = res.data.firstName || res.data.name; 
 
-      // 🔥 YEH HAI SMART JUGAAD 🔥
-      // Agar backend se firstName nahi aaya, toh Email se naam nikal lo
-      if (!foundName) {
-        const email = currentUser?.email || localUser?.email;
-        if (email) {
-          // "bharat@gmail.com" se "@" ke pehle wala "bharat" nikalega
-          let nameFromEmail = email.split('@')[0];
-
-          // Pehla letter Capital kar dega (bharat -> Bharat)
-          foundName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+        if (backendName) {
+          // Agar backend mein naam save hai, toh usko set kar do
+          setDisplayFirstName(backendName);
+        } else {
+          // Agar database mein naam blank hai, toh email se nikal lo (Backup plan)
+          const email = res.data.email || currentUser?.email;
+          if (email) {
+            let nameFromEmail = email.split('@')[0];
+            setDisplayFirstName(nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1));
+          }
         }
+      } catch (error) {
+        console.error("Backend se naam lane mein error:", error);
+        // Error aane par fallback naam
+        setDisplayFirstName("Trader"); 
       }
+    };
 
-      if (foundName) {
-        setDisplayFirstName(foundName);
-      }
-
-      console.log("🔍 DEBUG - Final Name Selected:", foundName || "Kuch nahi mila");
-
-    } catch (error) {
-      console.error("Error reading user name:", error);
-    }
+    fetchUserProfile();
   }, [currentUser]);
 
   useIonViewWillEnter(() => {
@@ -118,7 +118,7 @@ const Home: React.FC = () => {
       if (currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id) {
         const userId = currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id;
         try {
-          const res = await axios.get(`http://localhost:8090/api/payments/user/${userId}`);
+          const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/payments/user/${userId}`);
           if (res.data && res.data.length > 0) {
             const accountsWithMT5 = res.data.map((acc: any) => ({
               ...acc,
@@ -258,7 +258,7 @@ const Home: React.FC = () => {
                 return;
               }
               const clientId = "28927_mDVqb7BaglM4iZbD5o2uVQ9UtNYyh7zhvpuDt4B9wcHwlMIg2s";
-              const redirectUri = "http://localhost:8090/api/ctrader/callback";
+              const redirectUri = "https://crawling-deafness-colony.ngrok-free.dev/api/ctrader/callback";
               const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=trading&state=${userId}`;
               window.location.href = ctraderUrl;
             }}

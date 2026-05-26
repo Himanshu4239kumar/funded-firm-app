@@ -148,7 +148,7 @@ const PaymentPage: React.FC = () => {
       formData.append('file', proofFile); // Actual photo file object ja raha hai yahan
 
       // API call (POST method)
-      const response = await axios.post('http://localhost:8090/api/payments', formData, {
+      const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/payments', formData, {
         headers: {
           'Content-Type': 'multipart/form-data', // File upload ke liye zaroori
         },

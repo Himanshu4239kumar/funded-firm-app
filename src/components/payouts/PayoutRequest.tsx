@@ -32,7 +32,8 @@ const PayoutRequest: React.FC = () => {
       setCurrentUser(user);
 
       // Backend API call accounts fetch karne ke liye
-      axios.get(`http://localhost:8090/api/payments/user/${user.id}`)
+      axios.get(`https://crawling-deafness-colony.ngrok-free.dev
+/api/payments/user/${user.id}`)
         .then(res => {
           if (res.data && res.data.length > 0) {
             const mappedAccounts = res.data.map((acc: any) => ({

@@ -74,7 +74,7 @@ const Register: React.FC = () => {
           password: values.password
         };
 
-        const response = await axios.post('http://localhost:8090/api/auth/signup', apiData);
+        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signup', apiData);
         console.log('Registration Success:', response.data);
 
 

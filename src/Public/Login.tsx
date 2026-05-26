@@ -42,7 +42,7 @@ const Login: React.FC = () => {
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        const response = await axios.post('http://localhost:8090/api/auth/signin', {
+        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signin', {
           username: values.phone,
           password: values.password
         });

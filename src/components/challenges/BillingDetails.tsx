@@ -71,7 +71,7 @@ const BillingDetails: React.FC = () => {
 
         if (userId) {
           try {
-            const res = await axios.get(`http://localhost:8090/api/addresses/user/${userId}`);
+            const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/addresses/user/${userId}`);
             if (res.data && res.data.length > 0) {
               setAddresses(res.data);
               setSelectedAddressId(res.data[0].id); // Pehla address by default select
@@ -99,7 +99,7 @@ const BillingDetails: React.FC = () => {
     try {
       // 1. Backend Database se delete karne ki API call
       // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
-      await axios.delete(`http://localhost:8090/api/addresses/${addressId}`);
+      await axios.delete(`https://crawling-deafness-colony.ngrok-free.dev/api/addresses/${addressId}`);
 
       // 2. Agar API successful rahi, toh Frontend (React State) se bhi hata do
       const updatedList = addresses.filter(addr => addr.id !== addressId);
@@ -176,7 +176,7 @@ const BillingDetails: React.FC = () => {
           postalCode: formData.postalCode,
           country: formData.country
         };
-        await axios.post('http://localhost:8090/api/addresses', apiPayload);
+        await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/addresses', apiPayload);
         console.log('New Address Saved');
       } else {
         // Purana address use hua hai -> Direct proceed
