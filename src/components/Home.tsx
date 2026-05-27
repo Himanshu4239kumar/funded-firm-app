@@ -56,14 +56,14 @@ const generateMT5Id = (accountId: string) => {
 const Home: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
   const [greeting, setGreeting] = useState('Good evening');
-  const [displayFirstName, setDisplayFirstName] = useState('Trader'); // Naya State Name Ke Liye
+  // const [displayFirstName, setDisplayFirstName] = useState('Trader'); // Naya State Name Ke Liye
   const [accounts, setAccounts] = useState<any[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
   const [showAccountPopover, setShowAccountPopover] = useState(false);
   const history = useHistory();
   const [currentProfit, setCurrentProfit] = useState(174.24);
 
-  
+console.log(currentUser)
   // --- BACKEND SE NAAM FETCH & TIME LOGIC ---
   useEffect(() => {
     // 1. Time ke hisab se Greeting set karna
@@ -73,38 +73,39 @@ const Home: React.FC = () => {
     else setGreeting('Good evening');
 
     // 2. Node.js Backend se Asli Naam Mangna
-    const fetchUserProfile = async () => {
-      // Redux se User ID nikalo
-      const userId = currentUser?._id || currentUser?.id || currentUser?.user?.id;
-      
-      if (!userId) return; // Agar ID nahi hai toh aage mat badho
+    // const fetchUserProfile = async () => {
+    //   // Redux se User ID nikalo
+    //   const userId = currentUser?._id || currentUser?.id || currentUser?.user?.id;
 
-      try {
-        // Backend API ko call karo (Apne route ke hisaab se URL adjust kar lena)
-        const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/users/${userId}`);
-        
-        // Backend se jo data aaya, usme se naam nikalo
-        const backendName = res.data.firstName || res.data.name; 
+    //   if (!userId) return; // Agar ID nahi hai toh aage mat badho
 
-        if (backendName) {
-          // Agar backend mein naam save hai, toh usko set kar do
-          setDisplayFirstName(backendName);
-        } else {
-          // Agar database mein naam blank hai, toh email se nikal lo (Backup plan)
-          const email = res.data.email || currentUser?.email;
-          if (email) {
-            let nameFromEmail = email.split('@')[0];
-            setDisplayFirstName(nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1));
-          }
-        }
-      } catch (error) {
-        console.error("Backend se naam lane mein error:", error);
-        // Error aane par fallback naam
-        setDisplayFirstName("Trader"); 
-      }
-    };
+    //   try {
+    //     // Backend API ko call karo (Apne route ke hisaab se URL adjust kar lena)
+    //     const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/users/${userId}`, {});
 
-    fetchUserProfile();
+    //     // Backend se jo data aaya, usme se naam nikalo
+    //     const backendName = res.data.firstName || res.data.name;
+
+    //     if (backendName) {
+    //       // Agar backend mein naam save hai, toh usko set kar do
+    //       setDisplayFirstName(backendName);
+    //     } else {
+    //       // Agar database mein naam blank hai, toh email se nikal lo (Backup plan)
+    //       const email = res.data.email || currentUser?.email;
+    //       if (email) {
+    //         let nameFromEmail = email.split('@')[0];
+    //         setDisplayFirstName(nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1));
+    //       }
+    //     }
+    //   } catch (error) {
+    //     console.error("Backend se naam lane mein error:", error);
+    //     // Error aane par fallback naam
+    //     setDisplayFirstName("Trader");
+    //   }
+    // };
+
+    // fetchUserProfile();
+    // setDisplayFirstName(currentUser.firstName)
   }, [currentUser]);
 
   useIonViewWillEnter(() => {
@@ -118,7 +119,10 @@ const Home: React.FC = () => {
       if (currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id) {
         const userId = currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id;
         try {
-          const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/payments/user/${userId}`);
+          const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/payments/user/${userId}`, {headers: {
+            'ngrok-skip-browser-warning': 'true'}
+          });
+          console.log(res.data)
           if (res.data && res.data.length > 0) {
             const accountsWithMT5 = res.data.map((acc: any) => ({
               ...acc,
@@ -230,7 +234,7 @@ const Home: React.FC = () => {
           <div className="greeting-flex">
             <div>
               {/* ASLI NAAM YAHAN PRINT HOGA */}
-              <p className="greeting-text">{greeting}, {displayFirstName}</p>
+              <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
               <h1 className="balance-text">${selectedAccount?.challengeSize ? (Number(selectedAccount.challengeSize) + currentProfit).toLocaleString() : '0.00'}</h1>
               <p className="account-badge">
                 {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
@@ -257,9 +261,16 @@ const Home: React.FC = () => {
                 alert("Please login first to connect your account.");
                 return;
               }
-              const clientId = "28927_mDVqb7BaglM4iZbD5o2uVQ9UtNYyh7zhvpuDt4B9wcHwlMIg2s";
+
+              // 1. NAYI CLIENT ID (Spotware Portal Se)
+              const clientId = "29222_zl1vwZ4uUmwsLMkmjEiVf8jaGwkhBQO6jQWWk2jcTaOkLqXhFM";
+
+              // 2. NGROK URL (Backend)
               const redirectUri = "https://crawling-deafness-colony.ngrok-free.dev/api/ctrader/callback";
-              const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=trading&state=${userId}`;
+
+              // 3. SCOPE = accounts (Kyunki abhi trading blocked hai)
+              const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=accounts&state=${userId}`;
+
               window.location.href = ctraderUrl;
             }}
             style={{

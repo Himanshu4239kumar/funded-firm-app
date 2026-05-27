@@ -33,7 +33,9 @@ const PayoutRequest: React.FC = () => {
 
       // Backend API call accounts fetch karne ke liye
       axios.get(`https://crawling-deafness-colony.ngrok-free.dev
-/api/payments/user/${user.id}`)
+/api/payments/user/${user.id}`, {headers: {
+            'ngrok-skip-browser-warning': 'true'}
+          })
         .then(res => {
           if (res.data && res.data.length > 0) {
             const mappedAccounts = res.data.map((acc: any) => ({

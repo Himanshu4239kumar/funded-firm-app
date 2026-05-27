@@ -42,10 +42,15 @@ const Login: React.FC = () => {
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signin', {
-          username: values.phone,
-          password: values.password
-        });
+        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signin',
+
+          {
+            headers: {
+              'ngrok-skip-browser-warning': 'true'
+            },
+            username: values.phone,
+            password: values.password
+          });
 
         if (response.data.accessToken) {
           console.log('Login Success:', response.data);

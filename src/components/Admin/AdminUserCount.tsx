@@ -30,7 +30,7 @@ const AdminUserCount: React.FC = () => {
             try {
                 const token = localStorage.getItem('token'); // Agar JWT use kar rahe ho
                 const response = await axios.get('https://crawling-deafness-colony.ngrok-free.dev/api/auth/users', {
-                });
+                }); // axios.get ('http://localhost:8090/api/auth/users')
 
                 const data = Array.isArray(response.data) ? response.data : (response.data.users || []);
                 console.log("Backend se aane wala Total Users Data:", data);

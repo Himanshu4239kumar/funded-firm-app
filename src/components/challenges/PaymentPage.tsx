@@ -151,7 +151,10 @@ const PaymentPage: React.FC = () => {
       const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/payments', formData, {
         headers: {
           'Content-Type': 'multipart/form-data', // File upload ke liye zaroori
+          'ngrok-skip-browser-warning': 'true'
         },
+       
+          
       });
 
       console.log('--- Payment Successfully Submitted to Backend ---', response.data);

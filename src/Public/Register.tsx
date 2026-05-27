@@ -74,7 +74,9 @@ const Register: React.FC = () => {
           password: values.password
         };
 
-        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signup', apiData);
+        const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/auth/signup', apiData, {headers: {
+            'ngrok-skip-browser-warning': 'true'
+          }});
         console.log('Registration Success:', response.data);
 
 
