@@ -63,7 +63,6 @@ const Home: React.FC = () => {
   const history = useHistory();
   const [currentProfit, setCurrentProfit] = useState(174.24);
 
-console.log(currentUser)
   // --- BACKEND SE NAAM FETCH & TIME LOGIC ---
   useEffect(() => {
     // 1. Time ke hisab se Greeting set karna
