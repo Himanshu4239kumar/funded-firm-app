@@ -22,16 +22,21 @@ import {
   helpCircleOutline,
   documentTextOutline,
   shieldHalfOutline,
-  logOutOutline
+  logOutOutline,
+  homeOutline // <-- Yahan Home ka icon import kiya hai
 } from 'ionicons/icons';
-import { useHistory, useLocation} from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import './SideMenu.css';
 
 const SideMenu: React.FC = () => {
   const history = useHistory();
   const [user, setUser] = useState({ name: 'Trader', email: '', initials: 'TR' });
+  
+  // Naya State: Check karne ke liye ki user ke paas account hai ya nahi
+  const [hasAccount, setHasAccount] = useState<boolean>(false); 
 
   // Component load hone par user data fetch karna
+ // Component load hone par user data fetch karna
   useEffect(() => {
     const userDataStr = localStorage.getItem('user');
     if (userDataStr) {
@@ -40,7 +45,7 @@ const SideMenu: React.FC = () => {
       const lName = parsedUser.lastName || '';
       const fullName = `${fName} ${lName}`.trim() || 'Trader';
       
-      // Initials generate karna (e.g., Himanshu Kumar -> HK)
+      // Initials generate karna
       let initials = 'TR';
       if (fName && lName) initials = (fName[0] + lName[0]).toUpperCase();
       else if (fName) initials = fName.substring(0, 2).toUpperCase();
@@ -50,6 +55,29 @@ const SideMenu: React.FC = () => {
         email: parsedUser.email || parsedUser.username || '',
         initials: initials
       });
+
+      // 🚨 BULLETPROOF LOGIC: Khud dhundega ki account hai ya nahi 🚨
+      let accountFound = false;
+
+      // 1. Agar tumne PaymentPage se direct "hasPurchasedAccount" true kiya tha (Pichla logic)
+      if (parsedUser.hasPurchasedAccount === true) {
+        accountFound = true;
+      } 
+      else {
+        // 2. SMART SEARCH: User ke poore data mein dhundo
+        Object.values(parsedUser).forEach((value: any) => {
+          // Check karo kya koi List (Array) aayi hai jisme data hai
+          if (Array.isArray(value) && value.length > 0) {
+            // Check karo kya us list ke pehle item mein 'challengeSize' ya 'method' likha hai
+            if (value[0].challengeSize || value[0].amount || value[0].method) {
+              accountFound = true; // Proof mil gaya ki isne account liya hai!
+            }
+          }
+        });
+      }
+
+      console.log("Kya is user ke paas account hai? ->", accountFound); // Console me check karne ke liye
+      setHasAccount(accountFound); // Menu ko update kar do
     }
   }, []);
 
@@ -89,6 +117,22 @@ const SideMenu: React.FC = () => {
           <IonIcon icon={chevronForwardOutline} className="profile-arrow" />
         </div>
 
+        {/* DASHBOARD / HOME SECTION (Naya add kiya hai) */}
+        <div className="menu-section-title">Dashboard</div>
+        <div className="menu-list">
+          <button 
+            className="menu-item" 
+            onClick={() => {
+              closeMenu(); 
+              history.push('/app/home'); // Yahan apne home page ka route daal dena (jaise '/dashboard' ya '/home')
+            }}
+          >
+            <IonIcon icon={homeOutline} className="menu-icon" />
+            <span className="menu-text">Home</span>
+            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+          </button>
+        </div>
+
         {/* REWARDS SECTION */}
         <div className="menu-section-title">Rewards</div>
         <div className="menu-list">
@@ -112,18 +156,22 @@ const SideMenu: React.FC = () => {
             <span className="menu-text">Change Password</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
           </button>
-          {/* NEW: LIVE TERMINAL BUTTON */}
-          <button 
-            className="menu-item" 
-            onClick={() => {
-              closeMenu(); 
-              history.push('/terminal'); 
-            }}
-          >
-            <IonIcon icon={barChartOutline} className="menu-icon" style={{ color: '#2196F3' }} />
-            <span className="menu-text">Live Terminal</span>
-            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
-          </button>
+
+          {/* CONDITIONAL RENDERING: Sirf tab dikhega jab user ke paas account hoga */}
+          {hasAccount && (
+            <button 
+              className="menu-item" 
+              onClick={() => {
+                closeMenu(); 
+                history.push('/terminal'); 
+              }}
+            >
+              <IonIcon icon={barChartOutline} className="menu-icon" style={{ color: '#2196F3' }} />
+              <span className="menu-text">Live Terminal</span>
+              <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+            </button>
+          )}
+          
           <button 
             className="menu-item" 
             onClick={() => {

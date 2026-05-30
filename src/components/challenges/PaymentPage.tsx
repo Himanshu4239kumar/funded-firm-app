@@ -135,31 +135,33 @@ const PaymentPage: React.FC = () => {
     }
 
     try {
-      // Kyunki file upload karni hai, hume FormData use karna hoga (JSON nahi)
       const formData = new FormData();
-
-      // Exact wahi names jo aapke Postman screenshot mein hain
       formData.append('userId', userId);
       formData.append('challengeSize', orderData.size.toString());
       formData.append('challengeType', orderData.type);
       formData.append('amount', orderData.price.toString());
       formData.append('method', selectedMethod);
       formData.append('txid', txid);
-      formData.append('file', proofFile); // Actual photo file object ja raha hai yahan
+      formData.append('file', proofFile); 
 
-      // API call (POST method)
       const response = await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/payments', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data', // File upload ke liye zaroori
+          'Content-Type': 'multipart/form-data',
           'ngrok-skip-browser-warning': 'true'
         },
-       
-          
       });
 
       console.log('--- Payment Successfully Submitted to Backend ---', response.data);
 
-      // Success Message
+      // 🚨 YAHAN HAI MAIN FIX 🚨
+      // Backend ko data chala gaya, ab Frontend ki memory update karo!
+      const userDataStr = localStorage.getItem('user');
+      if (userDataStr) {
+        let userData = JSON.parse(userDataStr);
+        userData.hasPurchasedAccount = true; // Is user ko account mil gaya hai
+        localStorage.setItem('user', JSON.stringify(userData)); // Wapas save kar do
+      }
+
       presentToast({
         message: 'Submit successful!',
         duration: 3000,
@@ -167,11 +169,11 @@ const PaymentPage: React.FC = () => {
         position: 'top'
       });
 
-      // Modal close karein
       setShowModal(false);
 
-      // Submit hone ke baad Home page par bhejna
-      history.push('/app/home');
+      // 🚨 FIX 2: history.push ki jagah window.location lagaya 🚨
+      // Taki page ek baar refresh ho aur SideMenu turant naya localStorage data padh le!
+      window.location.href = '/app/home'; 
 
     } catch (error) {
       console.error('API Payment Error:', error);
