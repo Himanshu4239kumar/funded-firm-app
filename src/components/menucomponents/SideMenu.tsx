@@ -13,6 +13,7 @@ import {
   pricetagOutline,
   peopleOutline,
   diamondOutline,
+  barChartOutline,
   personOutline,
   lockClosedOutline,
   shieldCheckmarkOutline,
@@ -109,6 +110,18 @@ const SideMenu: React.FC = () => {
           <button className="menu-item" onClick={closeMenu}>
             <IonIcon icon={lockClosedOutline} className="menu-icon" />
             <span className="menu-text">Change Password</span>
+            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+          </button>
+          {/* NEW: LIVE TERMINAL BUTTON */}
+          <button 
+            className="menu-item" 
+            onClick={() => {
+              closeMenu(); 
+              history.push('/terminal'); 
+            }}
+          >
+            <IonIcon icon={barChartOutline} className="menu-icon" style={{ color: '#2196F3' }} />
+            <span className="menu-text">Live Terminal</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
           </button>
           <button 

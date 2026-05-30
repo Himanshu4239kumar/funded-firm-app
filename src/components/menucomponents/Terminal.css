@@ -1,0 +1,232 @@
+/* Background & Reset */
+.mt5-terminal-bg {
+  --background: #000000;
+  color: #ffffff;
+}
+
+/* Top Toolbar */
+.top-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px; /* Thoda compact kiya */
+  background-color: #000000;
+  border-bottom: 1px solid #222;
+}
+
+.toolbar-right-icons {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-icon {
+  font-size: 26px; /* Menu icon ka size */
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.timeframe-trigger {
+  font-size: 16px;
+  font-weight: bold;
+  color: #2196F3; /* MT5 jaisa Blue color by default */
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.active-tf-trigger {
+  background-color: rgba(33, 150, 243, 0.2);
+}
+
+/* Timeframe Dropdown Menu */
+.timeframe-dropdown {
+  position: absolute;
+  top: 5px; /* Header ke theek niche */
+  right: 15px; /* Right side align */
+  background-color: #121212;
+  border: 1px solid #333;
+  border-radius: 8px; /* Smooth corners */
+  box-shadow: 0px 10px 25px rgba(0,0,0,0.9);
+  z-index: 9999;
+  
+  /* YAHAN MAGIC HUA HAI: Vertical se Horizontal */
+  display: flex;
+  flex-direction: row; 
+  
+  width: max-content; /* Jitne items, utni width lega */
+  max-width: 90vw; /* Screen ke bahar na jaye isliye 90% set kiya */
+  overflow-x: auto; /* Agar screen choti ho toh user horizontal scroll kar sake */
+}
+.timeframe-dropdown::-webkit-scrollbar {
+  display: none;
+}
+.dropdown-item {
+  padding: 10px 15px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  border-bottom:none;
+  border-right: 1px solid #222; 
+  white-space: nowrap;
+  text-align: center;
+}
+
+.dropdown-item:active {
+  background-color: #333;
+}
+
+.active-tf {
+  color: #2196F3; 
+}
+
+/* Order Panel (Buy/Sell) */
+.order-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  background-color: #000000;
+  border-bottom: 1px solid #333;
+  height: 52px; /* Pehle 65px tha, ab height kam kar di hai */
+}
+
+/* Sell/Buy Buttons Adjustments */
+.trade-btn {
+  flex: 1.2; 
+  display: flex;
+  flex-direction: column; /* Row ki jagah column taki ekdum set aaye */
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  padding: 5px 10px;
+}
+
+.sell-btn {
+  background-color: #ef5350; 
+}
+
+.buy-btn {
+  background-color: #29b6f6; 
+}
+
+.btn-label {
+  font-size: 10px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.btn-price {
+  font-size: 24px; /* Pehle 30px tha, ab normal kar diya */
+  font-weight: bold;
+  width: 100%;
+  text-align: center; /* Center aligned */
+  color: #ffffff;
+}
+
+/* Lot Selector */
+.lot-selector {
+  flex: 0.9; 
+  display: flex;
+  justify-content: space-between; 
+  align-items: center;
+  background-color: #000000;
+  padding: 0 5px; 
+  border-left: 1px solid #222;
+  border-right: 1px solid #222;
+}
+
+.lot-value {
+  font-size: 18px; /* Pehle 22px tha, ab chota kar diya */
+  font-weight: bold;
+  font-style: italic; 
+  color: #ffffff;
+}
+
+.lot-arrow {
+  font-size: 18px; /* Arrow bhi chote kiye */
+  color: #ffffff; 
+  cursor: pointer;
+  padding: 5px; 
+}
+
+.lot-arrow:active {
+  opacity: 0.5;
+}
+
+/* Chart Area */
+.chart-area {
+  position: relative;
+  height: calc(100vh - 150px); /* Adjusted for new height */
+  background-color: #080808; 
+  background-image: 
+    linear-gradient(#1a1a1a 1px, transparent 1px),
+    linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
+  background-size: 40px 40px; 
+}
+
+.watermark {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+
+.watermark h3 {
+  margin: 0;
+  font-size: 12px;
+  color: #2196F3;
+  font-weight: bold;
+}
+
+.watermark h3 span {
+  color: #2196F3;
+
+}
+
+.watermark p {
+  margin: 2px 0 0 0;
+  font-size: 11px;
+  color: #ffffff;
+  font-style: italic;
+  font-size: 10px;
+}
+
+.dummy-chart-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #555;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Bottom Tabs */
+.mt5-bottom-tabs {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background-color: #000000;
+  border-top: 1px solid #222;
+  padding: 8px 0;
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #777;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tab-item ion-icon {
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+
+.active-tab {
+  color: #2196F3;
+}

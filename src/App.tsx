@@ -49,6 +49,10 @@ import PayoutRequest from './components/payouts/PayoutRequest';
 import AdminPayouts from './components/Admin/AdminPayouts';
 import AdminUserCount from './components/Admin/AdminUserCount';
 import AdminMenu from './components/Admin/AdminMenu/AdminMenu';
+import Terminal from './components/menucomponents/Terminal';
+
+
+axios.defaults.withCredentials = true;
 
 setupIonicReact();
 
@@ -102,6 +106,10 @@ const App: React.FC = () => {
           <Route exact path="/admin/users">
             <AdminUserCount />
           </Route>
+          <Route exact path="/terminal">
+            <Terminal/>
+          </Route>
+          
         </IonRouterOutlet>
 
 
