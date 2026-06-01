@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://backend-server-snowy.vercel.app//api/auth/";
+const API_URL = "https://backend-server-snowy.vercel.app/api/auth/";
 
 const register = (firstName:string, lastName:string, username: string, email: string, password: string) => {
   return axios.post(API_URL + "signup", {

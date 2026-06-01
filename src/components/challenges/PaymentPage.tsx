@@ -144,11 +144,9 @@ const PaymentPage: React.FC = () => {
       formData.append('txid', txid);
       formData.append('file', proofFile); 
 
-      const response = await axios.post('https://backend-server-snowy.vercel.app//api/payments', formData, {
+      const response = await axios.post('https://backend-server-snowy.vercel.app/api/payments', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data',
-          'ngrok-skip-browser-warning': 'true'
-        },
+          'Content-Type': 'multipart/form-data',        },
       });
 
       console.log('--- Payment Successfully Submitted to Backend ---', response.data);

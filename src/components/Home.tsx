@@ -80,7 +80,7 @@ const Home: React.FC = () => {
 
     //   try {
     //     // Backend API ko call karo (Apne route ke hisaab se URL adjust kar lena)
-    //     const res = await axios.get(`https://backend-server-snowy.vercel.app//api/users/${userId}`, {});
+    //     const res = await axios.get(`https://backend-server-snowy.vercel.app/api/users/${userId}`, {});
 
     //     // Backend se jo data aaya, usme se naam nikalo
     //     const backendName = res.data.firstName || res.data.name;
@@ -118,9 +118,7 @@ const Home: React.FC = () => {
       if (currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id) {
         const userId = currentUser?.id || currentUser?.user?.id || currentUser?._id || currentUser?.user?._id;
         try {
-          const res = await axios.get(`https://backend-server-snowy.vercel.app//api/payments/user/${userId}`, {headers: {
-            'ngrok-skip-browser-warning': 'true'}
-          });
+          const res = await axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`);
           console.log(res.data)
           if (res.data && res.data.length > 0) {
             const accountsWithMT5 = res.data.map((acc: any) => ({
@@ -265,7 +263,7 @@ const Home: React.FC = () => {
               const clientId = "29222_zl1vwZ4uUmwsLMkmjEiVf8jaGwkhBQO6jQWWk2jcTaOkLqXhFM";
 
               // 2. NGROK URL (Backend)
-              const redirectUri = "https://backend-server-snowy.vercel.app//api/ctrader/callback";
+              const redirectUri = "https://backend-server-snowy.vercel.app/api/ctrader/callback";
 
               // 3. SCOPE = accounts (Kyunki abhi trading blocked hai)
               const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=accounts&state=${userId}`;

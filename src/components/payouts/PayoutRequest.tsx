@@ -33,9 +33,7 @@ const PayoutRequest: React.FC = () => {
 
       // Backend API call accounts fetch karne ke liye
       axios.get(`https://backend-server-snowy.vercel.app/
-/api/payments/user/${user.id}`, {headers: {
-            'ngrok-skip-browser-warning': 'true'}
-          })
+/api/payments/user/${user.id}`,)
         .then(res => {
           if (res.data && res.data.length > 0) {
             const mappedAccounts = res.data.map((acc: any) => ({

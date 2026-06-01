@@ -42,18 +42,14 @@ const Login: React.FC = () => {
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        const response = await axios.post('https://backend-server-snowy.vercel.app//api/auth/signin',
+        const response = await axios.post('https://backend-server-snowy.vercel.app/api/auth/signin',
 
           {
             username: values.phone,
             password: values.password
           },
-          {
-           
-            headers: {
-              'ngrok-skip-browser-warning': 'true'
-            }
-          }
+          
+          
         );
 
         if (response.data.accessToken) {

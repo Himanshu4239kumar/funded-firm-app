@@ -71,9 +71,7 @@ const BillingDetails: React.FC = () => {
 
         if (userId) {
           try {
-            const res = await axios.get(`https://backend-server-snowy.vercel.app//api/addresses/user/${userId}`,{headers: {
-            'ngrok-skip-browser-warning': 'true'}
-          });
+            const res = await axios.get(`https://backend-server-snowy.vercel.app/api/addresses/user/${userId}`,);
             if (res.data && res.data.length > 0) {
               setAddresses(res.data);
               setSelectedAddressId(res.data[0].id); // Pehla address by default select
@@ -101,9 +99,7 @@ const BillingDetails: React.FC = () => {
     try {
       // 1. Backend Database se delete karne ki API call
       // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
-      await axios.delete(`https://backend-server-snowy.vercel.app//api/addresses/${addressId}`, {headers: {
-            'ngrok-skip-browser-warning': 'true'}
-          });
+      await axios.delete(`https://backend-server-snowy.vercel.app/api/addresses/${addressId}`, );
 
       // 2. Agar API successful rahi, toh Frontend (React State) se bhi hata do
       const updatedList = addresses.filter(addr => addr.id !== addressId);
@@ -180,9 +176,7 @@ const BillingDetails: React.FC = () => {
           postalCode: formData.postalCode,
           country: formData.country
         };
-        await axios.post('https://backend-server-snowy.vercel.app//api/addresses', apiPayload, {headers: {
-            'ngrok-skip-browser-warning': 'true'}
-          });
+        await axios.post('https://backend-server-snowy.vercel.app/api/addresses', apiPayload,);
         console.log('New Address Saved');
       } else {
         // Purana address use hua hai -> Direct proceed

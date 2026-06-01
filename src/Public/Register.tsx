@@ -74,9 +74,7 @@ const Register: React.FC = () => {
           password: values.password
         };
 
-        const response = await axios.post('https://backend-server-snowy.vercel.app//api/auth/signup', apiData, {headers: {
-            'ngrok-skip-browser-warning': 'true'
-          }});
+        const response = await axios.post('https://backend-server-snowy.vercel.app/api/auth/signup', apiData, );
         console.log('Registration Success:', response.data);
 
 
