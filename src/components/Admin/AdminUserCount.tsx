@@ -29,7 +29,7 @@ const AdminUserCount: React.FC = () => {
         const fetchUsers = async () => {
             try {
                 const token = localStorage.getItem('token'); // Agar JWT use kar rahe ho
-                const response = await axios.get('https://crawling-deafness-colony.ngrok-free.dev/api/auth/users', {
+                const response = await axios.get('https://vercel.com//api/auth/users', {
                 }); // axios.get ('http://localhost:8090/api/auth/users')
 
                 const data = Array.isArray(response.data) ? response.data : (response.data.users || []);

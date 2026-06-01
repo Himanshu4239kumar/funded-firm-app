@@ -71,7 +71,7 @@ const BillingDetails: React.FC = () => {
 
         if (userId) {
           try {
-            const res = await axios.get(`https://crawling-deafness-colony.ngrok-free.dev/api/addresses/user/${userId}`,{headers: {
+            const res = await axios.get(`https://vercel.com//api/addresses/user/${userId}`,{headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
             if (res.data && res.data.length > 0) {
@@ -101,7 +101,7 @@ const BillingDetails: React.FC = () => {
     try {
       // 1. Backend Database se delete karne ki API call
       // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
-      await axios.delete(`https://crawling-deafness-colony.ngrok-free.dev/api/addresses/${addressId}`, {headers: {
+      await axios.delete(`https://vercel.com//api/addresses/${addressId}`, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
 
@@ -180,7 +180,7 @@ const BillingDetails: React.FC = () => {
           postalCode: formData.postalCode,
           country: formData.country
         };
-        await axios.post('https://crawling-deafness-colony.ngrok-free.dev/api/addresses', apiPayload, {headers: {
+        await axios.post('https://vercel.com//api/addresses', apiPayload, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
         console.log('New Address Saved');

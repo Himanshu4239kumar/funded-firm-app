@@ -1,7 +1,7 @@
 import axios from "axios";
 import authHeader from "./auth-header";
 
-const API_URL = "https://crawling-deafness-colony.ngrok-free.dev
+const API_URL = "https://vercel.com/
 /api/test/";
 
 const getPublicContent = () => {

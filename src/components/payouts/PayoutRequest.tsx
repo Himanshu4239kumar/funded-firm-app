@@ -32,7 +32,7 @@ const PayoutRequest: React.FC = () => {
       setCurrentUser(user);
 
       // Backend API call accounts fetch karne ke liye
-      axios.get(`https://crawling-deafness-colony.ngrok-free.dev
+      axios.get(`https://vercel.com/
 /api/payments/user/${user.id}`, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           })
