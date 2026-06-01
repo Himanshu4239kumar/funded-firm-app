@@ -32,7 +32,7 @@ const PayoutRequest: React.FC = () => {
       setCurrentUser(user);
 
       // Backend API call accounts fetch karne ke liye
-      axios.get(`https://vercel.com/
+      axios.get(`https://backend-server-snowy.vercel.app/
 /api/payments/user/${user.id}`, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           })

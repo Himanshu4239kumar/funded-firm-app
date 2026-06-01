@@ -1,7 +1,7 @@
 import axios from "axios";
 import authHeader from "./auth-header";
 
-const API_URL = "https://vercel.com/
+const API_URL = "https://backend-server-snowy.vercel.app/
 /api/test/";
 
 const getPublicContent = () => {

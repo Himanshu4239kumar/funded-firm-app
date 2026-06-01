@@ -71,7 +71,7 @@ const BillingDetails: React.FC = () => {
 
         if (userId) {
           try {
-            const res = await axios.get(`https://vercel.com//api/addresses/user/${userId}`,{headers: {
+            const res = await axios.get(`https://backend-server-snowy.vercel.app//api/addresses/user/${userId}`,{headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
             if (res.data && res.data.length > 0) {
@@ -101,7 +101,7 @@ const BillingDetails: React.FC = () => {
     try {
       // 1. Backend Database se delete karne ki API call
       // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
-      await axios.delete(`https://vercel.com//api/addresses/${addressId}`, {headers: {
+      await axios.delete(`https://backend-server-snowy.vercel.app//api/addresses/${addressId}`, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
 
@@ -180,7 +180,7 @@ const BillingDetails: React.FC = () => {
           postalCode: formData.postalCode,
           country: formData.country
         };
-        await axios.post('https://vercel.com//api/addresses', apiPayload, {headers: {
+        await axios.post('https://backend-server-snowy.vercel.app//api/addresses', apiPayload, {headers: {
             'ngrok-skip-browser-warning': 'true'}
           });
         console.log('New Address Saved');
