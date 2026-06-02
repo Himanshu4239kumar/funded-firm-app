@@ -6,6 +6,7 @@ import {
   IonIcon,
   IonToggle
 } from '@ionic/react';
+import axios from 'axios';
 import { menuController } from '@ionic/core/components';
 import { 
   arrowBackOutline,
@@ -37,15 +38,17 @@ const SideMenu: React.FC = () => {
 
   // Component load hone par user data fetch karna
  // Component load hone par user data fetch karna
-  useEffect(() => {
+ useEffect(() => {
+    // UI mein naam dikhane ke liye basic data local se le rahe hain
     const userDataStr = localStorage.getItem('user');
+    const token = localStorage.getItem('token'); 
+
     if (userDataStr) {
       const parsedUser = JSON.parse(userDataStr);
       const fName = parsedUser.firstName || '';
       const lName = parsedUser.lastName || '';
       const fullName = `${fName} ${lName}`.trim() || 'Trader';
       
-      // Initials generate karna
       let initials = 'TR';
       if (fName && lName) initials = (fName[0] + lName[0]).toUpperCase();
       else if (fName) initials = fName.substring(0, 2).toUpperCase();
@@ -56,28 +59,41 @@ const SideMenu: React.FC = () => {
         initials: initials
       });
 
-      // 🚨 BULLETPROOF LOGIC: Khud dhundega ki account hai ya nahi 🚨
-      let accountFound = false;
-
-      // 1. Agar tumne PaymentPage se direct "hasPurchasedAccount" true kiya tha (Pichla logic)
-      if (parsedUser.hasPurchasedAccount === true) {
-        accountFound = true;
-      } 
-      else {
-        // 2. SMART SEARCH: User ke poore data mein dhundo
-        Object.values(parsedUser).forEach((value: any) => {
-          // Check karo kya koi List (Array) aayi hai jisme data hai
-          if (Array.isArray(value) && value.length > 0) {
-            // Check karo kya us list ke pehle item mein 'challengeSize' ya 'method' likha hai
-            if (value[0].challengeSize || value[0].amount || value[0].method) {
-              accountFound = true; // Proof mil gaya ki isne account liya hai!
+      // 🚨 ASLI JADOO YAHAN HAI: Vercel API se data lana 🚨
+      const fetchFreshData = async () => {
+        try {
+          // User ID nikalna (JSON data se)
+          const userId = parsedUser.id || parsedUser._id; 
+          
+          // Tumhari Vercel wali API (Dynamic ID ke sath)
+          const apiUrl = `https://backend-server-snowy.vercel.app/api/payments/user/${userId}`;
+          
+          const response = await axios.get(apiUrl, {
+            headers: {
+              'Authorization': `Bearer ${token}` // Agar backend token mangta hai toh
             }
-          }
-        });
-      }
+          });
 
-      console.log("Kya is user ke paas account hai? ->", accountFound); // Console me check karne ke liye
-      setHasAccount(accountFound); // Menu ko update kar do
+          const paymentsData = response.data; // Yeh wo array hai jo screenshot mein dikh raha hai
+          
+          // Logic: Agar array hai aur usme kuch data hai (length > 0), toh account hai!
+          if (Array.isArray(paymentsData) && paymentsData.length > 0) {
+            console.log("Account mil gaya! Total Payments:", paymentsData.length);
+            setHasAccount(true); // Terminal Show hoga
+          } else {
+            console.log("Koi payment nahi mili, naya user hai.");
+            setHasAccount(false); // Terminal Hide rahega
+          }
+
+        } catch (error) {
+          console.error("Backend se data lane mein error:", error);
+          setHasAccount(false); // Error aaye toh hide hi rakhna safe hai
+        }
+      };
+
+      if (token) {
+        fetchFreshData(); // API call function ko run kiya
+      }
     }
   }, []);
 

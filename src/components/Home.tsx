@@ -10,6 +10,7 @@ import {
 } from 'ionicons/icons';
 import { useSelector } from "react-redux";
 import axios from 'axios';
+import { Network } from '@capacitor/network';
 
 // Chart.js Setup
 import {
@@ -62,6 +63,30 @@ const Home: React.FC = () => {
   const [showAccountPopover, setShowAccountPopover] = useState(false);
   const history = useHistory();
   const [currentProfit, setCurrentProfit] = useState(174.24);
+  const [isOnline, setIsOnline] = useState<boolean>(true);
+
+  useEffect(() => {
+    // Current status check karna
+    const checkNetwork = async () => {
+      const status = await Network.getStatus();
+      setIsOnline(status.connected);
+    };
+    checkNetwork();
+
+    // Listener lagana jo on/off hone par update kare
+    const setupListener = async () => {
+      const listener = await Network.addListener('networkStatusChange', status => {
+        setIsOnline(status.connected);
+      });
+      return listener;
+    };
+    const listenerPromise = setupListener();
+
+    // Cleanup function
+    return () => {
+      listenerPromise.then(listener => listener.remove());
+    };
+  }, []);
 
   // --- BACKEND SE NAAM FETCH & TIME LOGIC ---
   useEffect(() => {
@@ -226,6 +251,21 @@ const Home: React.FC = () => {
             <div className="icon-btn"><IonIcon icon={notificationsOutline} /></div>
           </div>
         </div>
+        {!isOnline && (
+          <div style={{
+            backgroundColor: '#ef4444',
+            color: '#fff',
+            textAlign: 'center',
+            padding: '10px',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            position: 'sticky',
+            top: 0,
+            zIndex: 100
+          }}>
+            ⚠️ No Internet Connection. Data may not be up to date.
+          </div>
+        )}
 
         <div className="greeting-section">
           <div className="greeting-flex">

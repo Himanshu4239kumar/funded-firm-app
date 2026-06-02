@@ -99,7 +99,7 @@ const Login: React.FC = () => {
         const errorMsg = error.response?.data?.message || 'Invalid phone number or password.';
         presentToast({
           message: errorMsg,
-          duration: 3000,
+          duration: 2000,
           color: 'danger',
           position: 'top'
         });

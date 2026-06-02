@@ -1,44 +1,158 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { IonPage, IonContent, IonIcon } from '@ionic/react';
-import { menuController } from '@ionic/core/components'; // Menu open karne ke liye import kiya
-import { io } from 'socket.io-client';
-import { 
-  barChartOutline, 
-  swapVerticalOutline, 
-  timeOutline, 
-  listOutline, 
-  caretUpOutline, 
+import { menuController } from '@ionic/core/components';
+import { createChart, ColorType, ISeriesApi, LineStyle } from 'lightweight-charts';
+import {
+  barChartOutline,
+  swapVerticalOutline,
+  timeOutline,
+  listOutline,
+  caretUpOutline,
   caretDownOutline,
   menuOutline
 } from 'ionicons/icons';
 import './Terminal.css';
 
+// 🚨 TIMEFRAME MAPPING (Seconds mein) 🚨
+const TIMEFRAMES_SECONDS: { [key: string]: number } = {
+  'M1': 60,
+  'M5': 300,
+  'M15': 900,
+  'M30': 1800,
+  'H1': 3600,
+  'H4': 14400,
+  'D1': 86400,
+  'W1': 604800,
+  'MN': 2592000
+};
+
 const Terminal: React.FC = () => {
-  // States
-  const [livePrice, setLivePrice] = useState<number>(4526.61);
+  const [livePrice, setLivePrice] = useState<number>(4533.33);
   const [lotSize, setLotSize] = useState<number>(0.08);
-  const [activeTimeframe, setActiveTimeframe] = useState<string>('H1'); // Default H1 kar diya
-  const [showDropdown, setShowDropdown] = useState<boolean>(false); 
+  const [activeTimeframe, setActiveTimeframe] = useState<string>('M15');
+  const [showDropdown, setShowDropdown] = useState<boolean>(false);
+  
+  // Naya State: Candle close hone ka countdown
+  const [candleCountdown, setCandleCountdown] = useState<string>('00:00');
 
-  const timeframes = ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1', 'MN'];
+  const timeframes = Object.keys(TIMEFRAMES_SECONDS);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  // Socket.io connection for Live Prices
-//   useEffect(() => {
-//     const socket = io('http://localhost:5000');//random number api
+  // 🚨 ASLI MT5 LOGIC: Timeframe change hone par chart reload hoga 🚨
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    // 1. Chart Banaiye (MT5 Dark Theme with Dashed Lines)
+    const chart = createChart(chartContainerRef.current, {
+      layout: {
+        background: { type: ColorType.Solid, color: '#000000' }, // Pure Dark MT5
+        textColor: '#D9D9D9',
+      },
+      grid: {
+        vertLines: { color: '#2b2b2b', style: LineStyle.Dashed }, // MT5 jaisi dotted lines
+        horzLines: { color: '#2b2b2b', style: LineStyle.Dashed },
+      },
+      width: chartContainerRef.current.clientWidth,
+      height: chartContainerRef.current.clientHeight,
+      timeScale: {
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    });
+
+    const candlestickSeries = chart.addCandlestickSeries({
+      upColor: '#00bfa5', // MT5 Green
+      downColor: '#ff5252', // MT5 Red
+      borderVisible: false,
+      wickUpColor: '#00bfa5',
+      wickDownColor: '#ff5252',
+    });
+
+    // Selected Timeframe ke seconds nikalo (e.g., M15 = 900 sec)
+    const intervalSeconds = TIMEFRAMES_SECONDS[activeTimeframe];
     
-//     socket.on('priceUpdate', (data) => {
-//       setLivePrice(parseFloat(data.price));
-//     });
-    
-//     return () => {
-//       socket.disconnect();
-//     };
-//   }, []);
+    // 2. Purani Candles Generate Karo (Sahi timeframe ke hisaab se)
+    const initialData: any[] = [];
+    const now = Math.floor(Date.now() / 1000);
+    // Candle ka start time align karo (e.g., 10:00, 10:15, 10:30)
+    let currentCandleStartTime = Math.floor(now / intervalSeconds) * intervalSeconds;
+    let historyStartTime = currentCandleStartTime - (100 * intervalSeconds); 
+    let currentCandlePrice = 4500.00;
+
+    for (let i = 0; i < 100; i++) {
+      const open = currentCandlePrice;
+      const high = open + Math.random() * 5;
+      const low = open - Math.random() * 5;
+      const close = low + Math.random() * (high - low);
+      
+      initialData.push({
+        time: historyStartTime + (i * intervalSeconds),
+        open, high, low, close,
+      });
+      currentCandlePrice = close;
+    }
+    candlestickSeries.setData(initialData);
+
+    let lastCandle: any = initialData[initialData.length - 1];
+    setLivePrice(lastCandle.close);
+
+    // 3. Live Tick Data & Timer Logic
+    const tickInterval = setInterval(() => {
+      const currentRealTime = Math.floor(Date.now() / 1000);
+      const activeCandleStartTime = Math.floor(currentRealTime / intervalSeconds) * intervalSeconds;
+
+      // ⏱️ TIMER LOGIC: Bacha hua time calculate karo
+      const remainingSeconds = intervalSeconds - (currentRealTime % intervalSeconds);
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      setCandleCountdown(`${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`);
+
+      // Fake Price Fluctuation
+      const randomChange = (Math.random() - 0.5) * 1.5;
+      const newPrice = lastCandle.close + randomChange;
+      setLivePrice(parseFloat(newPrice.toFixed(2)));
+
+      // 🕯️ CANDLE CREATION LOGIC 🕯️
+      if (activeCandleStartTime > lastCandle.time) {
+        // Time over! Nayi candle shuru karo
+        lastCandle = {
+          time: activeCandleStartTime,
+          open: lastCandle.close, // Puraani candle jahan close hui, wahi se open
+          high: Math.max(lastCandle.close, newPrice),
+          low: Math.min(lastCandle.close, newPrice),
+          close: newPrice,
+        };
+      } else {
+        // Same timeframe chal raha hai, bas current candle ko up-down karo
+        lastCandle = {
+          ...lastCandle,
+          close: newPrice,
+          high: Math.max(lastCandle.high, newPrice),
+          low: Math.min(lastCandle.low, newPrice),
+        };
+      }
+
+      candlestickSeries.update(lastCandle);
+    }, 1000);
+
+    const handleResize = () => {
+      chart.applyOptions({
+        width: chartContainerRef.current?.clientWidth,
+        height: chartContainerRef.current?.clientHeight,
+      });
+    };
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      clearInterval(tickInterval);
+      window.removeEventListener('resize', handleResize);
+      chart.remove();
+    };
+  }, [activeTimeframe]); // 👈 DEPENDENCY: Timeframe change hoga toh chart dubara banega
 
   const sellPrice = livePrice.toFixed(2);
   const buyPrice = (livePrice + 0.17).toFixed(2);
 
-  // Menu Open karne ka function
   const openMenu = async () => {
     await menuController.open('main-menu');
   };
@@ -49,17 +163,10 @@ const Terminal: React.FC = () => {
         
         {/* TOP TOOLBAR */}
         <div className="top-toolbar">
-          {/* 3-Line Menu Icon - Click hone par SideMenu khulega */}
-          <IonIcon 
-            icon={menuOutline} 
-            className="toolbar-icon" 
-            onClick={openMenu} 
-          />
-          
+          <IonIcon icon={menuOutline} className="toolbar-icon" onClick={openMenu} />
           <div className="toolbar-right-icons">
-            {/* Sirf Active Timeframe Button rakha hai, baaki hata diye */}
-            <div 
-              className={`timeframe-trigger ${showDropdown ? 'active-tf-trigger' : ''}`} 
+            <div
+              className={`timeframe-trigger ${showDropdown ? 'active-tf-trigger' : ''}`}
               onClick={() => setShowDropdown(!showDropdown)}
             >
               {activeTimeframe}
@@ -67,16 +174,16 @@ const Terminal: React.FC = () => {
           </div>
         </div>
 
-        {/* TIMEFRAME DROPDOWN MENU */}
+        {/* TIMEFRAME DROPDOWN */}
         {showDropdown && (
           <div className="timeframe-dropdown">
             {timeframes.map((tf) => (
-              <div 
-                key={tf} 
+              <div
+                key={tf}
                 className={`dropdown-item ${activeTimeframe === tf ? 'active-tf' : ''}`}
                 onClick={() => {
                   setActiveTimeframe(tf);
-                  setShowDropdown(false); 
+                  setShowDropdown(false);
                 }}
               >
                 {tf}
@@ -87,42 +194,33 @@ const Terminal: React.FC = () => {
 
         {/* ORDER BAR - SELL, LOT, BUY */}
         <div className="order-panel">
-          
           <div className="trade-btn sell-btn">
             <div className="btn-label">SELL</div>
             <div className="btn-price">{sellPrice}</div>
           </div>
-          
           <div className="lot-selector">
-            <IonIcon 
-              icon={caretDownOutline} 
-              className="lot-arrow" 
-              onClick={() => setLotSize(prev => Math.max(0.01, parseFloat((prev - 0.01).toFixed(2))))} 
-            />
+            <IonIcon icon={caretDownOutline} className="lot-arrow" onClick={() => setLotSize(prev => Math.max(0.01, parseFloat((prev - 0.01).toFixed(2))))} />
             <span className="lot-value">{lotSize.toFixed(2)}</span>
-            <IonIcon 
-              icon={caretUpOutline} 
-              className="lot-arrow" 
-              onClick={() => setLotSize(prev => parseFloat((prev + 0.01).toFixed(2)))} 
-            />
+            <IonIcon icon={caretUpOutline} className="lot-arrow" onClick={() => setLotSize(prev => parseFloat((prev + 0.01).toFixed(2)))} />
           </div>
-          
           <div className="trade-btn buy-btn">
             <div className="btn-label">BUY</div>
             <div className="btn-price">{buyPrice}</div>
           </div>
-          
         </div>
 
         {/* CHART AREA */}
         <div className="chart-area" onClick={() => setShowDropdown(false)}>
-          <div className="watermark">
-            <h3>XAUUSD <span>▼ {activeTimeframe}</span></h3>
+          <div className="watermark" style={{ pointerEvents: 'none', zIndex: 1 }}>
+            {/* 🚨 YAHAN TIMER DIKHEGA 🚨 */}
+            <h3>XAUUSD <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
             <p>Gold vs US Dollar / Spot</p>
           </div>
-          <div className="dummy-chart-text">
-             Chart Library will be placed here
-          </div>
+          
+          <div 
+            ref={chartContainerRef} 
+            style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, zIndex: 0 }} 
+          />
         </div>
 
         {/* BOTTOM TABS */}
