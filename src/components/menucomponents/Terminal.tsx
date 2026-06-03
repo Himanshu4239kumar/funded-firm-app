@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { IonPage, IonContent, IonIcon } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import { createChart, ColorType, ISeriesApi, LineStyle } from 'lightweight-charts';
+import axios from 'axios'; // 👈 YAHAN AXIOS IMPORT KIYA HAI
 import {
   barChartOutline,
   swapVerticalOutline,
@@ -45,11 +46,11 @@ const Terminal: React.FC = () => {
     // 1. Chart Banaiye (MT5 Dark Theme with Dashed Lines)
     const chart = createChart(chartContainerRef.current, {
       layout: {
-        background: { type: ColorType.Solid, color: '#000000' }, // Pure Dark MT5
+        background: { type: ColorType.Solid, color: '#000000' }, 
         textColor: '#D9D9D9',
       },
       grid: {
-        vertLines: { color: '#2b2b2b', style: LineStyle.Dashed }, // MT5 jaisi dotted lines
+        vertLines: { color: '#2b2b2b', style: LineStyle.Dashed }, 
         horzLines: { color: '#2b2b2b', style: LineStyle.Dashed },
       },
       width: chartContainerRef.current.clientWidth,
@@ -61,20 +62,18 @@ const Terminal: React.FC = () => {
     });
 
     const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#00bfa5', // MT5 Green
-      downColor: '#ff5252', // MT5 Red
+      upColor: '#00bfa5', 
+      downColor: '#ff5252', 
       borderVisible: false,
       wickUpColor: '#00bfa5',
       wickDownColor: '#ff5252',
     });
 
-    // Selected Timeframe ke seconds nikalo (e.g., M15 = 900 sec)
     const intervalSeconds = TIMEFRAMES_SECONDS[activeTimeframe];
     
-    // 2. Purani Candles Generate Karo (Sahi timeframe ke hisaab se)
+    // 2. Purani Candles Generate Karo
     const initialData: any[] = [];
     const now = Math.floor(Date.now() / 1000);
-    // Candle ka start time align karo (e.g., 10:00, 10:15, 10:30)
     let currentCandleStartTime = Math.floor(now / intervalSeconds) * intervalSeconds;
     let historyStartTime = currentCandleStartTime - (100 * intervalSeconds); 
     let currentCandlePrice = 4500.00;
@@ -96,44 +95,51 @@ const Terminal: React.FC = () => {
     let lastCandle: any = initialData[initialData.length - 1];
     setLivePrice(lastCandle.close);
 
-    // 3. Live Tick Data & Timer Logic
-    const tickInterval = setInterval(() => {
-      const currentRealTime = Math.floor(Date.now() / 1000);
-      const activeCandleStartTime = Math.floor(currentRealTime / intervalSeconds) * intervalSeconds;
+    // 3. API se Live Price mangwane ka function
+    const fetchLivePrice = async () => {
+      try {
+        const response = await axios.get('https://backend-server-snowy.vercel.app/api/price/live');
+        
+        if (response.data && response.data.success) {
+          const newPrice = response.data.price;
+          
+          setLivePrice(newPrice); 
+          
+          const currentRealTime = Math.floor(Date.now() / 1000);
+          const activeCandleStartTime = Math.floor(currentRealTime / intervalSeconds) * intervalSeconds;
 
-      // ⏱️ TIMER LOGIC: Bacha hua time calculate karo
-      const remainingSeconds = intervalSeconds - (currentRealTime % intervalSeconds);
-      const mins = Math.floor(remainingSeconds / 60);
-      const secs = remainingSeconds % 60;
-      setCandleCountdown(`${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`);
+          // Timer Update
+          const remainingSeconds = intervalSeconds - (currentRealTime % intervalSeconds);
+          const mins = Math.floor(remainingSeconds / 60);
+          const secs = remainingSeconds % 60;
+          setCandleCountdown(`${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`);
 
-      // Fake Price Fluctuation
-      const randomChange = (Math.random() - 0.5) * 1.5;
-      const newPrice = lastCandle.close + randomChange;
-      setLivePrice(parseFloat(newPrice.toFixed(2)));
-
-      // 🕯️ CANDLE CREATION LOGIC 🕯️
-      if (activeCandleStartTime > lastCandle.time) {
-        // Time over! Nayi candle shuru karo
-        lastCandle = {
-          time: activeCandleStartTime,
-          open: lastCandle.close, // Puraani candle jahan close hui, wahi se open
-          high: Math.max(lastCandle.close, newPrice),
-          low: Math.min(lastCandle.close, newPrice),
-          close: newPrice,
-        };
-      } else {
-        // Same timeframe chal raha hai, bas current candle ko up-down karo
-        lastCandle = {
-          ...lastCandle,
-          close: newPrice,
-          high: Math.max(lastCandle.high, newPrice),
-          low: Math.min(lastCandle.low, newPrice),
-        };
+          // Chart Update Logic
+          if (activeCandleStartTime > lastCandle.time) {
+            lastCandle = {
+              time: activeCandleStartTime,
+              open: lastCandle.close,
+              high: Math.max(lastCandle.close, newPrice),
+              low: Math.min(lastCandle.close, newPrice),
+              close: newPrice,
+            };
+          } else {
+            lastCandle = {
+              ...lastCandle,
+              close: newPrice,
+              high: Math.max(lastCandle.high, newPrice),
+              low: Math.min(lastCandle.low, newPrice),
+            };
+          }
+          candlestickSeries.update(lastCandle);
+        }
+      } catch (error) {
+        console.error("Live Price Fetch Error:", error);
       }
+    };
 
-      candlestickSeries.update(lastCandle);
-    }, 1000);
+    // Har 1.5 seconds mein API call karo
+    const tickInterval = setInterval(fetchLivePrice, 1500); 
 
     const handleResize = () => {
       chart.applyOptions({
@@ -143,12 +149,13 @@ const Terminal: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
+    // Cleanup function (Yahan error theek kar diya hai)
     return () => {
       clearInterval(tickInterval);
       window.removeEventListener('resize', handleResize);
       chart.remove();
     };
-  }, [activeTimeframe]); // 👈 DEPENDENCY: Timeframe change hoga toh chart dubara banega
+  }, [activeTimeframe]); // 👈 DEPENDENCY ARRAY (Iske cut hone se error tha)
 
   const sellPrice = livePrice.toFixed(2);
   const buyPrice = (livePrice + 0.17).toFixed(2);
