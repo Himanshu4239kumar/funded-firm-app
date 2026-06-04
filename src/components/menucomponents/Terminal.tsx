@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { IonPage, IonContent, IonIcon } from '@ionic/react';
+import { IonPage, IonContent, IonIcon, useIonToast} from '@ionic/react';
 import { menuController } from '@ionic/core/components';
-import { createChart, ColorType, ISeriesApi, LineStyle } from 'lightweight-charts';
-import axios from 'axios'; // 👈 YAHAN AXIOS IMPORT KIYA HAI
+import { createChart, ColorType, LineStyle, Time} from 'lightweight-charts';
 import {
   barChartOutline,
   swapVerticalOutline,
@@ -13,38 +12,76 @@ import {
   menuOutline
 } from 'ionicons/icons';
 import './Terminal.css';
+import axios from 'axios';
 
-// 🚨 TIMEFRAME MAPPING (Seconds mein) 🚨
-const TIMEFRAMES_SECONDS: { [key: string]: number } = {
-  'M1': 60,
-  'M5': 300,
-  'M15': 900,
-  'M30': 1800,
-  'H1': 3600,
-  'H4': 14400,
-  'D1': 86400,
-  'W1': 604800,
-  'MN': 2592000
+// 🚨 BINANCE TIMEFRAME MAPPING 🚨
+// Binance API ko timeframes is format mein chahiye hote hain
+const BINANCE_TIMEFRAMES: { [key: string]: string } = {
+  'M1': '1m',
+  'M5': '5m',
+  'M15': '15m',
+  'M30': '30m',
+  'H1': '1h',
+  'H4': '4h',
+  'D1': '1d',
+  'W1': '1w',
+  'MN': '1M'
 };
 
 const Terminal: React.FC = () => {
-  const [livePrice, setLivePrice] = useState<number>(4533.33);
+  const [livePrice, setLivePrice] = useState<number>(0);
   const [lotSize, setLotSize] = useState<number>(0.08);
   const [activeTimeframe, setActiveTimeframe] = useState<string>('M15');
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
-  
-  // Naya State: Candle close hone ka countdown
   const [candleCountdown, setCandleCountdown] = useState<string>('00:00');
 
-  const timeframes = Object.keys(TIMEFRAMES_SECONDS);
+  const timeframes = Object.keys(BINANCE_TIMEFRAMES);
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  // 🚨 Toast Notification ke liye
+  const [presentToast] = useIonToast();
 
-  // 🚨 ASLI MT5 LOGIC: Timeframe change hone par chart reload hoga 🚨
+  // 🟢 Trade Open Karne ka Logic
+  const handleTrade = async (type: string) => {
+    // Agar BUY hai toh buyPrice bhejo, SELL hai toh sellPrice bhejo
+    const currentTradePrice = type === 'BUY' ? buyPrice : sellPrice;
+
+    try {
+      // Yahan apna backend link daalo. Agar local test kar rahe ho toh http://localhost:PORT/api... daalna
+      const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', { // PORT apna dekh lena (jaise 8000/8080)
+        symbol: "BTCUSDT",
+        tradeType: type,
+        lotSize: lotSize,
+        openPrice: parseFloat(currentTradePrice)
+      });
+
+      if (response.data.success) {
+        // MT5 jaisa success popup dikhao
+        presentToast({
+          message: `${type} ${lotSize} BTCUSDT Placed at ${currentTradePrice}`,
+          duration: 2000,
+          position: 'bottom',
+          color: type === 'BUY' ? 'success' : 'danger',
+          cssClass: 'custom-toast' // Agar custom design karna ho
+        });
+      }
+    } catch (error) {
+      console.error("Trade fail ho gayi:", error);
+      presentToast({
+        message: "Order Failed! Check Console.",
+        duration: 2000,
+        color: 'dark',
+        position: 'bottom'
+      });
+    }
+  };
+
+  // 🚨 ASLI BINANCE DATA + MT5 UI LOGIC 🚨
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
     // 1. Chart Banaiye (MT5 Dark Theme with Dashed Lines)
     const chart = createChart(chartContainerRef.current, {
+      autoSize: true, // Auto-size on kiya taaki black screen na aaye
       layout: {
         background: { type: ColorType.Solid, color: '#000000' }, 
         textColor: '#D9D9D9',
@@ -53,8 +90,6 @@ const Terminal: React.FC = () => {
         vertLines: { color: '#2b2b2b', style: LineStyle.Dashed }, 
         horzLines: { color: '#2b2b2b', style: LineStyle.Dashed },
       },
-      width: chartContainerRef.current.clientWidth,
-      height: chartContainerRef.current.clientHeight,
       timeScale: {
         timeVisible: true,
         secondsVisible: false,
@@ -69,96 +104,64 @@ const Terminal: React.FC = () => {
       wickDownColor: '#ff5252',
     });
 
-    const intervalSeconds = TIMEFRAMES_SECONDS[activeTimeframe];
-    
-    // 2. Purani Candles Generate Karo
-    const initialData: any[] = [];
-    const now = Math.floor(Date.now() / 1000);
-    let currentCandleStartTime = Math.floor(now / intervalSeconds) * intervalSeconds;
-    let historyStartTime = currentCandleStartTime - (100 * intervalSeconds); 
-    let currentCandlePrice = 4500.00;
+    const binanceInterval = BINANCE_TIMEFRAMES[activeTimeframe];
 
-    for (let i = 0; i < 100; i++) {
-      const open = currentCandlePrice;
-      const high = open + Math.random() * 5;
-      const low = open - Math.random() * 5;
-      const close = low + Math.random() * (high - low);
+    // 2. Binance se History Fetch Karo (Purani Candles)
+    fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${binanceInterval}&limit=100`)
+      .then((res) => res.json())
+      .then((data) => {
+        const formattedData = data.map((d: any) => ({
+          time: d[0] / 1000, // Seconds mein convert
+          open: parseFloat(d[1]),
+          high: parseFloat(d[2]),
+          low: parseFloat(d[3]),
+          close: parseFloat(d[4]),
+        }));
+        candlestickSeries.setData(formattedData);
+        setLivePrice(parseFloat(data[data.length - 1][4])); // Last price set karo
+      })
+      .catch((err) => console.error("History Fetch Error:", err));
+
+    // 3. Binance WebSocket for LIVE TICKS (Super Fast Live Data)
+    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${binanceInterval}`);
+
+    ws.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      const kline = message.k; // Kline (Candle) ka data
       
-      initialData.push({
-        time: historyStartTime + (i * intervalSeconds),
-        open, high, low, close,
-      });
-      currentCandlePrice = close;
-    }
-    candlestickSeries.setData(initialData);
+      const updatedCandle = {
+        time: Math.floor(kline.t / 1000) as Time,
+        open: parseFloat(kline.o),
+        high: parseFloat(kline.h),
+        low: parseFloat(kline.l),
+        close: parseFloat(kline.c),
+      };
 
-    let lastCandle: any = initialData[initialData.length - 1];
-    setLivePrice(lastCandle.close);
+      // Chart aur Live Price update karo
+      candlestickSeries.update(updatedCandle);
+      setLivePrice(parseFloat(kline.c));
 
-    // 3. API se Live Price mangwane ka function
-    const fetchLivePrice = async () => {
-      try {
-        const response = await axios.get('https://backend-server-snowy.vercel.app/api/price/live');
-        
-        if (response.data && response.data.success) {
-          const newPrice = response.data.price;
-          
-          setLivePrice(newPrice); 
-          
-          const currentRealTime = Math.floor(Date.now() / 1000);
-          const activeCandleStartTime = Math.floor(currentRealTime / intervalSeconds) * intervalSeconds;
-
-          // Timer Update
-          const remainingSeconds = intervalSeconds - (currentRealTime % intervalSeconds);
-          const mins = Math.floor(remainingSeconds / 60);
-          const secs = remainingSeconds % 60;
+      // Countdown Timer Logic
+      const isCandleClosed = kline.x; // Binance batata hai candle close hui ya nahi
+      if (!isCandleClosed) {
+        const remainingTimeMs = kline.T - Date.now(); // T = candle close time
+        if (remainingTimeMs > 0) {
+          const mins = Math.floor(remainingTimeMs / 60000);
+          const secs = Math.floor((remainingTimeMs % 60000) / 1000);
           setCandleCountdown(`${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`);
-
-          // Chart Update Logic
-          if (activeCandleStartTime > lastCandle.time) {
-            lastCandle = {
-              time: activeCandleStartTime,
-              open: lastCandle.close,
-              high: Math.max(lastCandle.close, newPrice),
-              low: Math.min(lastCandle.close, newPrice),
-              close: newPrice,
-            };
-          } else {
-            lastCandle = {
-              ...lastCandle,
-              close: newPrice,
-              high: Math.max(lastCandle.high, newPrice),
-              low: Math.min(lastCandle.low, newPrice),
-            };
-          }
-          candlestickSeries.update(lastCandle);
         }
-      } catch (error) {
-        console.error("Live Price Fetch Error:", error);
       }
     };
 
-    // Har 1.5 seconds mein API call karo
-    const tickInterval = setInterval(fetchLivePrice, 1500); 
-
-    const handleResize = () => {
-      chart.applyOptions({
-        width: chartContainerRef.current?.clientWidth,
-        height: chartContainerRef.current?.clientHeight,
-      });
-    };
-    window.addEventListener('resize', handleResize);
-
-    // Cleanup function (Yahan error theek kar diya hai)
+    // Cleanup: Jab user page se jaye, chart aur connection band kar do
     return () => {
-      clearInterval(tickInterval);
-      window.removeEventListener('resize', handleResize);
+      ws.close();
       chart.remove();
     };
-  }, [activeTimeframe]); // 👈 DEPENDENCY ARRAY (Iske cut hone se error tha)
+  }, [activeTimeframe]);
 
   const sellPrice = livePrice.toFixed(2);
-  const buyPrice = (livePrice + 0.17).toFixed(2);
+  const buyPrice = (livePrice + 0.50).toFixed(2); // Spread add kiya
 
   const openMenu = async () => {
     await menuController.open('main-menu');
@@ -201,8 +204,8 @@ const Terminal: React.FC = () => {
 
         {/* ORDER BAR - SELL, LOT, BUY */}
         <div className="order-panel">
-          <div className="trade-btn sell-btn">
-            <div className="btn-label">SELL</div>
+          <div className="trade-btn sell-btn onClick={() => handleTrade('SELL')}">
+            <div className="btn-label onClick={() => handleTrade('BUY')}">SELL</div>
             <div className="btn-price">{sellPrice}</div>
           </div>
           <div className="lot-selector">
@@ -219,9 +222,9 @@ const Terminal: React.FC = () => {
         {/* CHART AREA */}
         <div className="chart-area" onClick={() => setShowDropdown(false)}>
           <div className="watermark" style={{ pointerEvents: 'none', zIndex: 1 }}>
-            {/* 🚨 YAHAN TIMER DIKHEGA 🚨 */}
-            <h3>XAUUSD <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
-            <p>Gold vs US Dollar / Spot</p>
+            {/* Symbol change karke BTCUSDT kar diya hai taaki data se match ho */}
+            <h3>BTCUSDT <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
+            <p>Bitcoin vs US Dollar / Spot</p>
           </div>
           
           <div 
