@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { IonPage, IonContent, IonIcon, useIonToast} from '@ionic/react';
+import { IonPage, IonContent, IonIcon, useIonToast } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
-import { createChart, ColorType, LineStyle, Time} from 'lightweight-charts';
+import { createChart, ColorType, LineStyle, Time } from 'lightweight-charts';
 import {
   barChartOutline,
   swapVerticalOutline,
@@ -83,11 +83,11 @@ const Terminal: React.FC = () => {
     const chart = createChart(chartContainerRef.current, {
       autoSize: true, // Auto-size on kiya taaki black screen na aaye
       layout: {
-        background: { type: ColorType.Solid, color: '#000000' }, 
+        background: { type: ColorType.Solid, color: '#000000' },
         textColor: '#D9D9D9',
       },
       grid: {
-        vertLines: { color: '#2b2b2b', style: LineStyle.Dashed }, 
+        vertLines: { color: '#2b2b2b', style: LineStyle.Dashed },
         horzLines: { color: '#2b2b2b', style: LineStyle.Dashed },
       },
       timeScale: {
@@ -97,8 +97,8 @@ const Terminal: React.FC = () => {
     });
 
     const candlestickSeries = chart.addCandlestickSeries({
-      upColor: '#00bfa5', 
-      downColor: '#ff5252', 
+      upColor: '#00bfa5',
+      downColor: '#ff5252',
       borderVisible: false,
       wickUpColor: '#00bfa5',
       wickDownColor: '#ff5252',
@@ -128,7 +128,7 @@ const Terminal: React.FC = () => {
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
       const kline = message.k; // Kline (Candle) ka data
-      
+
       const updatedCandle = {
         time: Math.floor(kline.t / 1000) as Time,
         open: parseFloat(kline.o),
@@ -170,7 +170,7 @@ const Terminal: React.FC = () => {
   return (
     <IonPage>
       <IonContent className="mt5-terminal-bg" scrollY={false}>
-        
+
         {/* TOP TOOLBAR */}
         <div className="top-toolbar">
           <IonIcon icon={menuOutline} className="toolbar-icon" onClick={openMenu} />
@@ -202,21 +202,28 @@ const Terminal: React.FC = () => {
           </div>
         )}
 
+        
         {/* ORDER BAR - SELL, LOT, BUY */}
         <div className="order-panel">
-          <div className="trade-btn sell-btn onClick={() => handleTrade('SELL')}">
-            <div className="btn-label onClick={() => handleTrade('BUY')}">SELL</div>
+
+          {/* SELL BUTTON */}
+          <div className="trade-btn sell-btn" onClick={() => handleTrade('SELL')}>
+            <div className="btn-label">SELL</div>
             <div className="btn-price">{sellPrice}</div>
           </div>
+
           <div className="lot-selector">
             <IonIcon icon={caretDownOutline} className="lot-arrow" onClick={() => setLotSize(prev => Math.max(0.01, parseFloat((prev - 0.01).toFixed(2))))} />
             <span className="lot-value">{lotSize.toFixed(2)}</span>
             <IonIcon icon={caretUpOutline} className="lot-arrow" onClick={() => setLotSize(prev => parseFloat((prev + 0.01).toFixed(2)))} />
           </div>
-          <div className="trade-btn buy-btn">
+
+          {/* BUY BUTTON */}
+          <div className="trade-btn buy-btn" onClick={() => handleTrade('BUY')}>
             <div className="btn-label">BUY</div>
             <div className="btn-price">{buyPrice}</div>
           </div>
+
         </div>
 
         {/* CHART AREA */}
@@ -226,19 +233,11 @@ const Terminal: React.FC = () => {
             <h3>BTCUSDT <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
             <p>Bitcoin vs US Dollar / Spot</p>
           </div>
-          
-          <div 
-            ref={chartContainerRef} 
-            style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, zIndex: 0 }} 
-          />
-        </div>
 
-        {/* BOTTOM TABS */}
-        <div className="mt5-bottom-tabs">
-          <div className="tab-item"><IonIcon icon={swapVerticalOutline} /><span>Quotes</span></div>
-          <div className="tab-item active-tab"><IonIcon icon={barChartOutline} /><span>Charts</span></div>
-          <div className="tab-item"><IonIcon icon={timeOutline} /><span>Trade</span></div>
-          <div className="tab-item"><IonIcon icon={listOutline} /><span>History</span></div>
+          <div
+            ref={chartContainerRef}
+            style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, zIndex: 0 }}
+          />
         </div>
 
       </IonContent>
