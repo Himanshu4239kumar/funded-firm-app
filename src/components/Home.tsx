@@ -280,57 +280,6 @@ const Home: React.FC = () => {
             <div className="status-badge"><span className="dot"></span> Student</div>
           </div>
         </div>
-        {/* --- PREMIUM CTRADER CONNECT BANNER --- */}
-        {/* Isko Greeting Section aur Stats Grid ke beech mein rakhna hai */}
-        <div style={{ margin: '0 20px 20px 20px', backgroundColor: '#161d26', borderRadius: '16px', padding: '20px', border: '1px solid #2a3441', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 4px 15px rgba(0,0,0,0.2)' }}>
-          <div>
-            <h3 style={{ margin: '0 0 5px 0', color: '#fff', fontSize: '16px', fontWeight: 'bold' }}>
-              Link Trading Account
-            </h3>
-            <p style={{ margin: 0, color: '#64748b', fontSize: '12px' }}>
-              Connect cTrader to track live equity and performance.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              const userId = currentUser?._id || currentUser?.id || currentUser?.user?.id;
-              if (!userId) {
-                alert("Please login first to connect your account.");
-                return;
-              }
-
-              // 1. NAYI CLIENT ID (Spotware Portal Se)
-              const clientId = "29222_zl1vwZ4uUmwsLMkmjEiVf8jaGwkhBQO6jQWWk2jcTaOkLqXhFM";
-
-              // 2. NGROK URL (Backend)
-              const redirectUri = "https://backend-server-snowy.vercel.app/api/ctrader/callback";
-
-              // 3. SCOPE = accounts (Kyunki abhi trading blocked hai)
-              const ctraderUrl = `https://connect.spotware.com/apps/auth?client_id=${clientId}&redirect_uri=${redirectUri}&scope=accounts&state=${userId}`;
-
-              window.location.href = ctraderUrl;
-            }}
-            style={{
-              backgroundColor: '#22c55e',
-              color: '#000',
-              padding: '10px 16px',
-              borderRadius: '8px',
-              fontWeight: 'bold',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '13px',
-              transition: 'all 0.3s ease'
-            }}
-          >
-            <IonIcon icon={pulseOutline} style={{ fontSize: '18px' }} />
-            Connect Now
-          </button>
-        </div>
-        {/* --- END CTRADER BANNER --- */}
-
         <div className="stats-grid">
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
