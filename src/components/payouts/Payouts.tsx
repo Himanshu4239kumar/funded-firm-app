@@ -3,19 +3,28 @@ import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonIc
 import { menuOutline, checkmarkCircle, timeOutline, arrowForwardOutline, cashOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 import { useHistory } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import axios from 'axios';
 import './Payouts.css';
 
 const Payouts: React.FC = () => {
+  const { user: currentUser } = useSelector((state: any) => state.auth);
   const [activeFilter, setActiveFilter] = useState('All');
-  const [requests, setRequests] = useState<any[]>([]); // Naya state history store karne ke liye
+  const [requests, setRequests] = useState<any[]>([]); 
   const history = useHistory();
 
   const filters = ['All', 'Approved', 'Pending', 'Rejected'];
 
-  // Page open hote hi localStorage se data load karega
+  // 🚨 API: Page open hote hi Database se Payout history load karna
   useIonViewWillEnter(() => {
-    const saved = JSON.parse(localStorage.getItem('payoutRequests') || '[]');
-    setRequests(saved);
+    if (currentUser) {
+      const userId = currentUser.id || currentUser._id;
+      axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
+        .then(res => {
+          if (res.data) setRequests(res.data);
+        })
+        .catch(err => console.error("History fetch error:", err));
+    }
   });
 
   const getFilterClass = (filter: string) => {
@@ -30,13 +39,11 @@ const Payouts: React.FC = () => {
     history.push('/request-payout'); 
   };
 
-  // Filter Logic: Active tab ke hisaab se cards dikhana
   const displayedRequests = requests.filter(r => {
     if (activeFilter === 'All') return true;
     return r.status === activeFilter;
   });
 
-  // Dynamic Dashboard Stats calculate karna
   const totalPending = requests.filter(r => r.status === 'Pending').reduce((sum, r) => sum + r.amount, 0);
   const approvedRequests = requests.filter(r => r.status === 'Approved');
   const totalApprovedAmount = approvedRequests.reduce((sum, r) => sum + r.amount, 0);
@@ -58,14 +65,12 @@ const Payouts: React.FC = () => {
 
       <IonContent className="payouts-page" scrollY={true}>
         
-        {/* === TOTAL EARNED CARD === */}
         <div className="total-earned-card">
           <p className="earned-label">TOTAL EARNED</p>
           <h1 className="earned-amount">${totalApprovedAmount.toFixed(2)}</h1>
           <div className="earned-accent-line"></div>
         </div>
 
-        {/* === TOTAL DISBURSED CARD === */}
         <div className="disbursed-card">
           <div className="disbursed-header">
             <div className="check-icon-wrapper">
@@ -91,7 +96,6 @@ const Payouts: React.FC = () => {
               <p className="stat-label">
                 <IonIcon icon={timeOutline} className="stat-icon-yellow" /> PENDING
               </p>
-              {/* Yeh amount dynamically update hoga */}
               <h4 className="stat-value">${totalPending.toFixed(2)}</h4>
             </div>
           </div>
@@ -102,13 +106,11 @@ const Payouts: React.FC = () => {
           </button>
         </div>
 
-        {/* === PAYOUT HISTORY SECTION === */}
         <div className="history-header">
           <h3 className="history-title">Payout History</h3>
           <span className="history-count">{displayedRequests.length} of {requests.length}</span>
         </div>
 
-        {/* Filters */}
         <div className="payout-filters-container">
           {filters.map(filter => (
             <button 
@@ -121,14 +123,13 @@ const Payouts: React.FC = () => {
           ))}
         </div>
 
-        {/* === LIST YA EMPTY STATE RENDER KARNA === */}
         {displayedRequests.length > 0 ? (
           <div className="payout-list">
             {displayedRequests.map((req, idx) => (
               <div key={idx} className="payout-card">
                  <div className="payout-card-header">
-                    <span className="payout-id">Account: #{req.id}</span>
-                    <span className={`payout-status status-${req.status.toLowerCase()}`}>{req.status}</span>
+                    <span className="payout-id">Method: {req.method}</span>
+                    <span className={`payout-status status-${(req.status || 'pending').toLowerCase()}`}>{req.status || 'Pending'}</span>
                  </div>
                  <div className="payout-card-body">
                     <div className="payout-detail">
@@ -136,12 +137,12 @@ const Payouts: React.FC = () => {
                        <span className="detail-value green-txt">${req.amount.toFixed(2)}</span>
                     </div>
                     <div className="payout-detail">
-                       <span className="detail-label">Method</span>
-                       <span className="detail-value">{req.method}</span>
+                       <span className="detail-label">Wallet</span>
+                       <span className="detail-value">{req.walletAddress.substring(0,8)}...</span>
                     </div>
                     <div className="payout-detail">
                        <span className="detail-label">Date</span>
-                       <span className="detail-value">{req.requestDate}</span>
+                       <span className="detail-value">{new Date(req.createdAt).toLocaleDateString()}</span>
                     </div>
                  </div>
               </div>
@@ -149,13 +150,7 @@ const Payouts: React.FC = () => {
           </div>
         ) : (
           <div className="empty-state-container">
-            <svg className="empty-funnel-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19.79 5.61C20.3 4.95 19.83 4 19 4H6.83l7.97 7.97 4.99-6.36zM2.81 2.81L1.39 4.22 10 13v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.17l5.78 5.78 1.41-1.41L2.81 2.81z"/>
-            </svg>
             <h2 className="empty-title">No Results</h2>
-            <p className="empty-subtitle">
-              No payouts match your current filters. Try adjusting your selection.
-            </p>
           </div>
         )}
 
