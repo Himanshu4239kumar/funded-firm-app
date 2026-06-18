@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IonPage, IonContent, IonHeader, IonToolbar, IonButtons, IonIcon, IonTitle, IonInput, useIonToast } from '@ionic/react';
 import { chevronBackOutline, notificationsOutline, bagHandleOutline, walletOutline, checkmarkCircleOutline, chevronDownOutline } from 'ionicons/icons';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { useHistory } from 'react-router-dom';
 import axios from 'axios';
 import './PayoutRequest.css';
@@ -106,10 +107,16 @@ const PayoutRequest: React.FC = () => {
     "Payouts above $500 will be processed via Bank transfer."
   ];
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
     if (!method || !walletAddress) {
       presentToast({ message: 'Please select a method and enter details', duration: 2000, color: 'danger', position: 'top' });
       return;
+    }
+
+    // Payout request ke permission maangna (Android 13+ ke liye zaroori hai)
+    let permStatus = await LocalNotifications.checkPermissions();
+    if (permStatus.display !== 'granted') {
+      await LocalNotifications.requestPermissions();
     }
 
     const payload = {
@@ -121,8 +128,21 @@ const PayoutRequest: React.FC = () => {
     };
 
     try {
-      // 🚨 API: POST request to save in MongoDB (LocalStorage hataya)
+      // 1. API Call
       await axios.post('https://backend-server-snowy.vercel.app/api/payouts', payload);
+
+      // 2. 🔔 LOCAL NOTIFICATION FIRE KARNA
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: new Date().getTime(),
+            title: "Payout Requested! 💸",
+            body: `Your request for $${profit.toFixed(2)} has been submitted successfully.`,
+            schedule: { at: new Date(Date.now() + 1000) }, // 1 second baad aayega
+            sound: "beep.wav", 
+          }
+        ]
+      });
 
       presentToast({ 
         message: `Pending: $${profit.toFixed(2)} payout requested!`, 
