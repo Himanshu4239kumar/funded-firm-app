@@ -48,7 +48,7 @@ useIonViewWillEnter(() => {
                       id: Math.floor(Math.random() * 100000), // Random ID
                       title: "Payout Approved! 🎉",
                       body: `Your payout of $${req.amount.toFixed(2)} has been approved and sent to your wallet.`,
-                      schedule: { at: new Date(Date.now() + 1000) }
+                      schedule: { at: new Date(Date.now()) }
                     }
                   ]
                 });

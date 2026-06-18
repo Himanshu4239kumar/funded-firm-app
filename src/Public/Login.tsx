@@ -60,7 +60,6 @@ const Login: React.FC = () => {
 
           presentToast({
             message: 'Welcome back! Login Successful.',
-            duration: 1000, // 1 second ka message
             color: 'success',
             position: 'top'
           });
