@@ -12,7 +12,7 @@ const History: React.FC = () => {
   const [closedTrades, setClosedTrades] = useState<any[]>([]);
   const [deposit, setDeposit] = useState<number>(0);
 
-  // 🎛️ UI Control States (Inko zinda kiya hai)
+  // 🎛️ UI Control States 
   const [activeTab, setActiveTab] = useState<'POSITIONS' | 'ORDERS'>('POSITIONS');
   const [dateFilter, setDateFilter] = useState<'TODAY' | 'LAST_WEEK' | 'LAST_MONTH' | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<'TIME_DESC' | 'TIME_ASC' | 'PROFIT_DESC' | 'PROFIT_ASC' | 'SYMBOL'>('TIME_DESC');
@@ -32,7 +32,10 @@ const History: React.FC = () => {
         axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`)
           .then(res => {
             if (res.data && res.data.length > 0) {
-              setDeposit(Number(res.data[0].challengeSize) || 0);
+              // 🚨 NAYA: Sirf selected account ka deposit nikalna
+              const activeId = localStorage.getItem('activeMt5Id');
+              const activeAcc = res.data.find((a:any) => a.mt5Id === activeId) || res.data[0];
+              setDeposit(Number(activeAcc.challengeSize) || 0);
             }
           })
           .catch(err => console.error("Deposit Fetch Error", err));
@@ -41,15 +44,16 @@ const History: React.FC = () => {
   };
 
   const fetchClosedTrades = () => {
-    axios.get('https://backend-server-snowy.vercel.app/api/trades/closed')
-      .then((res) => {
-        if (res.data && res.data.success) {
-          setClosedTrades(res.data.trades);
-        }
-      })
+    const activeMt5Id = localStorage.getItem('activeMt5Id'); 
+    const userId = currentUser?.id || currentUser?._id;
+    if (!activeMt5Id || !userId) return;
+
+    axios.get(`https://backend-server-snowy.vercel.app/api/trades/closed/${userId}/${activeMt5Id}`)
+      .then((res) => { if (res.data && res.data.success) setClosedTrades(res.data.trades); })
       .catch(err => console.error("Closed Trade Fetch Error:", err));
   };
 
+  // 🚨 FIX: Extra bracket aur duplicate function hata diya gaya hai
   const openMenu = async () => {
     await menuController.open('main-menu');
   };
@@ -87,9 +91,7 @@ const History: React.FC = () => {
     return filtered;
   };
 
-  // Jo screen par dikhega (Filter aur Sort hone ke baad)
   const displayTrades = getFilteredAndSortedTrades();
-  // Profit aur Balance bhi filter ke hisaab se change honge! (Jaise MT5 mein hota hai)
   const displayProfit = displayTrades.reduce((sum, t) => sum + (t.pnl || 0), 0);
   const displayBalance = deposit + displayProfit;
 
@@ -123,7 +125,6 @@ const History: React.FC = () => {
     });
   };
 
-  // 🕒 Time Formatter
   const formatTime = (dateString: string) => {
     if (!dateString) return '';
     const d = new Date(dateString);
@@ -149,7 +150,6 @@ const History: React.FC = () => {
 
       <IonContent style={{ '--background': '#000' }}>
         
-        {/* HEADER */}
         <div className="history-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px', fontSize: '20px', fontWeight: 500 }}>
             <IonIcon icon={menuOutline} onClick={openMenu} className="header-icon" />
@@ -166,13 +166,11 @@ const History: React.FC = () => {
           </div>
         </div>
 
-        {/* NAVIGATION TABS (Zinda kar diye) */}
         <div className="hist-top-nav">
           <div className={activeTab === 'POSITIONS' ? 'nav-active' : ''} onClick={() => setActiveTab('POSITIONS')}>POSITIONS</div>
           <div className={activeTab === 'ORDERS' ? 'nav-active' : ''} onClick={() => setActiveTab('ORDERS')}>ORDERS</div>
         </div>
 
-        {/* SUMMARY SECTION */}
         <div className="summary-box">
           <div className="summary-row">
             <span>Profit:</span><div className="dots"></div>
@@ -197,16 +195,13 @@ const History: React.FC = () => {
           </div>
         </div>
 
-        {/* LIST SECTION */}
         <div>
-          {/* Agar user ORDERS tab mein hai */}
           {activeTab === 'ORDERS' && (
             <div style={{ color: '#666', textAlign: 'center', marginTop: '40px', fontSize: '14px' }}>
               No pending or cancelled orders
             </div>
           )}
 
-          {/* Agar user POSITIONS tab mein hai */}
           {activeTab === 'POSITIONS' && displayTrades.length === 0 && (
             <div style={{ color: '#666', textAlign: 'center', marginTop: '40px', fontSize: '14px' }}>
               No history found for selected period

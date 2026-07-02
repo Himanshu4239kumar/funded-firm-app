@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { IonPage, IonContent, IonIcon, useIonToast } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
+import { useSelector } from 'react-redux';
 import { createChart, ColorType, LineStyle, Time } from 'lightweight-charts';
 import {
   barChartOutline,
@@ -29,6 +30,7 @@ const BINANCE_TIMEFRAMES: { [key: string]: string } = {
 };
 
 const Terminal: React.FC = () => {
+  const { user: currentUser } = useSelector((state: any) => state.auth);
   const [livePrice, setLivePrice] = useState<number>(0);
   const [lotSize, setLotSize] = useState<number>(0.08);
   const [activeTimeframe, setActiveTimeframe] = useState<string>('M15');
@@ -44,15 +46,26 @@ const Terminal: React.FC = () => {
   const handleTrade = async (type: string) => {
     // Agar BUY hai toh buyPrice bhejo, SELL hai toh sellPrice bhejo
     const currentTradePrice = type === 'BUY' ? buyPrice : sellPrice;
+    const activeMt5Id = localStorage.getItem('activeMt5Id');
+    const userId = currentUser?.id || currentUser?._id;
+
+    if (!activeMt5Id || !userId) {
+      presentToast({ message: "Error: No Account Selected!", duration: 2000, color: 'danger' });
+      return;
+    }
 
     try {
       // Yahan apna backend link daalo. Agar local test kar rahe ho toh http://localhost:PORT/api... daalna
       const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', { // PORT apna dekh lena (jaise 8000/8080)
+        userId: userId,        
+        mt5Id: activeMt5Id,
         symbol: "BTCUSDT",
         tradeType: type,
         lotSize: lotSize,
         openPrice: parseFloat(currentTradePrice)
+      
       });
+      
 
       if (response.data.success) {
         // MT5 jaisa success popup dikhao
@@ -107,7 +120,7 @@ const Terminal: React.FC = () => {
     const binanceInterval = BINANCE_TIMEFRAMES[activeTimeframe];
 
     // 2. Binance se History Fetch Karo (Purani Candles)
-    fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${binanceInterval}&limit=100`)
+    fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${binanceInterval}&limit=1000`)
       .then((res) => res.json())
       .then((data) => {
         const formattedData = data.map((d: any) => ({

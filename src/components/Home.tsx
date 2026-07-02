@@ -25,8 +25,7 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, color: string, label: string, subLabel: string }) => {
   const radius = 40;
   const circumference = Math.PI * radius;
-  // Fallback to 0 if value is NaN or invalid
-  const safeValue = isNaN(value) ? 0 : value; 
+  const safeValue = isNaN(value) ? 0 : value;
   const strokeDashoffset = circumference - (safeValue / 100) * circumference;
 
   return (
@@ -100,13 +99,62 @@ const Home: React.FC = () => {
     else setGreeting('Good evening');
   }, []);
 
+  // 🚨 FIX: Function ko useIonViewWillEnter ke bahar rakha hai taaki sab use kar sakein
+  const fetchDashboardStats = (userId: string, mt5Id: string) => {
+    // 1. Fetch Payouts (Withdrawn Amount)
+    axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
+      .then(res => {
+        if (res.data) {
+          const totalWithdrawn = res.data.filter((r: any) => r.status !== 'Rejected' && r.mt5Id === mt5Id).reduce((sum: number, req: any) => sum + req.amount, 0);
+          setWithdrawnAmount(totalWithdrawn);
+        }
+      }).catch(err => console.log("Payout Error:", err));
+
+    // 2. Fetch Closed Trades (Profit aur Performance Stats) - 🚨 URL FIXED
+    axios.get(`https://backend-server-snowy.vercel.app/api/trades/closed/${userId}/${mt5Id}`)
+      .then(res => {
+        if (res.data && res.data.success) {
+          const trades = res.data.trades;
+          let totalPnl = 0;
+          let wins = 0;
+          let losses = 0;
+          let grossProfit = 0;
+          let grossLoss = 0;
+
+          trades.forEach((t: any) => {
+            const pnl = t.pnl || 0;
+            totalPnl += pnl;
+            if (pnl > 0) {
+              wins++;
+              grossProfit += pnl;
+            } else if (pnl < 0) {
+              losses++;
+              grossLoss += Math.abs(pnl); // Ensure gross loss is positive for calculation
+            }
+          });
+
+          setRealizedPnl(totalPnl);
+
+          const total = wins + losses;
+          setTradeStats({
+            totalTrades: total,
+            winningTrades: wins,
+            losingTrades: losses,
+            winRate: total > 0 ? (wins / total) * 100 : 0,
+            avgWin: wins > 0 ? grossProfit / wins : 0,
+            avgLoss: losses > 0 ? grossLoss / losses : 0,
+            profitFactor: grossLoss > 0 ? grossProfit / grossLoss : grossProfit
+          });
+        }
+      }).catch(err => console.log("Trades Error:", err));
+  };
+
   // 🚨 API SE DATA FETCH KARNA
   useIonViewWillEnter(() => {
     if (currentUser) {
       const userId = currentUser.id || currentUser._id || currentUser.user?.id;
       if (userId) {
-        
-        // 1. Fetch Accounts
+        // Fetch Accounts
         axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`)
           .then(res => {
             if (res.data && res.data.length > 0) {
@@ -115,7 +163,15 @@ const Home: React.FC = () => {
                 mt5Id: generateMT5Id(acc._id || acc.id)
               }));
               setAccounts(accountsWithMT5);
-              setSelectedAccount(accountsWithMT5[0]);
+              
+              // LocalStorage se memory nikalna ya default set karna
+              const activeId = localStorage.getItem('activeMt5Id') || accountsWithMT5[0].mt5Id;
+              const activeAcc = accountsWithMT5.find((a:any) => a.mt5Id === activeId) || accountsWithMT5[0];
+              setSelectedAccount(activeAcc);
+              localStorage.setItem('activeMt5Id', activeAcc.mt5Id);
+
+              // Function call
+              fetchDashboardStats(userId, activeAcc.mt5Id);
             } else {
               const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
               setAccounts([dummyFallback]);
@@ -123,68 +179,24 @@ const Home: React.FC = () => {
             }
           })
           .catch(err => console.error("Accounts Fetch Error", err));
-
-        // 2. Fetch Payouts (Withdrawn Amount)
-        axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
-          .then(res => {
-             if (res.data) {
-                const totalWithdrawn = res.data
-                  .filter((r: any) => r.status !== 'Rejected')
-                  .reduce((sum: number, req: any) => sum + req.amount, 0);
-                setWithdrawnAmount(totalWithdrawn);
-             }
-          }).catch(err => console.log(err));
-
-        // 3. Fetch Closed Trades (Profit aur Performance Stats)
-        axios.get('https://backend-server-snowy.vercel.app/api/trades/closed')
-          .then(res => {
-             if (res.data && res.data.success) {
-                const trades = res.data.trades;
-                let totalPnl = 0;
-                let wins = 0;
-                let losses = 0;
-                let grossProfit = 0;
-                let grossLoss = 0;
-
-                trades.forEach((t: any) => {
-                  const pnl = t.pnl || 0;
-                  totalPnl += pnl;
-                  if (pnl > 0) {
-                    wins++;
-                    grossProfit += pnl;
-                  } else if (pnl < 0) {
-                    losses++;
-                    grossLoss += Math.abs(pnl); // Ensure gross loss is positive for calculation
-                  }
-                });
-
-                setRealizedPnl(totalPnl);
-                
-                const total = wins + losses;
-                setTradeStats({
-                  totalTrades: total,
-                  winningTrades: wins,
-                  losingTrades: losses,
-                  winRate: total > 0 ? (wins / total) * 100 : 0,
-                  avgWin: wins > 0 ? grossProfit / wins : 0,
-                  avgLoss: losses > 0 ? grossLoss / losses : 0,
-                  profitFactor: grossLoss > 0 ? grossProfit / grossLoss : grossProfit // If no loss, pf = profit
-                });
-             }
-          }).catch(err => console.log(err));
       }
     }
   });
 
   const handleAccountSelect = (acc: any) => {
     setSelectedAccount(acc);
+    localStorage.setItem('activeMt5Id', acc.mt5Id);
     setShowAccountPopover(false);
+    const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
+    if (userId) {
+      fetchDashboardStats(userId, acc.mt5Id); // 🚨 Yahan ab successfully call ho jayega
+    }
   }
 
   // 🚨 FINAL LIVE BALANCE CALCULATION
   const baseAccountSize = Number(selectedAccount?.challengeSize) || 0;
   const currentBalance = baseAccountSize + realizedPnl - withdrawnAmount;
-  const todayPnL = realizedPnl; // Simplify for now, ideally fetch only today's trades
+  const todayPnL = realizedPnl; // Simplify for now
 
   const chartData = {
     labels: ['May-4', 'May-5', 'May-6', 'May-7', 'May-8'],
@@ -192,7 +204,7 @@ const Home: React.FC = () => {
       {
         fill: true,
         label: 'Equity',
-        data: [33, 8, 100, 12, 8], // Abhi ke liye chart ka data dummy hai, baaki sab real hai
+        data: [33, 8, 100, 12, 8], // Dummy chart data
         borderColor: '#52b788',
         backgroundColor: 'rgba(82, 183, 136, 0.1)',
         tension: 0.4,
@@ -240,7 +252,7 @@ const Home: React.FC = () => {
                           </div>
                           <div className="popover-balance">
                             {/* LIVE BALANCE IN DROPDOWN */}
-                            ${(Number(acc.challengeSize || 0) + realizedPnl - withdrawnAmount).toLocaleString(undefined, {minimumFractionDigits: 2})}
+                            ${(Number(acc.challengeSize || 0) + realizedPnl - withdrawnAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </div>
                         </div>
                         {selectedAccount?.mt5Id === acc.mt5Id && (
@@ -258,7 +270,7 @@ const Home: React.FC = () => {
             <div className="icon-btn"><IonIcon icon={notificationsOutline} /></div>
           </div>
         </div>
-        
+
         {!isOnline && (
           <div style={{ backgroundColor: '#ef4444', color: '#fff', textAlign: 'center', padding: '10px', fontSize: '14px', fontWeight: 'bold', position: 'sticky', top: 0, zIndex: 100 }}>
             ⚠️ No Internet Connection. Data may not be up to date.
@@ -270,7 +282,7 @@ const Home: React.FC = () => {
             <div>
               <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
               {/* 🚨 LIVE BALANCE */}
-              <h1 className="balance-text">${currentBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</h1>
+              <h1 className="balance-text">${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h1>
               <p className="account-badge">
                 {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
               </p>
@@ -283,8 +295,8 @@ const Home: React.FC = () => {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
             <div>
-              {/* 🚨 EQUITY (Same as balance for now, open trades PnL can be added later) */}
-              <h2 className="stat-value">${currentBalance.toLocaleString(undefined, {minimumFractionDigits: 2})}</h2>
+              {/* 🚨 EQUITY */}
+              <h2 className="stat-value">${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h2>
               <p className="stat-label">EQUITY</p>
             </div>
           </div>
@@ -292,7 +304,7 @@ const Home: React.FC = () => {
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={trendingUpOutline} /></div>
             <div>
               {/* 🚨 LIVE TOTAL PNL */}
-              <h2 className={`stat-value ${todayPnL >= 0 ? 'positive' : 'negative'}`} style={{color: todayPnL >= 0 ? '#4ade80' : '#ef4444'}}>
+              <h2 className={`stat-value ${todayPnL >= 0 ? 'positive' : 'negative'}`} style={{ color: todayPnL >= 0 ? '#4ade80' : '#ef4444' }}>
                 {todayPnL >= 0 ? '+' : ''}${todayPnL.toFixed(2)}
               </h2>
               <p className="stat-label">TOTAL P&L</p>
@@ -357,7 +369,7 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* ACCOUNT PROGRESS (Still Dummy for now, can be connected later) */}
+        {/* ACCOUNT PROGRESS */}
         <div className="section-container" style={{ paddingBottom: '100px' }}>
           <h2 className="section-title">Account Progress</h2>
           <div className="progress-card">

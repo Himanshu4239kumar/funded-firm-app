@@ -2,69 +2,91 @@ import React, { useEffect, useState } from 'react';
 import { IonPage, IonContent, IonIcon, useIonToast, useIonViewWillEnter } from '@ionic/react';
 import { menuOutline, swapVerticalOutline, addOutline, closeCircleOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
-import { useSelector } from 'react-redux'; // 👈 Naya Import User ke liye
+import { useSelector } from 'react-redux';
 import axios from 'axios';
 
+// 🚨 HELPER: MT5 ID Generator
+const generateMT5Id = (accountId: string) => {
+  if (!accountId) return "30189370";
+  let hash = 0;
+  for (let i = 0; i < accountId.length; i++) {
+    hash = accountId.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return '3' + Math.abs(hash).toString().substring(0, 7).padStart(7, '0');
+}
+
 const Trade: React.FC = () => {
-  // 1. Redux se Current User ka data nikalna
   const { user: currentUser } = useSelector((state: any) => state.auth);
 
   const [openTrades, setOpenTrades] = useState<any[]>([]);
   const [livePrices, setLivePrices] = useState<Record<string, number>>({});
   
-  // 🚨 Naye States: Asli Balance ke liye
+  // 🚨 States Asli Balance ke liye
   const [baseBalance, setBaseBalance] = useState<number>(0); 
   const [realizedPnl, setRealizedPnl] = useState<number>(0); 
+  const [withdrawnAmount, setWithdrawnAmount] = useState<number>(0); // Payouts minus karne ke liye
   
   const [presentToast] = useIonToast();
 
-  useEffect(() => {
+  // 🚨 NAYA LOGIC: Ek single function jo sab kuch fetch karega Selected Account ke hisaab se
+  const fetchAllTradeData = () => {
+    const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
+    const activeMt5Id = localStorage.getItem('activeMt5Id');
+
+    if (!userId || !activeMt5Id) return;
+
     // 1. User ka asli kharida hua Account Size mangwana
-    if (currentUser) {
-      const userId = currentUser.id || currentUser._id || currentUser.user?.id;
-      if (userId) {
-        axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`)
-          .then(res => {
-            if (res.data && res.data.length > 0) {
-              // Jo challenge user ne kharida hai, wo yahan aayega (e.g., 5000, 10000)
-              setBaseBalance(Number(res.data[0].challengeSize) || 0);
-            }
-          })
-          .catch(err => console.error("Balance Fetch Error", err));
-      }
-    }
+    axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`)
+      .then(res => {
+        if (res.data && res.data.length > 0) {
+          const accountsWithMT5 = res.data.map((acc: any) => ({
+            ...acc,
+            mt5Id: generateMT5Id(acc._id || acc.id)
+          }));
+          const activeAcc = accountsWithMT5.find((a: any) => a.mt5Id === activeMt5Id) || accountsWithMT5[0];
+          setBaseBalance(Number(activeAcc.challengeSize) || 0);
+        }
+      })
+      .catch(err => console.error("Balance Fetch Error", err));
 
-    // 2. Open aur Closed Trades dono mangwana
-    fetchOpenTrades();
-    fetchClosedTrades();
-  }, [currentUser]);
-  // 🚨 NAYA LOGIC: Jab bhi Trade tab khulega, data turant refresh hoga
-  useIonViewWillEnter(() => {
-    fetchOpenTrades();
-    fetchClosedTrades();
-  });
+    // 2. Fetch Payouts (Withdrawn Amount) taaki balance match kare
+    axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
+      .then(res => {
+        if (res.data) {
+          const totalWithdrawn = res.data
+            .filter((r: any) => r.status !== 'Rejected' && r.mt5Id === activeMt5Id)
+            .reduce((sum: number, req: any) => sum + req.amount, 0);
+          setWithdrawnAmount(totalWithdrawn);
+        }
+      }).catch(err => console.log("Payout Fetch Error", err));
 
-  const fetchOpenTrades = () => {
-    axios.get('https://backend-server-snowy.vercel.app/api/trades/open')
+    // 3. Open Trades mangwana (Sirf is account ki)
+    axios.get(`https://backend-server-snowy.vercel.app/api/trades/open/${userId}/${activeMt5Id}`)
       .then((res) => {
         if (res.data && res.data.success) {
           setOpenTrades(res.data.trades);
         }
       })
       .catch(err => console.error("Trade Fetch Error:", err));
-  };
 
-  const fetchClosedTrades = () => {
-    axios.get('https://backend-server-snowy.vercel.app/api/trades/closed')
+    // 4. Closed Trades (History) mangwana PnL ke liye
+    axios.get(`https://backend-server-snowy.vercel.app/api/trades/closed/${userId}/${activeMt5Id}`)
       .then((res) => {
         if (res.data && res.data.success) {
-          // Saari purani trades ka profit/loss jod rahe hain
           const totalRealized = res.data.trades.reduce((sum: number, t: any) => sum + (t.pnl || 0), 0);
           setRealizedPnl(totalRealized);
         }
       })
       .catch(err => console.error("Closed Trade Fetch Error:", err));
   };
+
+  useEffect(() => {
+    if (currentUser) fetchAllTradeData();
+  }, [currentUser]);
+
+  useIonViewWillEnter(() => {
+    if (currentUser) fetchAllTradeData();
+  });
 
   // Binance WebSocket
   useEffect(() => {
@@ -109,8 +131,9 @@ const Trade: React.FC = () => {
   };
 
   // 🚨 FINAL CALCULATIONS (MT5 LOGIC) 🚨
-  // Balance = Kharida hua Account + Purana Profit/Loss
-  const balance = baseBalance + realizedPnl;
+  // Balance = Kharida hua Account + Purana Profit/Loss - Withdrawn Amount
+  const balance = baseBalance + realizedPnl - withdrawnAmount;
+  
   // Equity = Asli Balance + Abhi chalne wali trades ka Profit/Loss
   const totalLivePnl = openTrades.reduce((sum, trade) => sum + calculateTradePnl(trade), 0);
   const equity = balance + totalLivePnl;
