@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { IonPage, IonContent, IonIcon } from '@ionic/react';
 import { addOutline, pencilOutline, menuOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
+import { Preferences } from '@capacitor/preferences';
+import { useHistory } from 'react-router-dom';
 
 // 🚨 Jo Coins humein screen par dikhane hain
 const TARGET_SYMBOLS = [
-  'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 
+  'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT',
   'DOGEUSDT', 'SHIBUSDT', 'PEPEUSDT', 'XRPUSDT'
 ];
 
@@ -20,7 +22,19 @@ interface QuoteData {
 }
 
 const Quotes: React.FC = () => {
+  const history = useHistory();
+  
   const [quotes, setQuotes] = useState<Record<string, QuoteData>>({});
+
+  const handleCoinClick = async (symbolName: string) => {
+    // Native storage mein coin ka naam save karo
+    await Preferences.set({
+      key: 'activeSymbol',
+      value: symbolName,
+    });
+
+    history.push('/terminal/charts'); // Apne Charts page ke route par bhej do
+  };
 
   useEffect(() => {
     // 💡 NAYA LOGIC: Sirf apne 8 coins ka halka stream banayenge
@@ -30,7 +44,7 @@ const Quotes: React.FC = () => {
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
       const ticker = message.data; // Binance multi-stream mein asli data 'data' key mein hota hai
-      
+
       if (ticker && ticker.s) {
         setQuotes((prev) => ({
           ...prev,
@@ -51,6 +65,8 @@ const Quotes: React.FC = () => {
       if (ws.readyState === 1) ws.close(); // Safety cleanup
     };
   }, []);
+
+
 
   const openMenu = async () => {
     await menuController.open('main-menu');
@@ -88,16 +104,13 @@ const Quotes: React.FC = () => {
       `}</style>
 
       <IonContent style={{ '--background': '#000' }}>
-        
+
         <div className="quotes-header">
           <div className="quotes-header-left">
             <IonIcon icon={menuOutline} onClick={openMenu} />
             <span>Quotes</span>
           </div>
-          <div className="quotes-header-icons">
-            <IonIcon icon={addOutline} />
-            <IonIcon icon={pencilOutline} />
-          </div>
+
         </div>
 
         <div style={{ paddingBottom: '20px' }}>

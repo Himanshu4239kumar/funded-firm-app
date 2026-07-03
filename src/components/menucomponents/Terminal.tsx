@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { IonPage, IonContent, IonIcon, useIonToast } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import { useSelector } from 'react-redux';
+import { Preferences } from '@capacitor/preferences';
 import { createChart, ColorType, LineStyle, Time } from 'lightweight-charts';
 import {
   barChartOutline,
@@ -57,15 +58,15 @@ const Terminal: React.FC = () => {
     try {
       // Yahan apna backend link daalo. Agar local test kar rahe ho toh http://localhost:PORT/api... daalna
       const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', { // PORT apna dekh lena (jaise 8000/8080)
-        userId: userId,        
+        userId: userId,
         mt5Id: activeMt5Id,
         symbol: "BTCUSDT",
         tradeType: type,
         lotSize: lotSize,
         openPrice: parseFloat(currentTradePrice)
-      
+
       });
-      
+
 
       if (response.data.success) {
         // MT5 jaisa success popup dikhao
@@ -215,7 +216,7 @@ const Terminal: React.FC = () => {
           </div>
         )}
 
-        
+
         {/* ORDER BAR - SELL, LOT, BUY */}
         <div className="order-panel">
 
