@@ -198,10 +198,7 @@ const Trade: React.FC = () => {
             <IonIcon icon={menuOutline} onClick={openMenu} />
             <span>Trade</span>
           </div>
-          <div style={{ display: 'flex', gap: '20px', fontSize: '22px' }}>
-            <IonIcon icon={swapVerticalOutline} />
-            <IonIcon icon={addOutline} />
-          </div>
+          
         </div>
 
         {/* 🚨 DYNAMIC BALANCE & EQUITY SUMMARY 🚨 */}
