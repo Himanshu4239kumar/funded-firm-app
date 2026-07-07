@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { IonPage, IonContent, IonIcon } from '@ionic/react';
-import { addOutline, pencilOutline, menuOutline } from 'ionicons/icons';
+import { menuOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 import { Preferences } from '@capacitor/preferences';
 import { useHistory } from 'react-router-dom';
 
-// 🚨 Jo Coins humein screen par dikhane hain
 const TARGET_SYMBOLS = [
   'BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT',
   'DOGEUSDT', 'SHIBUSDT', 'PEPEUSDT', 'XRPUSDT'
@@ -23,27 +22,23 @@ interface QuoteData {
 
 const Quotes: React.FC = () => {
   const history = useHistory();
-  
   const [quotes, setQuotes] = useState<Record<string, QuoteData>>({});
 
   const handleCoinClick = async (symbolName: string) => {
-    // Native storage mein coin ka naam save karo
     await Preferences.set({
       key: 'activeSymbol',
       value: symbolName,
     });
-
-    history.push('/terminal/charts'); // Apne Charts page ke route par bhej do
+    history.push('/terminal/charts'); // Yahan route check kar lena jo tumhare app me set hai
   };
 
   useEffect(() => {
-    // 💡 NAYA LOGIC: Sirf apne 8 coins ka halka stream banayenge
     const streams = TARGET_SYMBOLS.map(s => s.toLowerCase() + '@ticker').join('/');
     const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
-      const ticker = message.data; // Binance multi-stream mein asli data 'data' key mein hota hai
+      const ticker = message.data;
 
       if (ticker && ticker.s) {
         setQuotes((prev) => ({
@@ -62,11 +57,9 @@ const Quotes: React.FC = () => {
     };
 
     return () => {
-      if (ws.readyState === 1) ws.close(); // Safety cleanup
+      if (ws.readyState === 1) ws.close();
     };
   }, []);
-
-
 
   const openMenu = async () => {
     await menuController.open('main-menu');
@@ -90,8 +83,8 @@ const Quotes: React.FC = () => {
       <style>{`
         .quotes-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: #000; border-bottom: 1px solid #1a1a1a; }
         .quotes-header-left { display: flex; align-items: center; gap: 15px; font-size: 20px; color: white; font-weight: 500; }
-        .quotes-header-icons { display: flex; gap: 20px; font-size: 22px; color: white; }
-        .quote-item { display: flex; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #111; background: #000; }
+        .quote-item { display: flex; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #111; background: #000; cursor: pointer; transition: 0.2s; }
+        .quote-item:active { background: #1a1a1a; }
         .quote-left { display: flex; flex-direction: column; gap: 2px; }
         .quote-right { display: flex; flex-direction: column; gap: 2px; text-align: right; }
         .quote-change { font-size: 11px; }
@@ -104,13 +97,11 @@ const Quotes: React.FC = () => {
       `}</style>
 
       <IonContent style={{ '--background': '#000' }}>
-
         <div className="quotes-header">
           <div className="quotes-header-left">
             <IonIcon icon={menuOutline} onClick={openMenu} />
             <span>Quotes</span>
           </div>
-
         </div>
 
         <div style={{ paddingBottom: '20px' }}>
@@ -118,10 +109,10 @@ const Quotes: React.FC = () => {
             const data = quotes[symbol];
             const currentTime = new Date().toLocaleTimeString('en-US', { hour12: false });
 
-            // 💡 Agar data abhi tak aana shuru nahi hua, toh black screen ki jagah coins dikhao
             if (!data) {
               return (
-                <div className="quote-item" key={symbol}>
+                // 🚨 ADDED onClick Here
+                <div className="quote-item" key={symbol} onClick={() => handleCoinClick(symbol)}>
                   <div className="quote-left">
                     <div className="quote-change" style={{ color: '#6b7280' }}>Loading...</div>
                     <div className="quote-symbol">{symbol}</div>
@@ -138,7 +129,8 @@ const Quotes: React.FC = () => {
             const changeColorClass = isUp ? 'change-up' : 'change-down';
 
             return (
-              <div className="quote-item" key={symbol}>
+              // 🚨 ADDED onClick Here
+              <div className="quote-item" key={symbol} onClick={() => handleCoinClick(symbol)}>
                 <div className="quote-left">
                   <div className={`quote-change ${changeColorClass}`}>
                     {isUp ? '+' : ''}{data.change} {data.changePercent}%

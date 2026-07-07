@@ -1,14 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { IonPage, IonContent, IonIcon, useIonToast } from '@ionic/react';
+import { IonPage, IonContent, IonIcon, useIonToast, useIonViewWillEnter } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import { useSelector } from 'react-redux';
 import { Preferences } from '@capacitor/preferences';
 import { createChart, ColorType, LineStyle, Time } from 'lightweight-charts';
 import {
-  barChartOutline,
-  swapVerticalOutline,
-  timeOutline,
-  listOutline,
   caretUpOutline,
   caretDownOutline,
   menuOutline
@@ -16,22 +12,17 @@ import {
 import './Terminal.css';
 import axios from 'axios';
 
-// 🚨 BINANCE TIMEFRAME MAPPING 🚨
-// Binance API ko timeframes is format mein chahiye hote hain
 const BINANCE_TIMEFRAMES: { [key: string]: string } = {
-  'M1': '1m',
-  'M5': '5m',
-  'M15': '15m',
-  'M30': '30m',
-  'H1': '1h',
-  'H4': '4h',
-  'D1': '1d',
-  'W1': '1w',
-  'MN': '1M'
+  'M1': '1m', 'M5': '5m', 'M15': '15m', 'M30': '30m',
+  'H1': '1h', 'H4': '4h', 'D1': '1d', 'W1': '1w', 'MN': '1M'
 };
 
 const Terminal: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
+  
+  // 🚨 Default BTCUSDT hai. Agar direct aya toh yahi dikhega.
+  const [currentSymbol, setCurrentSymbol] = useState<string>('BTCUSDT');
+  
   const [livePrice, setLivePrice] = useState<number>(0);
   const [lotSize, setLotSize] = useState<number>(0.08);
   const [activeTimeframe, setActiveTimeframe] = useState<string>('M15');
@@ -40,15 +31,34 @@ const Terminal: React.FC = () => {
 
   const timeframes = Object.keys(BINANCE_TIMEFRAMES);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  // 🚨 Toast Notification ke liye
   const [presentToast] = useIonToast();
 
-  // 🟢 Trade Open Karne ka Logic
+  useIonViewWillEnter(() => {
+    const loadSavedSymbol = async () => {
+      const { value } = await Preferences.get({ key: 'activeSymbol' });
+      if (value) {
+        setCurrentSymbol(value);
+      }
+    };
+    loadSavedSymbol();
+  });
+
+  const isMemeCoin = currentSymbol.includes('SHIB') || currentSymbol.includes('PEPE');
+  const decimals = isMemeCoin ? 8 : 2;
+  const spreadAmount = isMemeCoin ? 0.00000001 : 0.50;
+
+  const sellPrice = livePrice.toFixed(decimals);
+  const buyPrice = (livePrice + spreadAmount).toFixed(decimals);
+
   const handleTrade = async (type: string) => {
-    // Agar BUY hai toh buyPrice bhejo, SELL hai toh sellPrice bhejo
     const currentTradePrice = type === 'BUY' ? buyPrice : sellPrice;
-    const activeMt5Id = localStorage.getItem('activeMt5Id');
-    const userId = currentUser?.id || currentUser?._id;
+    let { value: activeMt5Id } = await Preferences.get({ key: 'activeMt5Id' });
+    
+    if (!activeMt5Id) {
+      activeMt5Id = localStorage.getItem('activeMt5Id');
+    }
+
+    const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
 
     if (!activeMt5Id || !userId) {
       presentToast({ message: "Error: No Account Selected!", duration: 2000, color: 'danger' });
@@ -56,26 +66,22 @@ const Terminal: React.FC = () => {
     }
 
     try {
-      // Yahan apna backend link daalo. Agar local test kar rahe ho toh http://localhost:PORT/api... daalna
-      const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', { // PORT apna dekh lena (jaise 8000/8080)
+      const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', {
         userId: userId,
         mt5Id: activeMt5Id,
-        symbol: "BTCUSDT",
+        symbol: currentSymbol,
         tradeType: type,
         lotSize: lotSize,
         openPrice: parseFloat(currentTradePrice)
-
       });
 
-
       if (response.data.success) {
-        // MT5 jaisa success popup dikhao
         presentToast({
-          message: `${type} ${lotSize} BTCUSDT Placed at ${currentTradePrice}`,
+          message: `${type} ${lotSize} ${currentSymbol} Placed at ${currentTradePrice}`,
           duration: 2000,
           position: 'bottom',
           color: type === 'BUY' ? 'success' : 'danger',
-          cssClass: 'custom-toast' // Agar custom design karna ho
+          cssClass: 'custom-toast'
         });
       }
     } catch (error) {
@@ -89,13 +95,11 @@ const Terminal: React.FC = () => {
     }
   };
 
-  // 🚨 ASLI BINANCE DATA + MT5 UI LOGIC 🚨
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
-    // 1. Chart Banaiye (MT5 Dark Theme with Dashed Lines)
     const chart = createChart(chartContainerRef.current, {
-      autoSize: true, // Auto-size on kiya taaki black screen na aaye
+      autoSize: true, 
       layout: {
         background: { type: ColorType.Solid, color: '#000000' },
         textColor: '#D9D9D9',
@@ -120,28 +124,27 @@ const Terminal: React.FC = () => {
 
     const binanceInterval = BINANCE_TIMEFRAMES[activeTimeframe];
 
-    // 2. Binance se History Fetch Karo (Purani Candles)
-    fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${binanceInterval}&limit=1000`)
+    fetch(`https://api.binance.com/api/v3/klines?symbol=${currentSymbol}&interval=${binanceInterval}&limit=1000`)
       .then((res) => res.json())
       .then((data) => {
         const formattedData = data.map((d: any) => ({
-          time: d[0] / 1000, // Seconds mein convert
+          time: d[0] / 1000, 
           open: parseFloat(d[1]),
           high: parseFloat(d[2]),
           low: parseFloat(d[3]),
           close: parseFloat(d[4]),
         }));
         candlestickSeries.setData(formattedData);
-        setLivePrice(parseFloat(data[data.length - 1][4])); // Last price set karo
+        setLivePrice(parseFloat(data[data.length - 1][4])); 
       })
       .catch((err) => console.error("History Fetch Error:", err));
 
-    // 3. Binance WebSocket for LIVE TICKS (Super Fast Live Data)
-    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/btcusdt@kline_${binanceInterval}`);
+    const wsStreamName = currentSymbol.toLowerCase();
+    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${wsStreamName}@kline_${binanceInterval}`);
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
-      const kline = message.k; // Kline (Candle) ka data
+      const kline = message.k; 
 
       const updatedCandle = {
         time: Math.floor(kline.t / 1000) as Time,
@@ -151,14 +154,12 @@ const Terminal: React.FC = () => {
         close: parseFloat(kline.c),
       };
 
-      // Chart aur Live Price update karo
       candlestickSeries.update(updatedCandle);
       setLivePrice(parseFloat(kline.c));
 
-      // Countdown Timer Logic
-      const isCandleClosed = kline.x; // Binance batata hai candle close hui ya nahi
+      const isCandleClosed = kline.x; 
       if (!isCandleClosed) {
-        const remainingTimeMs = kline.T - Date.now(); // T = candle close time
+        const remainingTimeMs = kline.T - Date.now(); 
         if (remainingTimeMs > 0) {
           const mins = Math.floor(remainingTimeMs / 60000);
           const secs = Math.floor((remainingTimeMs % 60000) / 1000);
@@ -167,15 +168,11 @@ const Terminal: React.FC = () => {
       }
     };
 
-    // Cleanup: Jab user page se jaye, chart aur connection band kar do
     return () => {
       ws.close();
       chart.remove();
     };
-  }, [activeTimeframe]);
-
-  const sellPrice = livePrice.toFixed(2);
-  const buyPrice = (livePrice + 0.50).toFixed(2); // Spread add kiya
+  }, [activeTimeframe, currentSymbol]);
 
   const openMenu = async () => {
     await menuController.open('main-menu');
@@ -184,8 +181,6 @@ const Terminal: React.FC = () => {
   return (
     <IonPage>
       <IonContent className="mt5-terminal-bg" scrollY={false}>
-
-        {/* TOP TOOLBAR */}
         <div className="top-toolbar">
           <IonIcon icon={menuOutline} className="toolbar-icon" onClick={openMenu} />
           <div className="toolbar-right-icons">
@@ -198,7 +193,6 @@ const Terminal: React.FC = () => {
           </div>
         </div>
 
-        {/* TIMEFRAME DROPDOWN */}
         {showDropdown && (
           <div className="timeframe-dropdown">
             {timeframes.map((tf) => (
@@ -216,11 +210,7 @@ const Terminal: React.FC = () => {
           </div>
         )}
 
-
-        {/* ORDER BAR - SELL, LOT, BUY */}
         <div className="order-panel">
-
-          {/* SELL BUTTON */}
           <div className="trade-btn sell-btn" onClick={() => handleTrade('SELL')}>
             <div className="btn-label">SELL</div>
             <div className="btn-price">{sellPrice}</div>
@@ -232,20 +222,16 @@ const Terminal: React.FC = () => {
             <IonIcon icon={caretUpOutline} className="lot-arrow" onClick={() => setLotSize(prev => parseFloat((prev + 0.01).toFixed(2)))} />
           </div>
 
-          {/* BUY BUTTON */}
           <div className="trade-btn buy-btn" onClick={() => handleTrade('BUY')}>
             <div className="btn-label">BUY</div>
             <div className="btn-price">{buyPrice}</div>
           </div>
-
         </div>
 
-        {/* CHART AREA */}
         <div className="chart-area" onClick={() => setShowDropdown(false)}>
           <div className="watermark" style={{ pointerEvents: 'none', zIndex: 1 }}>
-            {/* Symbol change karke BTCUSDT kar diya hai taaki data se match ho */}
-            <h3>BTCUSDT <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
-            <p>Bitcoin vs US Dollar / Spot</p>
+            <h3>{currentSymbol} <span>▼ {activeTimeframe}</span> <span style={{ color: '#00bfa5', marginLeft: '8px' }}>({candleCountdown})</span></h3>
+            <p>{currentSymbol} / Spot</p>
           </div>
 
           <div
