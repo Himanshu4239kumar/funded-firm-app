@@ -12,7 +12,8 @@ import {
   peopleOutline,
   cashOutline,
   desktopOutline,
-  logOutOutline
+  logOutOutline,
+  trendingUpOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import './AdminMenu.css'; // Hum user wala hi CSS use karenge taaki design same rahe!
@@ -88,6 +89,12 @@ const AdminMenu: React.FC = () => {
           <button className="menu-item" onClick={() => { closeMenu(); history.push('/admin/payouts'); }}>
             <IonIcon icon={cashOutline} className="menu-icon" />
             <span className="menu-text">Payout Requests</span>
+            <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
+          </button>
+
+          <button className="menu-item" onClick={() => { closeMenu(); history.push('/admin/trades'); }}>
+            <IonIcon icon={trendingUpOutline} className="menu-icon" />
+            <span className="menu-text">User Trades</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
           </button>
 

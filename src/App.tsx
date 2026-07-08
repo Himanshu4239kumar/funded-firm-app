@@ -108,7 +108,7 @@ const App: React.FC = () => {
             <AdminUserCount />
           </Route>
           <Route exact path="/admin/trades">
-            <AdminTrades />
+            <AdminTrades/>
           </Route>
           {/* 🌟 TERMINAL TAB WALE PAGES YAHAN HANDLE HONGE 🌟 */}
           <Route path="/terminal" component={TerminalTabs} />

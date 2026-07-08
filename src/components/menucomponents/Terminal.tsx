@@ -58,7 +58,9 @@ const Terminal: React.FC = () => {
       activeMt5Id = localStorage.getItem('activeMt5Id');
     }
 
+    // 🚨 FIX: User ID ke sath User ka Naam bhi nikal rahe hain
     const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
+    const userName = currentUser?.firstName || currentUser?.name || currentUser?.user?.firstName || 'Trader';
 
     if (!activeMt5Id || !userId) {
       presentToast({ message: "Error: No Account Selected!", duration: 2000, color: 'danger' });
@@ -68,6 +70,7 @@ const Terminal: React.FC = () => {
     try {
       const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', {
         userId: userId,
+        userName: userName, // 🚨 AB NAAM BHI BACKEND PAR JAYEGA
         mt5Id: activeMt5Id,
         symbol: currentSymbol,
         tradeType: type,

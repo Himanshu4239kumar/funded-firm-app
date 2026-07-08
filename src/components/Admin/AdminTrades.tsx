@@ -1,23 +1,48 @@
 import React, { useEffect, useState } from 'react';
+import { IonPage, IonContent, IonIcon } from '@ionic/react';
+import { menuController } from '@ionic/core/components';
+import { menuOutline, layersOutline } from 'ionicons/icons';
 import axios from 'axios';
 
-const AdminTrades = () => {
-  // Data store karne ke liye state
-  const [allStores, setAllStores] = useState<any[]>([]);
+const AdminTrades: React.FC = () => {
+  const [groupedStores, setGroupedStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // 1. API se Data Fetch karna
   useEffect(() => {
     fetchTradesData();
   }, []);
 
   const fetchTradesData = () => {
-    // 🚨 Yahan GET request lagani hai jo saare users ka data layegi
-    axios.get('http://localhost:8000/api/stores')
+    axios.get('https://backend-server-snowy.vercel.app/api/stores')
       .then((res) => {
-        if (res.data && res.data.success) {
-          setAllStores(res.data.data); // Postman wale format ke hisaab se
+        const rawData = res.data.data || res.data;
+        
+        // 🧠 WAPAS PURANA LOGIC: Har trade ko uske MT5 ID ke alag dabbe (card) mein daalna
+        const groups: any = {};
+        
+        if (Array.isArray(rawData)) {
+          rawData.forEach((trade: any) => {
+            const mt5 = trade.mt5Id || 'Unknown_MT5';
+            if (!groups[mt5]) {
+              groups[mt5] = {
+                userId: trade.userId,
+                mt5Id: mt5,
+                userName: trade.userName || 'Unknown Trader',
+                trades: []
+              };
+            }
+            // Agar object mein symbol hai, matlab wo trade hai
+            if (trade.symbol || (trade.trades && trade.trades.length > 0)) {
+              if (trade.trades) {
+                groups[mt5].trades.push(...trade.trades); // Agar nested hai
+              } else {
+                groups[mt5].trades.push(trade); // Agar flat hai
+              }
+            }
+          });
         }
+        
+        setGroupedStores(Object.values(groups));
         setLoading(false);
       })
       .catch((err) => {
@@ -26,95 +51,134 @@ const AdminTrades = () => {
       });
   };
 
+  const openMenu = async () => {
+    await menuController.open('admin-menu');
+  };
+
+  // Date format function
+  const formatDate = (dateString: string) => {
+    if (!dateString) return '-';
+    const d = new Date(dateString);
+    return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
   return (
-    <div style={{ padding: '20px', backgroundColor: '#f4f7f6', minHeight: '100vh', fontFamily: 'Arial, sans-serif' }}>
-      
-      <h2 style={{ color: '#333', borderBottom: '2px solid #ddd', paddingBottom: '10px' }}>
-        Admin Panel - User Trade History
-      </h2>
+    <IonPage>
+      <style>{`
+        /* NAYA PREMIUM PAYOUT COLORS */
+        .admin-page-bg { --background: #0b0f19; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        .header-bar { display: flex; align-items: center; padding: 15px 20px; background: #0b0f19; }
+        .menu-btn { font-size: 24px; color: #f8fafc; cursor: pointer; }
+        .header-title { flex: 1; text-align: center; font-size: 18px; font-weight: bold; color: #ffffff; padding-right: 24px; }
+        
+        /* PURANA CARD LAYOUT (NAYE RANG KE SATH) */
+        .trade-card { background: #131826; margin: 20px; border-radius: 8px; border: 1px solid #1f2937; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2); }
+        .card-header { background: #1e2536; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2d3748; }
+        .user-name { font-size: 16px; font-weight: bold; color: #ffffff; margin: 0 0 4px 0; }
+        .user-id { font-size: 12px; color: #64748b; }
+        .mt5-badge { background: #334155; color: #e2e8f0; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .total-trades { font-size: 12px; color: #94a3b8; text-align: right; margin-top: 6px; }
+        
+        /* TABLE STYLES */
+        .table-container { overflow-x: auto; padding: 10px 20px 20px; }
+        .admin-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 600px; margin-top: 10px; }
+        .admin-table th { color: #94a3b8; font-size: 12px; padding: 12px 10px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #2d3748; font-weight: 600; }
+        .admin-table td { padding: 14px 10px; border-bottom: 1px solid #1e2536; color: #cbd5e1; font-size: 14px; vertical-align: middle; }
+        
+        /* COLORS FOR TEXT */
+        .type-buy { color: #38bdf8; font-weight: bold; }
+        .type-sell { color: #ef4444; font-weight: bold; }
+        .profit-green { color: #22c55e; font-weight: bold; font-size: 15px; }
+        .profit-red { color: #ef4444; font-weight: bold; font-size: 15px; }
+        .status-badge { background: #334155; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #e2e8f0; }
+        .small-text { font-size: 12px; color: #64748b; margin-top: 4px; }
+      `}</style>
 
-      {loading ? (
-        <p>Loading Data...</p>
-      ) : allStores.length === 0 ? (
-        <p>No trade data found.</p>
-      ) : (
-        // 2. Har ek user ke Store ka Loop chalana
-        allStores.map((store, index) => (
-          <div key={index} style={{
-            backgroundColor: '#fff', 
-            margin: '20px 0', 
-            borderRadius: '8px', 
-            boxShadow: '0 4px 8px rgba(0,0,0,0.1)', 
-            overflow: 'hidden'
-          }}>
-            
-            {/* 🟢 HEADER: User Name, User ID, MT5 ID */}
-            <div style={{
-              backgroundColor: '#1e293b', 
-              color: 'white', 
-              padding: '15px 20px', 
-              display: 'flex', 
-              justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
-              <div>
-                <h3 style={{ margin: '0 0 5px 0' }}>{store.userName || 'Unknown Trader'}</h3>
-                <span style={{ fontSize: '12px', color: '#cbd5e1' }}>User ID: {store.userId}</span>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#38bdf8' }}>MT5 ID: {store.mt5Id}</span>
-                <br />
-                <span style={{ fontSize: '12px', color: '#cbd5e1' }}>Total Trades: {store.trades?.length || 0}</span>
-              </div>
-            </div>
+      <IonContent className="admin-page-bg">
+        
+        {/* HEADER */}
+        <div className="header-bar">
+          <IonIcon icon={menuOutline} className="menu-btn" onClick={openMenu} />
+          <div className="header-title">Admin - User Trades</div>
+        </div>
 
-            {/* 🟢 BODY: Trades ki Table */}
-            <div style={{ padding: '15px' }}>
-              {store.trades && store.trades.length > 0 ? (
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                  <thead>
-                    <tr style={{ backgroundColor: '#f1f5f9', borderBottom: '2px solid #cbd5e1' }}>
-                      <th style={thStyle}>Symbol</th>
-                      <th style={thStyle}>Type</th>
-                      <th style={thStyle}>Lot Size</th>
-                      <th style={thStyle}>Open Price</th>
-                      <th style={thStyle}>Close Price</th>
-                      <th style={thStyle}>Status</th>
-                      <th style={thStyle}>P&L</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {store.trades.map((trade: any, tIndex: number) => (
-                      <tr key={tIndex} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                        <td style={tdStyle}><strong>{trade.symbol}</strong></td>
-                        <td style={{ ...tdStyle, color: trade.tradeType === 'BUY' ? 'blue' : 'red', fontWeight: 'bold' }}>
-                          {trade.tradeType}
-                        </td>
-                        <td style={tdStyle}>{trade.lotSize}</td>
-                        <td style={tdStyle}>{trade.openPrice}</td>
-                        <td style={tdStyle}>{trade.closePrice || '-'}</td>
-                        <td style={tdStyle}>{trade.status}</td>
-                        <td style={{ ...tdStyle, color: trade.pnl >= 0 ? 'green' : 'red', fontWeight: 'bold' }}>
-                          {trade.pnl > 0 ? `+${trade.pnl}` : trade.pnl}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p style={{ color: '#64748b', textAlign: 'center', margin: '20px 0' }}>No trades recorded for this account yet.</p>
-              )}
-            </div>
-
+        {/* BODY */}
+        {loading ? (
+          <div style={{ textAlign: 'center', marginTop: '50px', color: '#64748b' }}>Loading trade data...</div>
+        ) : groupedStores.length === 0 ? (
+          <div style={{ textAlign: 'center', marginTop: '50px', color: '#64748b' }}>
+            <IonIcon icon={layersOutline} style={{ fontSize: '40px', marginBottom: '10px' }} />
+            <p>No trade data found in database.</p>
           </div>
-        ))
-      )}
-    </div>
+        ) : (
+          groupedStores.map((store, index) => (
+            <div className="trade-card" key={index}>
+              
+              {/* CARD HEADER (Grouped by User) */}
+              <div className="card-header">
+                <div>
+                  <h3 className="user-name">{store.userName}</h3>
+                  <div className="user-id">User ID: {store.userId}</div>
+                </div>
+                <div>
+                  <div className="mt5-badge">MT5: {store.mt5Id}</div>
+                  <div className="total-trades">Total Trades: {store.trades.length}</div>
+                </div>
+              </div>
+
+              {/* TRADES TABLE FOR THIS USER */}
+              <div className="table-container">
+                {store.trades.length > 0 ? (
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Symbol & Type</th>
+                        <th>Lot Size</th>
+                        <th>Prices</th>
+                        <th>Status</th>
+                        <th>P&L</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {store.trades.map((trade: any, tIndex: number) => {
+                        const isProfit = trade.pnl >= 0;
+                        const isBuy = trade.tradeType?.toUpperCase() === 'BUY';
+                        
+                        return (
+                          <tr key={tIndex}>
+                            <td>{formatDate(trade.openTime || trade.createdAt)}</td>
+                            <td>
+                              <div style={{ fontWeight: 'bold', color: '#ffffff' }}>{trade.symbol}</div>
+                              <div className="small-text">Type: <span className={isBuy ? 'type-buy' : 'type-sell'}>{trade.tradeType}</span></div>
+                            </td>
+                            <td style={{ fontWeight: 'bold' }}>{trade.lotSize}</td>
+                            <td>
+                              <div>Open: {trade.openPrice}</div>
+                              <div className="small-text">Close: {trade.closePrice || '-'}</div>
+                            </td>
+                            <td><span className="status-badge">{trade.status || 'CLOSED'}</span></td>
+                            <td className={isProfit ? 'profit-green' : 'profit-red'}>
+                              {isProfit ? '+' : ''}{trade.pnl ? trade.pnl.toFixed(2) : '0.00'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p style={{ color: '#64748b', textAlign: 'center', margin: '20px 0' }}>No trades recorded for this account yet.</p>
+                )}
+              </div>
+
+            </div>
+          ))
+        )}
+
+      </IonContent>
+    </IonPage>
   );
 };
-
-// Table ke liye choti si styling
-const thStyle = { padding: '10px', fontSize: '14px', color: '#334155' };
-const tdStyle = { padding: '10px', fontSize: '14px', color: '#475569' };
 
 export default AdminTrades;
