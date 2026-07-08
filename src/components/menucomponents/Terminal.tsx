@@ -124,7 +124,7 @@ const Terminal: React.FC = () => {
 
     const binanceInterval = BINANCE_TIMEFRAMES[activeTimeframe];
 
-    fetch(`https://api.binance.com/api/v3/klines?symbol=${currentSymbol}&interval=${binanceInterval}&limit=1000`)
+    fetch(`https://api.binance.com/api/v3/klines?symbol=${currentSymbol}&interval=${binanceInterval}&limit=5000`)
       .then((res) => res.json())
       .then((data) => {
         const formattedData = data.map((d: any) => ({
