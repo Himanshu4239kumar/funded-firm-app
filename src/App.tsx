@@ -50,6 +50,7 @@ import AdminUserCount from './components/Admin/AdminUserCount';
 import AdminMenu from './components/Admin/AdminMenu/AdminMenu';
 import Terminal from './components/menucomponents/Terminal';
 import TerminalTabs from './components/menucomponents/TerminalTabs';
+import AdminTrades from './components/Admin/AdminTrades';
 
 
 axios.defaults.withCredentials = true;
@@ -105,6 +106,9 @@ const App: React.FC = () => {
           </Route>
           <Route exact path="/admin/users">
             <AdminUserCount />
+          </Route>
+          <Route exact path="/admin/trades">
+            <AdminTrades />
           </Route>
           {/* 🌟 TERMINAL TAB WALE PAGES YAHAN HANDLE HONGE 🌟 */}
           <Route path="/terminal" component={TerminalTabs} />
