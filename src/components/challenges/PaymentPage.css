@@ -11,6 +11,7 @@
   --background: #0b1014;
   --border-color: transparent;
 }
+
 .back-icon-btn {
   background: #151c24;
   border: 1px solid #2a3441;
@@ -25,6 +26,7 @@
   cursor: pointer;
   margin-left: 15px;
 }
+
 .header-title {
   font-family: 'Impact', 'Arial Black', sans-serif;
   font-size: 18px;
@@ -39,11 +41,35 @@
   background: #0b1014;
   border-bottom: 1px solid #151a21;
 }
-.step-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #64748b; }
-.step-item.active { color: #ffffff; }
-.step-icon-wrapper { font-size: 20px; margin-bottom: 2px; }
-.step-label { font-size: 12px; font-weight: 600; }
-.step-divider { width: 20px; height: 2px; background-color: #22c55e; margin-top: -15px; }
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+}
+
+.step-item.active {
+  color: #ffffff;
+}
+
+.step-icon-wrapper {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.step-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-divider {
+  width: 20px;
+  height: 2px;
+  background-color: #22c55e;
+  margin-top: -15px;
+}
 
 /* Main Container */
 .payment-container {
@@ -64,21 +90,74 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap; 
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
 }
 
-.summary-title { font-size: 16px; font-weight: 500; color: #ffffff; margin: 0; }
-.coupon-text { font-size: 14px; color: #8b9bb4; cursor: pointer; margin: 0; }
-.summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-.product-name { font-size: 15px; color: #8b9bb4; }
-.product-price { font-size: 16px; color: #ffffff; font-weight: 500; }
-.divider-line { height: 1px; background-color: #1a222d; margin: 15px 0; }
-.total-row { display: flex; justify-content: space-between; align-items: center; }
-.total-label { font-size: 20px; font-weight: 500; color: #ffffff; display: flex; align-items: center; gap: 8px; }
-.info-icon { color: #8b9bb4; font-size: 18px; }
-.total-amount { font-size: 22px; font-weight: 700; color: #22c55e; }
+.summary-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+}
+
+.coupon-text {
+  font-size: 14px;
+  color: #8b9bb4;
+  cursor: pointer;
+  margin: 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.product-name {
+  font-size: 15px;
+  color: #8b9bb4;
+}
+
+.product-price {
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.divider-line {
+  height: 1px;
+  background-color: #1a222d;
+  margin: 15px 0;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.total-label {
+  font-size: 20px;
+  font-weight: 500;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-icon {
+  color: #8b9bb4;
+  font-size: 18px;
+}
+
+.total-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #22c55e;
+}
 
 /* Payment Methods Section */
 .payment-section-header {
@@ -88,8 +167,23 @@
   margin-bottom: 20px;
 }
 
-.back-btn { background: transparent; color: #8b9bb4; border: none; font-size: 18px; display: flex; align-items: center; cursor: pointer; padding: 0; }
-.payment-title { font-size: 16px; font-weight: 500; color: #ffffff; margin: 0; }
+.back-btn {
+  background: transparent;
+  color: #8b9bb4;
+  border: none;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.payment-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0;
+}
 
 .payment-method-btn {
   display: flex;
@@ -108,11 +202,24 @@
   transition: all 0.2s ease;
 }
 
-.method-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+.method-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
 /* --- PAYMENT DETAILS MODAL STYLES --- */
-.payment-modal { --background: #060b0f; }
-.modal-content-container { padding: 20px; color: #ffffff; }
+.payment-modal {
+  --background: #060b0f;
+}
+
+.modal-content-container {
+  padding: 20px;
+  color: #ffffff;
+}
 
 .modal-back-header {
   display: flex;
@@ -142,9 +249,24 @@
   padding: 20px;
 }
 
-.crypto-subtitle { font-size: 12px; color: #8b9bb4; margin-bottom: 4px; }
-.crypto-title { font-size: 18px; font-weight: 600; color: #ffffff; margin-bottom: 20px; }
-.address-label { font-size: 14px; color: #8b9bb4; margin-bottom: 8px; }
+.crypto-subtitle {
+  font-size: 12px;
+  color: #8b9bb4;
+  margin-bottom: 4px;
+}
+
+.crypto-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.address-label {
+  font-size: 14px;
+  color: #8b9bb4;
+  margin-bottom: 8px;
+}
 
 .address-box {
   display: flex;
@@ -157,7 +279,12 @@
   gap: 10px;
 }
 
-.copy-icon { font-size: 20px; color: #8b9bb4; cursor: pointer; flex-shrink: 0; }
+.copy-icon {
+  font-size: 20px;
+  color: #8b9bb4;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 
 .qr-container {
   background: #1a222d;
@@ -169,11 +296,37 @@
   margin-bottom: 25px;
 }
 
-.qr-image { width: 180px; height: 180px; border-radius: 8px; background: #fff; padding: 10px; }
-.procedure-title { font-size: 14px; color: #8b9bb4; margin-bottom: 15px; }
-.procedure-list { display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; }
-.procedure-item { font-size: 14px; color: #e2e8f0; line-height: 1.5; }
-.green-text { color: #52b788; font-weight: 500; }
+.qr-image {
+  width: 180px;
+  height: 180px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+}
+
+.procedure-title {
+  font-size: 14px;
+  color: #8b9bb4;
+  margin-bottom: 15px;
+}
+
+.procedure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.procedure-item {
+  font-size: 14px;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+.green-text {
+  color: #52b788;
+  font-weight: 500;
+}
 
 .info-box {
   display: flex;
@@ -185,7 +338,12 @@
   margin-bottom: 25px;
 }
 
-.info-box-icon { color: #52b788; font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.info-box-icon {
+  color: #52b788;
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 
 .continue-btn {
   --background: #52b788;
@@ -284,7 +442,86 @@
   gap: 8px;
   font-size: 14px;
   font-weight: bold;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
   z-index: 100;
   border: 1px solid #2a3441;
+}
+
+/* 🎟️ COUPON CSS STYLES */
+.coupon-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.coupon-input {
+  flex: 1;
+  background: #1e2536;
+  border: 1px solid #2d3748;
+  color: #ffffff;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.coupon-input:focus {
+  outline: none;
+  border-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.2);
+}
+
+/* 🟢 PREMIUM APPLY BUTTON */
+.coupon-btn {
+  background: rgba(34, 197, 94, 0.1); /* Halka green background */
+  color: #22c55e; /* GREEN TEXT jo tumne manga tha */
+  border: 1px solid #22c55e; /* Green border */
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Hover Effect - Glow & Solid Green */
+.coupon-btn:not(:disabled):hover {
+  background: #22c55e;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+/* Jab input khali ho (Disabled state) */
+.coupon-btn:disabled {
+  background: #1e2536;
+  color: #64748b;
+  border: 1px solid #2d3748;
+  cursor: not-allowed;
+}
+
+/* 🔴 REMOVE BUTTON (Applied state) */
+.coupon-btn.applied {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid #ef4444;
+}
+
+.coupon-btn.applied:hover {
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.discount-row {
+  color: #22c55e !important;
+  font-weight: 500;
+}
+
+.final-total {
+  font-size: 24px;
+  color: #22c55e;
+  font-weight: bold;
 }

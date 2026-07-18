@@ -7,14 +7,11 @@ import {
   IonHeader,
   IonToolbar,
   IonTitle,
-  IonButtons,
-  IonBackButton,
   IonIcon,
   IonModal,
   IonButton,
   useIonToast,
   IonInput
-  
 } from '@ionic/react';
 import {
   briefcaseOutline,
@@ -26,11 +23,12 @@ import {
   copyOutline,
   cloudUploadOutline,
   arrowBackOutline,
-  checkmarkCircleOutline // Upload success icon
+  checkmarkCircleOutline,
+  pricetagOutline
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 
-// Icons imports (QR codes import karne ki zaroorat nahi hai, automatically banenge)
+// Icons
 import usdttrc from '../../../resources/USDT-TRC.png';
 import usdtb from '../../../resources/USDT-B.png';
 const usdterc = 'https://cryptologos.cc/logos/tether-usdt-logo.png';
@@ -41,8 +39,6 @@ import './PaymentPage.css';
 const PaymentPage: React.FC = () => {
   const history = useHistory();
   const [presentToast] = useIonToast();
-
-  // Ref for hidden file input
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // States
@@ -50,16 +46,17 @@ const PaymentPage: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState('');
   const [paymentDetails, setPaymentDetails] = useState({ title: '', address: '' });
-
-
-  // Modal Step (1 = QR Code, 2 = TXID Form)
   const [modalStep, setModalStep] = useState(1);
 
   // Form States for Step 2
   const [txid, setTxid] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null); // Screenshot Preview ke liye
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [userId, setUserId] = useState('');
+
+  // 🚨 COUPON STATES
+  const [couponCode, setCouponCode] = useState('');
+  const [isDiscountApplied, setIsDiscountApplied] = useState(false);
 
   useEffect(() => {
     const savedOrder = localStorage.getItem('checkoutData');
@@ -69,15 +66,42 @@ const PaymentPage: React.FC = () => {
     const userDataStr = localStorage.getItem('user');
     if (userDataStr) {
       const userData = JSON.parse(userDataStr);
-      setUserId(userData.id || ''); // Backend ke hisaab se id set karein
+      setUserId(userData.id || '');
     }
   }, []);
+
+  // 🚨 DISCOUNT CALCULATION LOGIC
+  const discountAmount = isDiscountApplied ? (orderData.price * 0.20) : 0;
+  const finalPrice = orderData.price - discountAmount;
+
+  const handleApplyCoupon = () => {
+    if (couponCode.trim().toUpperCase() === 'BTC20') {
+      setIsDiscountApplied(true);
+      presentToast({ 
+        message: 'Coupon Applied! 20% discount added.', 
+        duration: 1000, 
+        color: 'success',
+        position: 'top' 
+      });
+    } else {
+      setIsDiscountApplied(false);
+      presentToast({ 
+        message: 'Invalid or Expired Coupon Code.', 
+        duration: 1000, 
+        color: 'danger',
+        position: 'top' 
+      });
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setIsDiscountApplied(false);
+    setCouponCode('');
+  };
 
   // --- PAYMENT METHOD SELECTION LOGIC ---
   const handlePaymentClick = (method: string) => {
     setSelectedMethod(method);
-
-    // Addresses Setup
     if (method === 'USDT TRC20') {
       setPaymentDetails({ title: 'USDT TRC20', address: 'TC6ghLZdAYZ4KH8oHovjyiguRqgmTeTJUz' });
     } else if (method === 'USDT BEP20') {
@@ -85,11 +109,10 @@ const PaymentPage: React.FC = () => {
     } else if (method === 'USDT ERC20') {
       setPaymentDetails({ title: 'USDT ERC20', address: '0x12eA14eA58A745aEEC3aB1a7f7B0468B6C9D2263' });
     } else if (method === 'BTC') {
-      setPaymentDetails({ title: 'Bitcoin (BTC)', address: 'Your_BTC_Address_Here' }); // Ise apne hisaab se change kar lein
+      setPaymentDetails({ title: 'Bitcoin (BTC)', address: 'Your_BTC_Address_Here' }); 
     } else {
       setPaymentDetails({ title: method, address: 'DummyAddress' });
     }
-
     setModalStep(1);
     setTxid('');
     setProofFile(null);
@@ -108,13 +131,10 @@ const PaymentPage: React.FC = () => {
     }
   };
 
-  // --- PHOTO PREVIEW LOGIC ---
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       setProofFile(file);
-
-      // Image preview generate karna
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
     }
@@ -139,57 +159,41 @@ const PaymentPage: React.FC = () => {
       formData.append('userId', userId);
       formData.append('challengeSize', orderData.size.toString());
       formData.append('challengeType', orderData.type);
-      formData.append('amount', orderData.price.toString());
+      
+      // 🚨 IMPORTANT: Send FINAL PRICE to Backend, not the original price!
+      formData.append('amount', finalPrice.toFixed(2));
       formData.append('method', selectedMethod);
       formData.append('txid', txid);
       formData.append('file', proofFile); 
 
       const response = await axios.post('https://backend-server-snowy.vercel.app/api/payments', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      console.log('--- Payment Successfully Submitted to Backend ---', response.data);
+      console.log('--- Payment Successfully Submitted ---', response.data);
 
-      // 🚨 YAHAN HAI MAIN FIX 🚨
-      // Backend ko data chala gaya, ab Frontend ki memory update karo!
       const userDataStr = localStorage.getItem('user');
       if (userDataStr) {
         let userData = JSON.parse(userDataStr);
-        userData.hasPurchasedAccount = true; // Is user ko account mil gaya hai
-        localStorage.setItem('user', JSON.stringify(userData)); // Wapas save kar do
+        userData.hasPurchasedAccount = true; 
+        localStorage.setItem('user', JSON.stringify(userData)); 
       }
 
-      presentToast({
-        message: 'Submit successful!',
-        duration: 3000,
-        color: 'success',
-        position: 'top'
-      });
-
+      presentToast({ message: 'Submit successful!', duration: 1000, color: 'success', position: 'top' });
       setShowModal(false);
-
-      // 🚨 FIX 2: history.push ki jagah window.location lagaya 🚨
-      // Taki page ek baar refresh ho aur SideMenu turant naya localStorage data padh le!
       window.location.href = '/app/home'; 
 
     } catch (error) {
       console.error('API Payment Error:', error);
-      presentToast({
-        message: 'Failed to submit payment. Please try again.',
-        duration: 3000,
-        color: 'danger',
-        position: 'top'
-      });
+      presentToast({ message: 'Failed to submit payment.', duration: 1000, color: 'danger', position: 'top' });
     }
   };
+
   return (
     <IonPage>
+
       <IonHeader className="custom-header ion-no-border">
         <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top':'20px' }}>
-          {/* <IonButtons slot="start">
-            <IonBackButton defaultHref="/billing" />
-          </IonButtons> */}
           <button className="back-icon-btn" onClick={() => history.goBack()}>
             <IonIcon icon={arrowBackOutline} />
           </button>
@@ -198,8 +202,6 @@ const PaymentPage: React.FC = () => {
       </IonHeader>
 
       <IonContent className="payment-page" scrollY={true}>
-
-        {/* Top Stepper */}
         <div className="stepper-container">
           <div className="step-item active">
             <div className="step-icon-wrapper" style={{ color: '#22c55e' }}><IonIcon icon={briefcaseOutline} /></div>
@@ -218,19 +220,52 @@ const PaymentPage: React.FC = () => {
         </div>
 
         <div className="payment-container">
-          {/* Summary Card */}
+          {/* --- SUMMARY CARD WITH PROMO CODE --- */}
           <div className="summary-card">
             <div className="summary-header">
               <h3 className="summary-title">Challenge summary</h3>
             </div>
+            
             <div className="summary-row">
               <span className="product-name">{orderData.size / 1000}K {orderData.type} Student</span>
-              <span className="product-price">${orderData.price}.00</span>
+              <span className="product-price">${orderData.price.toFixed(2)}</span>
             </div>
+
+            {/* 🚨 NEW COUPON INPUT SECTION */}
+            <div className="coupon-container">
+              <input
+                type="text"
+                placeholder="Enter Promo Code"
+                className="coupon-input"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                disabled={isDiscountApplied}
+              />
+              {!isDiscountApplied ? (
+                <button className="coupon-btn" onClick={handleApplyCoupon} disabled={!couponCode}>
+                  Apply
+                </button>
+              ) : (
+                <button className="coupon-btn applied" onClick={handleRemoveCoupon}>
+                  Remove
+                </button>
+              )}
+            </div>
+
+            {/* IF DISCOUNT APPLIED, SHOW EXTRA ROW */}
+            {isDiscountApplied && (
+              <div className="summary-row discount-row">
+                <span className="product-name"><IonIcon icon={pricetagOutline} /> Discount (20%)</span>
+                <span>-${discountAmount.toFixed(2)}</span>
+              </div>
+            )}
+
             <div className="divider-line"></div>
+            
             <div className="total-row">
               <span className="total-label">Total <IonIcon icon={informationCircleOutline} className="info-icon" /></span>
-              <span className="total-amount">${orderData.price}.00</span>
+              {/* 🚨 SHOW FINAL PRICE */}
+              <span className="final-total">${finalPrice.toFixed(2)}</span>
             </div>
           </div>
 
@@ -241,7 +276,7 @@ const PaymentPage: React.FC = () => {
             <h3 className="payment-title">Choose payment method</h3>
           </div>
 
-          {/* Payment Methods (UPI is removed) */}
+          {/* Payment Methods */}
           <button className="payment-method-btn" onClick={() => handlePaymentClick('USDT TRC20')}>
             <div className="method-icon"><img src={usdttrc} alt="TRC20" style={{ width: '100%', borderRadius: '50%' }} /></div>
             USDT TRC20
@@ -269,7 +304,6 @@ const PaymentPage: React.FC = () => {
           <IonContent className="payment-page">
             <div className="modal-content-container">
 
-              {/* === STEP 1: QR CODE & INSTRUCTIONS === */}
               {modalStep === 1 && (
                 <>
                   <div className="modal-back-header">
@@ -282,6 +316,11 @@ const PaymentPage: React.FC = () => {
                   <div className="payment-details-card">
                     <div className="crypto-subtitle">CRYPTO</div>
                     <div className="crypto-title">{paymentDetails.title}</div>
+                    
+                    {/* 🚨 SHOWING DISCOUNTED PAYABLE AMOUNT IN INSTRUCTIONS */}
+                    <div className="address-label" style={{ color: '#22c55e', fontSize: '16px', marginBottom: '10px' }}>
+                      Amount to Pay: <strong>${finalPrice.toFixed(2)}</strong>
+                    </div>
 
                     <div className="address-label">Deposit Address:</div>
                     <div className="address-box">
@@ -290,7 +329,6 @@ const PaymentPage: React.FC = () => {
                     </div>
 
                     <div className="qr-container">
-                      {/* DYNAMIC QR CODE API */}
                       <img
                         src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${paymentDetails.address}`}
                         alt="QR Code"
@@ -301,10 +339,10 @@ const PaymentPage: React.FC = () => {
                     <div className="procedure-title">Procedure:</div>
                     <div className="procedure-list">
                       <div className="procedure-item">
-                        1 - Complete the transfer to the {paymentDetails.title} deposit address.
+                        1 - Complete the transfer of <strong>${finalPrice.toFixed(2)}</strong> to the {paymentDetails.title} deposit address.
                       </div>
                       <div className="procedure-item">
-                        2 - Once you get the confirmation, then enter the amount transferred along with the Proof of Transfer. - <span className="green-text">Proceed</span>
+                        2 - Once confirmed, enter TXID and upload proof. - <span className="green-text">Proceed</span>
                       </div>
                       <div className="procedure-item">
                         3 - We will verify your transaction and automatically approve your Deposit.
@@ -313,7 +351,7 @@ const PaymentPage: React.FC = () => {
 
                     <div className="info-box">
                       <IonIcon icon={informationCircleOutline} className="info-box-icon" />
-                      Point your smartphone's camera at the QR code provided by the deposit service. Ensure the QR code is within the frame and clearly visible.
+                      Point your smartphone's camera at the QR code provided by the deposit service.
                     </div>
 
                     <IonButton
@@ -327,7 +365,6 @@ const PaymentPage: React.FC = () => {
                 </>
               )}
 
-              {/* === STEP 2: FILL TXID & UPLOAD PROOF === */}
               {modalStep === 2 && (
                 <>
                   <div className="modal-back-header">
@@ -338,12 +375,14 @@ const PaymentPage: React.FC = () => {
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Amount</label>
+                    <label className="form-label">Payable Amount</label>
                     <IonInput
                       className="custom-input"
                       type="text"
-                      value={orderData.price.toFixed(2)}
+                      // 🚨 AUTO FILL FINAL DISCOUNTED PRICE HERE
+                      value={`$${finalPrice.toFixed(2)}`}
                       readonly={true}
+                      style={{ color: '#22c55e', fontWeight: 'bold' }}
                     />
                   </div>
 
@@ -366,7 +405,6 @@ const PaymentPage: React.FC = () => {
                     onChange={handleFileChange}
                   />
 
-                  {/* Upload Box with Preview */}
                   <div className={`upload-box ${!proofFile ? 'empty' : ''}`} onClick={triggerFileUpload}>
                     {proofFile && previewUrl ? (
                       <>

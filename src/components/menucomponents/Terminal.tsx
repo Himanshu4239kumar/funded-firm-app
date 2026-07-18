@@ -58,7 +58,6 @@ const Terminal: React.FC = () => {
       activeMt5Id = localStorage.getItem('activeMt5Id');
     }
 
-    // 🚨 FIX: User ID ke sath User ka Naam bhi nikal rahe hain
     const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
     const userName = currentUser?.firstName || currentUser?.name || currentUser?.user?.firstName || 'Trader';
 

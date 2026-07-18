@@ -1,0 +1,215 @@
+/* AdminCoupons.css */
+
+.admin-page-bg { 
+  --background: #0b0f19; 
+  color: #f8fafc; 
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+}
+
+.header-bar { 
+  display: flex; 
+  align-items: center; 
+  padding: 15px 20px; 
+  background: #131826; 
+  border-bottom: 1px solid #1e2536; 
+}
+
+.menu-btn { 
+  font-size: 24px; 
+  color: #f8fafc; 
+  cursor: pointer; 
+}
+
+.header-title { 
+  flex: 1; 
+  text-align: center; 
+  font-size: 18px; 
+  font-weight: bold; 
+  color: #ffffff; 
+  padding-right: 24px; 
+}
+
+/* 🚨 LAYOUT: Left aur Right Side-by-Side */
+.dashboard-layout {
+  display: flex;
+  flex-direction: column-reverse; /* Mobile par form pehle, ya table upar - column-reverse se table neeche jayegi */
+  gap: 30px;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Desktop ke liye Side-by-Side */
+@media (min-width: 992px) {
+  .dashboard-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .left-panel { flex: 2; overflow: hidden; } /* Table jyada jagah legi */
+  .right-panel { flex: 1; position: sticky; top: 20px; min-width: 350px; } /* Form right me sticky rahega */
+}
+
+/* 🛠️ FORM CARD STYLES (RIGHT PANEL) */
+.form-card { 
+  background: #131826; 
+  padding: 30px; 
+  border-radius: 12px; 
+  border: 1px solid #1e2536; 
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2); 
+}
+
+.form-title { 
+  font-size: 20px; 
+  font-weight: bold; 
+  color: #38bdf8; 
+  margin-bottom: 25px; 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  border-bottom: 1px solid #1e2536; 
+  padding-bottom: 15px; 
+}
+
+.input-group { margin-bottom: 20px; }
+.input-group label { 
+  display: block; 
+  font-size: 13px; 
+  color: #e1e5eb; 
+  margin-bottom: 8px; 
+  text-transform: uppercase; 
+  font-weight: 600; 
+  letter-spacing: 0.5px; 
+}
+
+.custom-input { 
+  background: #0b0f19; 
+  border: 1px solid #2d3748; 
+  color: #fff; 
+  padding: 14px; 
+  border-radius: 8px; 
+  width: 100%; 
+  font-size: 15px; 
+  transition: border 0.3s; 
+}
+
+.custom-input:focus { 
+  border-color: #38bdf8; 
+  outline: none; 
+  box-shadow: 0 0 0 2px rgba(56,189,248,0.1); 
+}
+
+.submit-btn { 
+  background: #22c55e; 
+  color: #fff; 
+  border: none; 
+  padding: 14px; 
+  border-radius: 8px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  width: 100%; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  gap: 8px; 
+  font-size: 16px; 
+  transition: 0.3s; 
+  margin-top: 10px; 
+}
+
+.submit-btn:hover { 
+  background: #16a34a; 
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3); 
+}
+
+.submit-btn:disabled { 
+  background: #1e2536; 
+  color: #64748b; 
+  cursor: not-allowed; 
+  box-shadow: none; 
+}
+
+/* 📋 TABLE STYLES (LEFT PANEL) */
+.table-card { 
+  background: #131826; 
+  border-radius: 12px; 
+  border: 1px solid #1e2536; 
+  overflow: hidden; 
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+}
+
+.table-header { 
+  padding: 20px; 
+  border-bottom: 1px solid #1e2536; 
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
+  font-size: 18px; 
+  font-weight: bold; 
+  color: #fff; 
+}
+
+.table-wrapper { overflow-x: auto; }
+
+.admin-table { 
+  width: 100%; 
+  border-collapse: collapse; 
+  text-align: left; 
+  min-width: 600px; 
+}
+
+.admin-table th { 
+  background: #1a2133; 
+  color: #94a3b8; 
+  font-size: 12px; 
+  padding: 16px 20px; 
+  text-transform: uppercase; 
+  border-bottom: 1px solid #2d3748; 
+  letter-spacing: 0.5px; 
+}
+
+.admin-table td { 
+  padding: 16px 20px; 
+  border-bottom: 1px solid #1e2536; 
+  color: #e2e8f0; 
+  font-size: 14px; 
+  vertical-align: middle; 
+}
+
+.badge { 
+  padding: 5px 10px; 
+  border-radius: 6px; 
+  font-size: 12px; 
+  font-weight: bold; 
+  display: inline-block; 
+}
+
+.badge-green { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+.badge-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-blue { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+.badge-purple { background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3); }
+
+/* 📅 DATE CALENDAR ICON STYLING */
+input[type="date"].custom-input::-webkit-calendar-picker-indicator {
+  filter: invert(1); /* 🚨 Yeh default black icon ko WHITE kar dega */
+  cursor: pointer;
+  transform: scale(1.4); /* 🚨 Yeh icon ko thoda BADA (40% bigger) kar dega */
+  margin-right: 2px;
+}
+
+/* 🔽 SELECT DROPDOWN ARROW STYLING */
+select.custom-input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  /* 🚨 Custom WHITE aur BADA Arrow SVG */
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 20px; /* 🚨 Arrow ka size bada karne ke liye */
+  padding-right: 45px; /* Arrow ke piche text na chhupe isliye padding */
+}
+
+/* Taki select box par click karne se blue outline na aaye */
+select.custom-input:focus {
+  outline: none;
+}

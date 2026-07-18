@@ -43,8 +43,8 @@ const Leaderboard: React.FC = () => {
   const [activeType, setActiveType] = useState('All');
   const [activeSize, setActiveSize] = useState('All');
 
-  const types = ['All', 'Challenge', 'Real', 'Instant'];
-  const sizes = ['All', '$5K', '$10K', '$15K', '$25K', '$50K', '$100K'];
+  const types = ['All', 'Challenge', 'Real'];
+  const sizes = ['All', '$5K', '$10K'];
   //  const { user: currentUser } = useSelector((state: any) => state.auth);
   // //  console.log(currentUser);
   // useEffect(()=>{

@@ -13,7 +13,7 @@ const AdminTrades: React.FC = () => {
   const [groupedStores, setGroupedStores] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   
-  // 🚨 NAYA STATE: Yeh track karega ki kaunsa MT5 ID wala box khula (open) hai
+  
   const [expandedCards, setExpandedCards] = useState<{ [key: string]: boolean }>({});
 
   useEffect(() => {

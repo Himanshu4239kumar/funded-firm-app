@@ -28,18 +28,21 @@ const AdminUserCount: React.FC = () => {
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const token = localStorage.getItem('token'); // Agar JWT use kar rahe ho
+                const token = localStorage.getItem('token');
                 const response = await axios.get('https://backend-server-snowy.vercel.app/api/auth/users', {
                 }); // axios.get ('http://localhost:8090/api/auth/users')
 
                 const data = Array.isArray(response.data) ? response.data : (response.data.users || []);
-                console.log("Backend se aane wala Total Users Data:", data);
-                setUsers(data);
+                if (data == data) {
+                    console.log("Backend se aane wala Total Users Data:", data);
+                    setUsers(data);
+                }
+
             } catch (error) {
                 console.error('Error fetching users:', error);
                 presentToast({
                     message: 'Failed to load users data.',
-                    duration: 3000,
+                    duration: 1000,
                     color: 'danger',
                     position: 'top'
                 });
@@ -50,6 +53,7 @@ const AdminUserCount: React.FC = () => {
 
         fetchUsers();
     }, [presentToast]);
+
 
     return (
         <IonPage>

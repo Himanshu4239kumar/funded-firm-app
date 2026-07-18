@@ -8,7 +8,7 @@ import {
 } from '@ionic/react';
 import axios from 'axios';
 import { menuController } from '@ionic/core/components';
-import { 
+import {
   arrowBackOutline,
   chevronForwardOutline,
   pricetagOutline,
@@ -28,27 +28,28 @@ import {
 } from 'ionicons/icons';
 import { useHistory, useLocation } from 'react-router-dom';
 import './SideMenu.css';
+import CouponCodes from './couponCodes';
 
 const SideMenu: React.FC = () => {
   const history = useHistory();
   const [user, setUser] = useState({ name: 'Trader', email: '', initials: 'TR' });
-  
+
   // Naya State: Check karne ke liye ki user ke paas account hai ya nahi
-  const [hasAccount, setHasAccount] = useState<boolean>(false); 
+  const [hasAccount, setHasAccount] = useState<boolean>(false);
 
   // Component load hone par user data fetch karna
- // Component load hone par user data fetch karna
- useEffect(() => {
+  // Component load hone par user data fetch karna
+  useEffect(() => {
     // UI mein naam dikhane ke liye basic data local se le rahe hain
     const userDataStr = localStorage.getItem('user');
-    const token = localStorage.getItem('token'); 
+    const token = localStorage.getItem('token');
 
     if (userDataStr) {
       const parsedUser = JSON.parse(userDataStr);
       const fName = parsedUser.firstName || '';
       const lName = parsedUser.lastName || '';
       const fullName = `${fName} ${lName}`.trim() || 'Trader';
-      
+
       let initials = 'TR';
       if (fName && lName) initials = (fName[0] + lName[0]).toUpperCase();
       else if (fName) initials = fName.substring(0, 2).toUpperCase();
@@ -63,11 +64,11 @@ const SideMenu: React.FC = () => {
       const fetchFreshData = async () => {
         try {
           // User ID nikalna (JSON data se)
-          const userId = parsedUser.id || parsedUser._id; 
-          
+          const userId = parsedUser.id || parsedUser._id;
+
           // Tumhari Vercel wali API (Dynamic ID ke sath)
           const apiUrl = `https://backend-server-snowy.vercel.app/api/payments/user/${userId}`;
-          
+
           const response = await axios.get(apiUrl, {
             headers: {
               'Authorization': `Bearer ${token}` // Agar backend token mangta hai toh
@@ -75,7 +76,7 @@ const SideMenu: React.FC = () => {
           });
 
           const paymentsData = response.data; // Yeh wo array hai jo screenshot mein dikh raha hai
-          
+
           // Logic: Agar array hai aur usme kuch data hai (length > 0), toh account hai!
           if (Array.isArray(paymentsData) && paymentsData.length > 0) {
             console.log("Account mil gaya! Total Payments:", paymentsData.length);
@@ -113,7 +114,7 @@ const SideMenu: React.FC = () => {
   return (
     // contentId="main" is important for Ionic Menu to know where to slide over
     <IonMenu type="overlay" contentId="main" menuId="main-menu" side="start" className="custom-side-menu">
-      
+
       <div className="menu-header">
         <button className="menu-back-btn" onClick={closeMenu}>
           <IonIcon icon={arrowBackOutline} />
@@ -122,7 +123,7 @@ const SideMenu: React.FC = () => {
       </div>
 
       <IonContent className="custom-side-menu" scrollY={true}>
-        
+
         {/* Profile Card */}
         <div className="profile-card">
           <div className="profile-initials">{user.initials}</div>
@@ -136,10 +137,10 @@ const SideMenu: React.FC = () => {
         {/* DASHBOARD / HOME SECTION (Naya add kiya hai) */}
         <div className="menu-section-title">Dashboard</div>
         <div className="menu-list">
-          <button 
-            className="menu-item" 
+          <button
+            className="menu-item"
             onClick={() => {
-              closeMenu(); 
+              closeMenu();
               history.push('/app/home'); // Yahan apne home page ka route daal dena (jaise '/dashboard' ya '/home')
             }}
           >
@@ -152,7 +153,10 @@ const SideMenu: React.FC = () => {
         {/* REWARDS SECTION */}
         <div className="menu-section-title">Rewards</div>
         <div className="menu-list">
-          <button className="menu-item" onClick={closeMenu}>
+          <button className="menu-item" onClick={() => {
+            closeMenu();
+            history.push('/couponcodes');
+          }}>
             <IonIcon icon={pricetagOutline} className="menu-icon" />
             <span className="menu-text">Coupon Codes</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
@@ -175,11 +179,11 @@ const SideMenu: React.FC = () => {
 
           {/* CONDITIONAL RENDERING: Sirf tab dikhega jab user ke paas account hoga */}
           {hasAccount && (
-            <button 
-              className="menu-item" 
+            <button
+              className="menu-item"
               onClick={() => {
-                closeMenu(); 
-                history.push('/terminal'); 
+                closeMenu();
+                history.push('/terminal');
               }}
             >
               <IonIcon icon={barChartOutline} className="menu-icon" style={{ color: '#2196F3' }} />
@@ -187,12 +191,12 @@ const SideMenu: React.FC = () => {
               <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
             </button>
           )}
-          
-          <button 
-            className="menu-item" 
+
+          <button
+            className="menu-item"
             onClick={() => {
-              closeMenu(); 
-              history.push('/trading-rules'); 
+              closeMenu();
+              history.push('/trading-rules');
             }}
           >
             <IonIcon icon={shieldCheckmarkOutline} className="menu-icon" />

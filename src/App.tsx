@@ -51,6 +51,8 @@ import AdminMenu from './components/Admin/AdminMenu/AdminMenu';
 import Terminal from './components/menucomponents/Terminal';
 import TerminalTabs from './components/menucomponents/TerminalTabs';
 import AdminTrades from './components/Admin/AdminTrades';
+import CouponCodes from './components/menucomponents/couponCodes';
+import AdminCoupons from './components/Admin/AdminCoupons';
 
 
 axios.defaults.withCredentials = true;
@@ -98,6 +100,9 @@ const App: React.FC = () => {
           <Route exact path="/trading-rules">
             <TradingRules />
           </Route>
+          <Route exact path="/couponcodes">
+            <CouponCodes />
+          </Route>
           <Route exact path="/request-payout">
             <PayoutRequest />
           </Route>
@@ -109,6 +114,9 @@ const App: React.FC = () => {
           </Route>
           <Route exact path="/admin/trades">
             <AdminTrades/>
+          </Route>
+          <Route exact path="/admin/coupons">
+            <AdminCoupons/>
           </Route>
           {/* 🌟 TERMINAL TAB WALE PAGES YAHAN HANDLE HONGE 🌟 */}
           <Route path="/terminal" component={TerminalTabs} />
