@@ -54,9 +54,10 @@ const PaymentPage: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [userId, setUserId] = useState('');
 
-  // 🚨 COUPON STATES
+  // 🚨 COUPON STATES (DYNAMIC)
   const [couponCode, setCouponCode] = useState('');
   const [isDiscountApplied, setIsDiscountApplied] = useState(false);
+  const [discountPercent, setDiscountPercent] = useState(0); // 🚨 Naya state Backend ke percent ke liye
 
   useEffect(() => {
     const savedOrder = localStorage.getItem('checkoutData');
@@ -70,24 +71,38 @@ const PaymentPage: React.FC = () => {
     }
   }, []);
 
-  // 🚨 DISCOUNT CALCULATION LOGIC
-  const discountAmount = isDiscountApplied ? (orderData.price * 0.20) : 0;
+  // 🚨 DYNAMIC DISCOUNT CALCULATION
+  const discountAmount = isDiscountApplied ? (orderData.price * (discountPercent / 100)) : 0;
   const finalPrice = orderData.price - discountAmount;
 
-  const handleApplyCoupon = () => {
-    if (couponCode.trim().toUpperCase() === 'BTC20') {
-      setIsDiscountApplied(true);
-      presentToast({ 
-        message: 'Coupon Applied! 20% discount added.', 
-        duration: 1000, 
-        color: 'success',
-        position: 'top' 
+  // 🚨 ASLI API CALL FOR DYNAMIC COUPON
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+
+    try {
+      const response = await axios.post('https://backend-server-snowy.vercel.app/api/coupons/verify', {
+        code: couponCode,
+        challengeSize: orderData.size 
       });
-    } else {
+
+      if (response.data.success) {
+        setDiscountPercent(response.data.discountPercentage);
+        setIsDiscountApplied(true);
+        presentToast({ 
+          message: `Coupon Applied! ${response.data.discountPercentage}% discount added.`, 
+          duration: 2000, 
+          color: 'success',
+          position: 'top' 
+        });
+      }
+    } catch (error: any) {
       setIsDiscountApplied(false);
+      setDiscountPercent(0);
+      
+      const msg = error.response?.data?.message || 'Invalid or Expired Coupon Code.';
       presentToast({ 
-        message: 'Invalid or Expired Coupon Code.', 
-        duration: 1000, 
+        message: msg, 
+        duration: 2500, 
         color: 'danger',
         position: 'top' 
       });
@@ -96,6 +111,7 @@ const PaymentPage: React.FC = () => {
 
   const handleRemoveCoupon = () => {
     setIsDiscountApplied(false);
+    setDiscountPercent(0);
     setCouponCode('');
   };
 
@@ -252,10 +268,10 @@ const PaymentPage: React.FC = () => {
               )}
             </div>
 
-            {/* IF DISCOUNT APPLIED, SHOW EXTRA ROW */}
+            {/* IF DISCOUNT APPLIED, SHOW EXTRA ROW DYNAMICALLY */}
             {isDiscountApplied && (
               <div className="summary-row discount-row">
-                <span className="product-name"><IonIcon icon={pricetagOutline} /> Discount (20%)</span>
+                <span className="product-name"><IonIcon icon={pricetagOutline} /> Discount ({discountPercent}%)</span>
                 <span>-${discountAmount.toFixed(2)}</span>
               </div>
             )}

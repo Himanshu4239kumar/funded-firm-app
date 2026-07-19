@@ -20,11 +20,12 @@ const BINANCE_TIMEFRAMES: { [key: string]: string } = {
 const Terminal: React.FC = () => {
   const { user: currentUser } = useSelector((state: any) => state.auth);
   
-  // 🚨 Default BTCUSDT hai. Agar direct aya toh yahi dikhega.
   const [currentSymbol, setCurrentSymbol] = useState<string>('BTCUSDT');
-  
   const [livePrice, setLivePrice] = useState<number>(0);
-  const [lotSize, setLotSize] = useState<number>(0.08);
+  
+  // 🚨 CHANGE 1: Lot size ko string banaya taaki manually typing smooth ho
+  const [lotSize, setLotSize] = useState<string>('0.08'); 
+  
   const [activeTimeframe, setActiveTimeframe] = useState<string>('M15');
   const [showDropdown, setShowDropdown] = useState<boolean>(false);
   const [candleCountdown, setCandleCountdown] = useState<string>('00:00');
@@ -61,25 +62,33 @@ const Terminal: React.FC = () => {
     const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
     const userName = currentUser?.firstName || currentUser?.name || currentUser?.user?.firstName || 'Trader';
 
+    // 🚨 CHANGE 2: String ko Number mein convert karke trade lagayenge
+    const finalLotSize = parseFloat(lotSize);
+
     if (!activeMt5Id || !userId) {
       presentToast({ message: "Error: No Account Selected!", duration: 2000, color: 'danger' });
+      return;
+    }
+
+    if (isNaN(finalLotSize) || finalLotSize < 0.01) {
+      presentToast({ message: "Invalid Lot Size!", duration: 2000, color: 'danger' });
       return;
     }
 
     try {
       const response = await axios.post('https://backend-server-snowy.vercel.app/api/trades/open', {
         userId: userId,
-        userName: userName, // 🚨 AB NAAM BHI BACKEND PAR JAYEGA
+        userName: userName,
         mt5Id: activeMt5Id,
         symbol: currentSymbol,
         tradeType: type,
-        lotSize: lotSize,
+        lotSize: finalLotSize, // Yahan final number jayega
         openPrice: parseFloat(currentTradePrice)
       });
 
       if (response.data.success) {
         presentToast({
-          message: `${type} ${lotSize} ${currentSymbol} Placed at ${currentTradePrice}`,
+          message: `${type} ${finalLotSize} ${currentSymbol} Placed at ${currentTradePrice}`,
           duration: 2000,
           position: 'bottom',
           color: type === 'BUY' ? 'success' : 'danger',
@@ -95,6 +104,13 @@ const Terminal: React.FC = () => {
         position: 'bottom'
       });
     }
+  };
+
+  // 🚨 CHANGE 3: Logic to handle onBlur (focus hatne par auto-correct format)
+  const handleLotBlur = () => {
+    let val = parseFloat(lotSize);
+    if (isNaN(val) || val < 0.01) val = 0.01;
+    setLotSize(val.toFixed(2));
   };
 
   useEffect(() => {
@@ -219,9 +235,24 @@ const Terminal: React.FC = () => {
           </div>
 
           <div className="lot-selector">
-            <IonIcon icon={caretDownOutline} className="lot-arrow" onClick={() => setLotSize(prev => Math.max(0.01, parseFloat((prev - 0.01).toFixed(2))))} />
-            <span className="lot-value">{lotSize.toFixed(2)}</span>
-            <IonIcon icon={caretUpOutline} className="lot-arrow" onClick={() => setLotSize(prev => parseFloat((prev + 0.01).toFixed(2)))} />
+            <IonIcon 
+              icon={caretDownOutline} 
+              className="lot-arrow" 
+              onClick={() => setLotSize(prev => Math.max(0.01, parseFloat(prev || '0') - 0.01).toFixed(2))} 
+            />
+            {/* 🚨 CHANGE 4: SPAN ko input mein badal diya */}
+            <input 
+              type="number"
+              className="lot-input"
+              value={lotSize}
+              onChange={(e) => setLotSize(e.target.value)}
+              onBlur={handleLotBlur}
+            />
+            <IonIcon 
+              icon={caretUpOutline} 
+              className="lot-arrow" 
+              onClick={() => setLotSize(prev => (parseFloat(prev || '0') + 0.01).toFixed(2))} 
+            />
           </div>
 
           <div className="trade-btn buy-btn" onClick={() => handleTrade('BUY')}>

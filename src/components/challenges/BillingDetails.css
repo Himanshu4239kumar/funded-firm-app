@@ -190,7 +190,7 @@
 
   gap: 5px;
 
-  background: transparent;
+  background: transparent !important;
 
   color: #8b9bb4;
 

@@ -154,11 +154,15 @@ const AdminCoupons: React.FC = () => {
                               {c.discountPercentage}% OFF
                             </td>
                             <td>
-                              {c.applicableForSize === 0 ? (
-                                <span className="badge badge-purple">ALL ACCOUNTS</span>
-                              ) : (
-                                <span className="badge badge-blue">{c.applicableForSize / 1000}K Challenge</span>
-                              )}
+                              {/* 🚨 NAYA SMART CHECK: Agar size missing hai, 0 hai, ya purani spelling hai, toh sabko 'ALL ACCOUNTS' dikhao */}
+                              {(() => {
+                                const size = c.applicableForSize || c.applicableforSize || 0;
+                                return size === 0 ? (
+                                  <span className="badge badge-purple">ALL ACCOUNTS</span>
+                                ) : (
+                                  <span className="badge badge-blue">{size / 1000}K Challenge</span>
+                                );
+                              })()}
                             </td>
                             <td>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

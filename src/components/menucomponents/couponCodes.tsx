@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { IonPage, IonContent, IonIcon, useIonToast, IonSpinner } from '@ionic/react';
-import { 
-  ticketOutline, 
-  copyOutline, 
-  checkmarkOutline, 
+import {
+  ticketOutline,
+  copyOutline,
+  checkmarkOutline,
   chevronBackOutline,
   sparklesOutline
 } from 'ionicons/icons';
@@ -14,7 +14,7 @@ import './CouponCodes.css'; // Tumhari banayi hui CSS file
 const CouponCodes: React.FC = () => {
   const history = useHistory();
   const [presentToast] = useIonToast();
-  
+
   const [coupons, setCoupons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -38,7 +38,7 @@ const CouponCodes: React.FC = () => {
   const handleCopy = (code: string) => {
     navigator.clipboard.writeText(code);
     setCopiedCode(code);
-    
+
     presentToast({
       message: `Code ${code} Copied Successfully!`,
       duration: 2000,
@@ -56,7 +56,7 @@ const CouponCodes: React.FC = () => {
   return (
     <IonPage>
       <IonContent className="coupon-page-bg">
-        
+
         {/* TOP HEADER */}
         <div className="header-bar">
           <IonIcon icon={chevronBackOutline} className="back-btn" onClick={() => history.goBack()} />
@@ -64,10 +64,10 @@ const CouponCodes: React.FC = () => {
         </div>
 
         <div className="page-container">
-          
+
           <div className="reward-title-section">
             <IonIcon icon={ticketOutline} style={{ fontSize: '48px', color: '#38bdf8' }} />
-            <h2>Exclusive Offers <IonIcon icon={sparklesOutline} style={{ color: '#fbbf24' }}/></h2>
+            <h2>Exclusive Offers <IonIcon icon={sparklesOutline} style={{ color: '#fbbf24' }} /></h2>
             <p>Claim your special discounts today!</p>
           </div>
 
@@ -87,14 +87,23 @@ const CouponCodes: React.FC = () => {
               <div className="coupon-card" key={index} style={{ marginBottom: '20px' }}>
                 <div className="coupon-inner">
                   <div className="discount-text">{coupon.discountPercentage}% OFF</div>
-                  <div className="discount-label">On {coupon.applicableForSize / 1000}K Challenge</div>
-                  
+                  <div className="discount-label">
+                    {(() => {
+                      const size = coupon.applicableForSize || coupon.applicableforSize || 0;
+                      return size === 0 ? (
+                        "ON ALL ACCOUNTS"
+                      ) : (
+                        `ON ${size / 1000}K CHALLENGE`
+                      );
+                    })()}
+                  </div>
+
                   <div className="code-box-wrapper" onClick={() => handleCopy(coupon.code)}>
                     <div className="code-box">
                       <span className="the-code">{coupon.code}</span>
-                      <IonIcon 
-                        icon={copiedCode === coupon.code ? checkmarkOutline : copyOutline} 
-                        className="copy-btn-icon" 
+                      <IonIcon
+                        icon={copiedCode === coupon.code ? checkmarkOutline : copyOutline}
+                        className="copy-btn-icon"
                       />
                     </div>
                   </div>

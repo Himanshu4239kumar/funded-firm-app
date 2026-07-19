@@ -230,3 +230,27 @@
 .active-tab {
   color: #2196F3;
 }
+/* 🚨 NEW CSS FOR LOT INPUT */
+.lot-input {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 18px; /* Size apni jarurat ke hisaab se adjust kar lena */
+  font-weight: 700;
+  text-align: center;
+  width: 65px;
+  outline: none;
+  font-family: inherit;
+}
+
+/* Chrome, Safari, Edge, Opera mein input ke ander aane wale up/down arrows (spinners) chupane ke liye */
+.lot-input::-webkit-outer-spin-button,
+.lot-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox ke liye spinners chupana */
+.lot-input[type=number] {
+  -moz-appearance: textfield;
+}
