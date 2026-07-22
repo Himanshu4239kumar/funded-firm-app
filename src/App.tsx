@@ -53,6 +53,7 @@ import TerminalTabs from './components/menucomponents/TerminalTabs';
 import AdminTrades from './components/Admin/AdminTrades';
 import CouponCodes from './components/menucomponents/couponCodes';
 import AdminCoupons from './components/Admin/AdminCoupons';
+import HelpSupport from './components/menucomponents/help&support/HelpSupport';
 
 
 axios.defaults.withCredentials = true;
@@ -102,6 +103,9 @@ const App: React.FC = () => {
           </Route>
           <Route exact path="/couponcodes">
             <CouponCodes />
+          </Route>
+          <Route exact path="/helpsupport">
+            <HelpSupport/>
           </Route>
           <Route exact path="/request-payout">
             <PayoutRequest />

@@ -218,7 +218,10 @@ const SideMenu: React.FC = () => {
             <span className="menu-text">Notifications</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
           </button>
-          <button className="menu-item" onClick={closeMenu}>
+          <button className="menu-item" onClick={() => {
+            closeMenu();
+            history.push('/helpsupport');
+          }}>
             <IonIcon icon={helpCircleOutline} className="menu-icon" />
             <span className="menu-text">Help & Support</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
