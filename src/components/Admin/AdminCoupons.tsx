@@ -12,10 +12,13 @@ import {
   ticketOutline, 
   addCircleOutline, 
   calendarOutline,
-  layersOutline
+  layersOutline,
+  trashOutline,
+  createOutline,
+  saveOutline,
+  closeOutline
 } from 'ionicons/icons';
 import axios from 'axios';
-
 
 import './AdminCoupons.css'; 
 
@@ -29,9 +32,12 @@ const AdminCoupons: React.FC = () => {
   const [size, setSize] = useState('0'); // '0' ka matlab All Accounts
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // 🚨 Data States
+  // 🚨 Data & Edit States
   const [coupons, setCoupons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editExpiry, setEditExpiry] = useState<string>('');
 
   useEffect(() => {
     fetchCoupons();
@@ -63,15 +69,14 @@ const AdminCoupons: React.FC = () => {
         code: code,
         discountPercentage: Number(discount),
         expiryDate: expiry,
-        applicableForSize: Number(size) // 0 means All Accounts
+        applicableForSize: Number(size),
+        isActive: true // Default naya coupon active rahega
       };
-      console.log(payload);
 
       await axios.post('https://backend-server-snowy.vercel.app/api/coupons/create', payload);
       
       presentToast({ message: 'Coupon Created Successfully!', duration: 2000, color: 'success', position: 'top' });
       
-      // Form reset karo aur list update karo
       setCode('');
       setDiscount('');
       setExpiry('');
@@ -83,6 +88,43 @@ const AdminCoupons: React.FC = () => {
       presentToast({ message: msg, duration: 2000, color: 'danger', position: 'top' });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // 🚨 SOFT DELETE FUNCTION (DB se nahi hatega, sirf User ke liye disable hoga)
+  const handleDeleteCoupon = async (id: string) => {
+    if (!window.confirm("Are you sure you want to disable this coupon for users? (It will remain in your Admin list)")) return;
+    
+    try {
+      // DELETE ki jagah PUT request bhej rahe hain isActive: false karne ke liye
+      await axios.put(`https://backend-server-snowy.vercel.app/api/coupons/${id}`, { isActive: false });
+      presentToast({ message: 'Coupon disabled for users!', duration: 2000, color: 'success', position: 'top' });
+      fetchCoupons();
+    } catch (error) {
+      presentToast({ message: 'Failed to disable coupon', duration: 2000, color: 'danger', position: 'top' });
+    }
+  };
+
+  // 🚨 EDIT FUNCTIONS
+  const startEdit = (coupon: any) => {
+    const id = coupon._id || coupon.id;
+    setEditingId(id);
+    
+    const d = new Date(coupon.expiryDate);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    setEditExpiry(`${yyyy}-${mm}-${dd}`);
+  };
+
+  const handleUpdateExpiry = async (id: string) => {
+    try {
+      await axios.put(`https://backend-server-snowy.vercel.app/api/coupons/${id}`, { expiryDate: editExpiry });
+      presentToast({ message: 'Expiry Date Updated!', duration: 2000, color: 'success', position: 'top' });
+      setEditingId(null);
+      fetchCoupons();
+    } catch (error) {
+      presentToast({ message: 'Failed to update coupon', duration: 2000, color: 'danger', position: 'top' });
     }
   };
 
@@ -110,7 +152,6 @@ const AdminCoupons: React.FC = () => {
 
         <div className="dashboard-layout">
           
-          {/* 📋 LEFT PANEL: ALL COUPONS TABLE */}
           <div className="left-panel">
             <div className="table-card">
               <div className="table-header">
@@ -126,24 +167,31 @@ const AdminCoupons: React.FC = () => {
                       <th>Valid For</th>
                       <th>Expiry Date</th>
                       <th>Status</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', padding: '40px' }}>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '40px' }}>
                           <IonSpinner name="crescent" color="primary" />
                         </td>
                       </tr>
                     ) : coupons.length === 0 ? (
                       <tr>
-                        <td colSpan={5} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
                           No coupons found. Create your first coupon on the right!
                         </td>
                       </tr>
                     ) : (
                       coupons.map((c, index) => {
                         const expired = isExpired(c.expiryDate);
+                        const rowId = c._id || c.id;
+                        const isEditingThisRow = editingId === rowId;
+                        
+                        // Default true maano agar isActive undefiend ho database mein
+                        const isActive = c.isActive !== false; 
+
                         return (
                           <tr key={index}>
                             <td style={{ fontWeight: 'bold', color: '#fff', fontSize: '15px' }}>
@@ -154,7 +202,6 @@ const AdminCoupons: React.FC = () => {
                               {c.discountPercentage}% OFF
                             </td>
                             <td>
-                              {/* 🚨 NAYA SMART CHECK: Agar size missing hai, 0 hai, ya purani spelling hai, toh sabko 'ALL ACCOUNTS' dikhao */}
                               {(() => {
                                 const size = c.applicableForSize || c.applicableforSize || 0;
                                 return size === 0 ? (
@@ -165,17 +212,47 @@ const AdminCoupons: React.FC = () => {
                               })()}
                             </td>
                             <td>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <IonIcon icon={calendarOutline} style={{ color: '#94a3b8' }}/> 
-                                {formatDate(c.expiryDate)}
-                              </div>
+                              {isEditingThisRow ? (
+                                <input 
+                                  type="date" 
+                                  value={editExpiry} 
+                                  onChange={(e) => setEditExpiry(e.target.value)}
+                                  style={{ padding: '5px', borderRadius: '5px', background: '#1e293b', color: 'white', border: '1px solid #38bdf8', outline: 'none' }}
+                                />
+                              ) : (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <IonIcon icon={calendarOutline} style={{ color: '#94a3b8' }}/> 
+                                  {formatDate(c.expiryDate)}
+                                </div>
+                              )}
                             </td>
                             <td>
-                              {expired || !c.isActive ? (
+                              {/* 🚨 NAYA SMART STATUS LOGIC */}
+                              {!isActive ? (
+                                <span className="badge badge-red" style={{ background: '#7f1d1d' }}>DISABLED</span>
+                              ) : expired ? (
                                 <span className="badge badge-red">EXPIRED</span>
                               ) : (
                                 <span className="badge badge-green">ACTIVE</span>
                               )}
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                {isEditingThisRow ? (
+                                  <>
+                                    <IonIcon icon={saveOutline} title="Save" style={{ color: '#22c55e', fontSize: '20px', cursor: 'pointer' }} onClick={() => handleUpdateExpiry(rowId)} />
+                                    <IonIcon icon={closeOutline} title="Cancel" style={{ color: '#ef4444', fontSize: '22px', cursor: 'pointer' }} onClick={() => setEditingId(null)} />
+                                  </>
+                                ) : (
+                                  <>
+                                    <IonIcon icon={createOutline} title="Edit Expiry" style={{ color: '#38bdf8', fontSize: '20px', cursor: 'pointer' }} onClick={() => startEdit(c)} />
+                                    {/* Agar pehle se disabled hai toh Trash icon hide kardo */}
+                                    {isActive && (
+                                      <IonIcon icon={trashOutline} title="Disable Coupon" style={{ color: '#ef4444', fontSize: '20px', cursor: 'pointer' }} onClick={() => handleDeleteCoupon(rowId)} />
+                                    )}
+                                  </>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -187,7 +264,6 @@ const AdminCoupons: React.FC = () => {
             </div>
           </div>
 
-          {/* 🛠️ RIGHT PANEL: CREATE COUPON FORM */}
           <div className="right-panel">
             <div className="form-card">
               <div className="form-title">

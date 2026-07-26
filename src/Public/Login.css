@@ -1,61 +1,175 @@
 /* src/auth/Login.css */
 
-.login-page {
-  /* Creating the dark background with subtle glowing gradients */
-  --background: radial-gradient(circle at top left, rgba(74, 35, 35, 0.4) 0%, transparent 40%),
-                radial-gradient(circle at top right, rgba(56, 32, 74, 0.4) 0%, transparent 40%),
-                #0b1014; 
+/* Page Background */
+.login-page-bg {
+  --background: #06090c;
+  position: relative;
+  overflow: hidden;
 }
 
-.login-container {
-  padding: 40px 24px;
+/* 🌟 AMBIENT BACKGROUND LIGHT BLOBS */
+.bg-glow-blob {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(100px);
+  opacity: 0.35;
+}
+
+.blob-1 {
+  top: 10%;
+  left: 15%;
+  background: radial-gradient(circle, #00f38d 0%, rgba(0,243,141,0) 70%);
+}
+
+.blob-2 {
+  bottom: 15%;
+  right: 15%;
+  background: radial-gradient(circle, #00d2ff 0%, rgba(0,210,255,0) 70%);
+}
+
+.login-wrapper {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
   justify-content: center;
-  min-height: 100%;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
 }
 
-.header-text h1 {
-  font-size: 32px;
+/* 🚨 MULTI-COLOR CONIC GLOW CARD */
+.login-glow-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background-color: rgba(18, 22, 27, 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 2px; 
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.login-glow-card::before,
+.login-glow-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg, 
+    transparent 50%, 
+    rgba(0, 243, 141, 0.15) 70%, 
+    #00f38d 88%, 
+    #00d2ff 95%,
+    #ffffff 100%
+  );
+  animation: border-rotate 5s linear infinite;
+}
+
+.login-glow-card::after {
+  filter: blur(20px); 
+  opacity: 0.85;
+}
+
+@keyframes border-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Inner Card */
+.login-card-inner {
+  position: relative;
+  background-color: #0b1015;
+  border-radius: 22px; 
+  padding: 40px 32px;
+  z-index: 1; 
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+/* Brand Badge & Header */
+.header-text {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.brand-badge {
+  display: inline-block;
+  background: rgba(0, 243, 141, 0.1);
+  border: 1px solid rgba(0, 243, 141, 0.25);
+  color: #00f38d;
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.header-text h2 {
   color: #ffffff;
-  margin-bottom: 8px;
-  letter-spacing: -0.5px;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 8px 0;
+  letter-spacing: 0.5px;
 }
 
 .header-text p {
   color: #8b9bb4;
-  font-size: 15px;
-  margin-top: 0;
-  margin-bottom: 35px;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.4;
 }
 
-/* Custom Input Styling */
+/* Inputs & Labels */
 .input-group {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
 }
 
 .input-label {
-  display: block;
-  color: #e2e8f0;
-  font-size: 14px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
   margin-bottom: 8px;
-  font-weight: 500;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+.label-icon {
+  color: #00f38d;
+  font-size: 14px;
+}
+
+/* Custom Input */
 .custom-input {
-  --background: #151a21;
+  --background: #05080b;
   --color: #ffffff;
-  --placeholder-color: #64748b;
+  --placeholder-color: #475569;
   --placeholder-opacity: 1;
   --padding-start: 16px;
   --padding-end: 16px;
-  --padding-top: 18px;
-  --padding-bottom: 18px;
+  --padding-top: 16px;
+  --padding-bottom: 16px;
   --border-radius: 12px;
-  border: 1px solid #2a3441;
+  border: 1px solid #1e293b;
   border-radius: 12px;
   font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.custom-input.ion-focused {
+  border-color: #00f38d;
+  box-shadow: 0 0 15px rgba(0, 243, 141, 0.2);
 }
 
 .custom-input.has-error {
@@ -65,115 +179,198 @@
 .error-text {
   color: #ef4444;
   font-size: 12px;
-  margin-top: 5px;
-  margin-left: 4px;
+  margin-top: 6px;
+}
+
+/* Phone Prefix & Native Dropdown Override */
+.phone-input {
+  --padding-start: 0px; 
+}
+
+.phone-prefix {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 16px;
+  position: relative;
+}
+
+/* Dropdown trigger styling */
+.country-select {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  outline: none;
+  padding-right: 6px;
+  letter-spacing: 0.5px;
+}
+
+/* Dropdown Box (Options) Styling */
+.country-select option {
+  background-color: #12161b;
+  color: #ffffff;
+  font-size: 16px;
+  padding: 10px;
+}
+
+.prefix-dropdown-icon { 
+  font-size: 14px; 
+  color: #64748b; 
+  pointer-events: none; 
+}
+
+.vertical-divider {
+  height: 20px;
+  width: 1px;
+  background-color: #1e293b;
+  margin-left: 6px;
 }
 
 .eye-icon {
-  color: #8b9bb4;
+  color: #64748b;
   font-size: 20px;
   cursor: pointer;
   z-index: 10;
+  margin-right: 16px;
+  transition: color 0.2s;
 }
+.eye-icon:hover { color: #00f38d; }
 
-/* Options Row (Remember Me & Forgot Password) */
+/* Options Row */
 .options-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
-  font-size: 14px;
+  margin-bottom: 28px;
+  font-size: 13px;
 }
 
 .remember-me {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8b9bb4;
+  color: #94a3b8;
+  cursor: pointer;
 }
 
-/* Custom Checkbox (Normal State) */
 ion-checkbox.custom-checkbox {
   --size: 18px;
-  --border-radius: 4px;
+  --border-radius: 5px;
   --border-width: 1.5px;
-  --border-color: #334155;
-  
-  /* Ionic ke asli variables blue hatane ke liye */
-  --checkbox-background-checked: #22c55e !important;
-  --border-color-checked: #22c55e !important;
-  --checkmark-color: #ffffff !important;
+  --border-color: #1e293b;
+  --checkbox-background-checked: #00f38d;
+  --border-color-checked: #00f38d;
+  --checkmark-color: #05080b;
 }
 
-/* ⚠️ BULLETPROOF FIX: Agar variables fail ho jayein toh ye fix andar ja kar color badlega */
-ion-checkbox.custom-checkbox.checkbox-checked::part(container),
-ion-checkbox.custom-checkbox[aria-checked="true"]::part(container) {
-  background: #22c55e !important;
-  border-color: #22c55e !important;
-}
-
-ion-checkbox.custom-checkbox::part(mark) {
-  stroke: #ffffff !important;
-}
-.forgot-link {
-  color: #22c55e;
+.green-link {
+  color: #00f38d;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.green-link:hover {
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(0, 243, 141, 0.5);
 }
 
-/* Buttons */
-.sign-in-btn {
-  --background: linear-gradient(to right, #22c55e, #14b8a6);
-  
-  /* Niche ki 3 lines Hover, Focus aur Click par blue hone se rokengi */
-  --background-hover: linear-gradient(to right, #22c55e, #14b8a6);
-  --background-focused: linear-gradient(to right, #22c55e, #14b8a6);
-  --background-activated: linear-gradient(to right, #16a34a, #0d9488); /* Click karne par thoda dark green hoga */
-  
-  --color: #000000;
-  --border-radius: 12px;
-  font-weight: bold;
+/* 🚨 ULTRA SHIMMER SIGN IN BUTTON */
+.btn-ultra-signin {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #00f38d 0%, #00d2ff 100%);
+  color: #05080b;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
   font-size: 16px;
-  height: 56px;
-  margin-bottom: 25px;
-  --box-shadow: none;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(0, 243, 141, 0.35);
 }
+
+.btn-ultra-signin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.4), 
+    transparent
+  );
+  transition: 0.5s;
+}
+
+.btn-ultra-signin:hover::before {
+  left: 100%;
+}
+
+.btn-ultra-signin:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 243, 141, 0.5);
+}
+
 /* Divider */
 .divider {
   display: flex;
   align-items: center;
   text-align: center;
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 25px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 28px 0;
 }
-
 .divider::before,
 .divider::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid #2a3441;
+  border-bottom: 1px solid #1e293b;
 }
-
 .divider::before { margin-right: 15px; }
 .divider::after { margin-left: 15px; }
 
-/* Google Button */
-.google-btn {
-  --background: #1a222d;
-  --color: #ffffff;
-  --border-radius: 12px;
-  --border-width: 1px;
-  --border-style: solid;
-  --border-color: #2a3441;
-  font-size: 15px;
-  font-weight: 500;
-  height: 56px;
-  --box-shadow: none;
+/* 🚨 GLASS GOOGLE BUTTON */
+.btn-glass-google {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffffff;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.google-btn ion-icon {
-  color: #ea4335; /* Google Red */
+.btn-glass-google:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #334155;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.google-icon {
+  color: #ea4335;
   font-size: 20px;
   margin-right: 10px;
 }
@@ -181,52 +378,21 @@ ion-checkbox.custom-checkbox::part(mark) {
 /* Footer Link */
 .signup-footer {
   text-align: center;
-  margin-top: 30px;
+  margin-top: 28px;
   color: #8b9bb4;
   font-size: 14px;
 }
 
-.signup-link {
-  color: #22c55e;
-  text-decoration: none;
-  font-weight: 600;
-  margin-left: 5px;
-}
-/* Phone Prefix Styles (Register page se match karne ke liye) */
-.phone-prefix {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: 12px;
-  color: #e2e8f0;
+/* Chrome Autofill Fix */
+.custom-input input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 30px #05080b inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
-.flag-icon {
-  font-size: 18px;
-}
-
-.prefix-text {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.prefix-dropdown-icon {
-  font-size: 14px;
-  color: #8b9bb4;
-}
-
-.vertical-divider {
-  height: 20px;
-  width: 1px;
-  background-color: #2a3441;
-  margin-left: 6px;
-}
-/* Chrome Browser Autofill ka white box hatane ke liye */
-.custom-input input:-webkit-autofill,
-.custom-input input:-webkit-autofill:hover, 
-.custom-input input:-webkit-autofill:focus, 
-.custom-input input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 30px #151a21 inset !important;
-    -webkit-text-fill-color: #ffffff !important;
-    transition: background-color 5000s ease-in-out 0s;
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .login-wrapper { padding: 20px 15px; }
+  .login-card-inner { padding: 30px 20px; }
+  .header-text h2 { font-size: 26px; }
 }

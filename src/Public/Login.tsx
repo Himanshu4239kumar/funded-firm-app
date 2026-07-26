@@ -1,36 +1,65 @@
 // src/auth/Login.tsx
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   IonPage,
   IonContent,
   IonInput,
-  IonButton,
   IonIcon,
   IonCheckbox,
-  useIonToast
+  useIonToast,
+  IonSpinner
 } from '@ionic/react';
-import { eyeOutline, eyeOffOutline, logoGoogle, chevronDownOutline } from 'ionicons/icons';
+import { 
+  eyeOutline, 
+  eyeOffOutline, 
+  logoGoogle, 
+  chevronDownOutline,
+  callOutline,
+  lockClosedOutline
+} from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import axios from 'axios';
 import './Login.css';
 
+// 🌍 1. COUNTRY LIST DATA (Flags + Codes)
+const countries = [
+  { iso: 'IN', flag: '🇮🇳', code: '+91' },
+  { iso: 'US', flag: '🇺🇸', code: '+1' },
+  { iso: 'UK', flag: '🇬🇧', code: '+44' },
+  { iso: 'AE', flag: '🇦🇪', code: '+971' },
+  { iso: 'CA', flag: '🇨🇦', code: '+1' },
+  { iso: 'AU', flag: '🇦🇺', code: '+61' },
+  { iso: 'SG', flag: '🇸🇬', code: '+65' }
+];
+
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState(countries[0]); // Default 🇮🇳 +91
   const [presentToast] = useIonToast();
   const history = useHistory();
 
-  // Validation Schema
-  const validationSchema = Yup.object({
-    phone: Yup.string()
-      .matches(/^[6-9][0-9]{9}$/, 'Invalid number. Must be 10 digits and start with 6-9')
-      .required('Phone number is required'),
-    password: Yup.string()
-      .min(6, 'Password must be at least 6 characters')
-      .required('Password is required'),
-    rememberMe: Yup.boolean()
-  });
+  // 🌍 2. DYNAMIC VALIDATION LOGIC
+  const validationSchema = useMemo(() => {
+    return Yup.object({
+      phone: Yup.string()
+        .required('Phone number is required')
+        .test('is-valid-phone', 'Invalid phone number', function (value) {
+          if (!value) return false;
+          // India ke liye strict 10 digits
+          if (selectedCountry.iso === 'IN') {
+            return /^[6-9][0-9]{9}$/.test(value);
+          }
+          // Baaki countries ke liye 6 se 15 digits
+          return /^[0-9]{6,15}$/.test(value);
+        }),
+      password: Yup.string()
+        .min(6, 'Password must be at least 6 characters')
+        .required('Password is required'),
+      rememberMe: Yup.boolean()
+    });
+  }, [selectedCountry]);
 
   // Formik Setup
   const formik = useFormik({
@@ -39,22 +68,16 @@ const Login: React.FC = () => {
       password: '',
       rememberMe: false
     },
+    enableReinitialize: true,
     validationSchema: validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        const response = await axios.post('https://backend-server-snowy.vercel.app/api/auth/signin',
-
-          {
-            username: values.phone,
-            password: values.password
-          },
-          
-          
-        );
+        const response = await axios.post('https://backend-server-snowy.vercel.app/api/auth/signin', {
+          username: values.phone,
+          password: values.password
+        });
 
         if (response.data.accessToken) {
-          console.log('Login Success:', response.data);
-
           localStorage.setItem('token', response.data.accessToken);
           localStorage.setItem('user', JSON.stringify(response.data));
 
@@ -64,37 +87,25 @@ const Login: React.FC = () => {
             position: 'top'
           });
 
-
-          // Redirect Logic: 1 second baad Admin check karke rasta decide karega
-          // Redirect Logic: 1 second baad Admin check karke rasta decide karega
           setTimeout(() => {
-            // Backend se jo data aaya hai usko nikalna
             const userData = response.data.user || response.data;
             const roles = userData.roles || [];
 
-            // YEH HAI BULLETPROOF CHECK:
-            // Yeh check karega ki role id direct array mein hai, ya kisi object ke andar hai, ya direct "ROLE_ADMIN" likha hai
             const isAdmin = roles.some((role: any) =>
-              role === "69fb49d0e3f5fe8133be262e" ||       // Agar direct ID aa rahi hai
-              role._id === "69fb49d0e3f5fe8133be262e" ||   // Agar object ke andar _id hai
-              role.name === "ROLE_ADMIN" ||                // Agar role ka naam aa raha hai
-              role === "ROLE_ADMIN"                        // Agar direct array of strings hai
+              role === "69fb49d0e3f5fe8133be262e" || 
+              role._id === "69fb49d0e3f5fe8133be262e" || 
+              role.name === "ROLE_ADMIN" || 
+              role === "ROLE_ADMIN" 
             );
 
-            console.log("Is User Admin? :", isAdmin); // F12 daba kar console mein check karne ke liye
-
             if (isAdmin) {
-              // Agar login karne wala Admin hai, toh seedha Admin Panel par!
               window.location.href = '/admin/payouts';
             } else {
-              // Agar normal user hai, toh Home par bhejo
               window.location.href = '/buy-challenge';
             }
           }, 1000);
         }
       } catch (error: any) {
-        console.error('Login Error:', error);
-
         const errorMsg = error.response?.data?.message || 'Invalid phone number or password.';
         presentToast({
           message: errorMsg,
@@ -114,99 +125,131 @@ const Login: React.FC = () => {
 
   return (
     <IonPage>
-      <IonContent className="login-page" scrollY={true}>
-        <div className="login-container">
+      <IonContent className="login-page-bg" scrollY={true}>
+        
+        {/* 🌟 AMBIENT BACKGROUND LIGHT BLOBS */}
+        <div className="bg-glow-blob blob-1"></div>
+        <div className="bg-glow-blob blob-2"></div>
 
-          <div className="header-text">
-            <h1>Welcome Back</h1>
-            <p>Please enter your details to continue.</p>
-          </div>
+        <div className="login-wrapper">
 
-          <form onSubmit={formik.handleSubmit}>
+          {/* 🚨 ULTRA GLOWING CARD */}
+          <div className="login-glow-card">
+            <div className="login-card-inner">
 
-            {/* Phone Number Input */}
-            <div className="input-group">
-              <label className="input-label">Phone Number</label>
-              <IonInput
-                className={`custom-input ${formik.touched.phone && formik.errors.phone ? 'has-error' : ''}`}
-                type="tel"
-                placeholder="Enter your phone"
-                name="phone"
-                value={formik.values.phone}
-                onIonInput={(e) => formik.setFieldValue('phone', e.detail.value)}
-                onIonBlur={() => formik.setFieldTouched('phone', true)}
-              >
-                <div slot="start" className="phone-prefix">
-                  <span className="flag-icon">🇮🇳</span>
-                  <span className="prefix-text">+91</span>
-                  <IonIcon icon={chevronDownOutline} className="prefix-dropdown-icon" />
-                  <div className="vertical-divider"></div>
-                </div>
-              </IonInput>
-              {formik.touched.phone && formik.errors.phone ? (
-                <div className="error-text">{formik.errors.phone}</div>
-              ) : null}
-            </div>
-
-            {/* Password Input */}
-            <div className="input-group">
-              <label className="input-label">Password</label>
-              <IonInput
-                className={`custom-input ${formik.touched.password && formik.errors.password ? 'has-error' : ''}`}
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                name="password"
-                value={formik.values.password}
-                onIonInput={(e) => formik.setFieldValue('password', e.detail.value)}
-                onIonBlur={() => formik.setFieldTouched('password', true)}
-              >
-                <IonIcon
-                  slot="end"
-                  icon={showPassword ? eyeOutline : eyeOffOutline}
-                  className="eye-icon"
-                  onClick={togglePasswordVisibility}
-                />
-              </IonInput>
-              {formik.touched.password && formik.errors.password ? (
-                <div className="error-text">{formik.errors.password}</div>
-              ) : null}
-            </div>
-
-            {/* Remember Me & Forgot Password */}
-            <div className="options-row">
-              <div className="remember-me">
-                <IonCheckbox
-                  className="custom-checkbox"
-                  checked={formik.values.rememberMe}
-                  onIonChange={(e) => formik.setFieldValue('rememberMe', e.detail.checked)}
-                />
-                <label>Remember for 30 days</label>
+              {/* Header Title */}
+              <div className="header-text">
+                <span className="brand-badge">PORTAL LOGIN</span>
+                <h2>Welcome Back</h2>
+                <p>Please enter your credentials to access your trading account.</p>
               </div>
-              <a href="/forgot-password" className="forgot-link">Forgot Password</a>
+
+              <form onSubmit={formik.handleSubmit}>
+
+                {/* Phone Number Input */}
+                <div className="input-group">
+                  <label className="input-label">
+                    <IonIcon icon={callOutline} className="label-icon" /> PHONE NUMBER
+                  </label>
+                  <IonInput
+                    className={`custom-input phone-input ${formik.touched.phone && formik.errors.phone ? 'has-error' : ''}`}
+                    type="tel"
+                    placeholder="Enter your phone"
+                    name="phone"
+                    value={formik.values.phone}
+                    onIonInput={(e) => formik.setFieldValue('phone', e.detail.value)}
+                    onIonBlur={() => formik.setFieldTouched('phone', true)}
+                  >
+                    
+                    {/* 🌍 3. PREMIUM FLAG DROPDOWN */}
+                    <div slot="start" className="phone-prefix">
+                      <select 
+                        className="country-select"
+                        value={selectedCountry.iso}
+                        onChange={(e) => {
+                          const c = countries.find(x => x.iso === e.target.value);
+                          if (c) setSelectedCountry(c);
+                        }}
+                      >
+                        {countries.map((c) => (
+                          <option key={c.iso} value={c.iso}>
+                            {c.flag} {c.code}
+                          </option>
+                        ))}
+                      </select>
+                      <IonIcon icon={chevronDownOutline} className="prefix-dropdown-icon" />
+                      <div className="vertical-divider"></div>
+                    </div>
+
+                  </IonInput>
+                  {formik.touched.phone && formik.errors.phone ? (
+                    <div className="error-text">{formik.errors.phone}</div>
+                  ) : null}
+                </div>
+
+                {/* Password Input */}
+                <div className="input-group">
+                  <label className="input-label">
+                    <IonIcon icon={lockClosedOutline} className="label-icon" /> PASSWORD
+                  </label>
+                  <IonInput
+                    className={`custom-input ${formik.touched.password && formik.errors.password ? 'has-error' : ''}`}
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    name="password"
+                    value={formik.values.password}
+                    onIonInput={(e) => formik.setFieldValue('password', e.detail.value)}
+                    onIonBlur={() => formik.setFieldTouched('password', true)}
+                  >
+                    <IonIcon
+                      slot="end"
+                      icon={showPassword ? eyeOutline : eyeOffOutline}
+                      className="eye-icon"
+                      onClick={togglePasswordVisibility}
+                    />
+                  </IonInput>
+                  {formik.touched.password && formik.errors.password ? (
+                    <div className="error-text">{formik.errors.password}</div>
+                  ) : null}
+                </div>
+
+                {/* Remember Me & Forgot Password */}
+                <div className="options-row">
+                  <div className="remember-me">
+                    <IonCheckbox
+                      className="custom-checkbox"
+                      checked={formik.values.rememberMe}
+                      onIonChange={(e) => formik.setFieldValue('rememberMe', e.detail.checked)}
+                    />
+                    <label>Remember for 30 days</label>
+                  </div>
+                  <a href="/forgot-password" className="green-link">Forgot Password?</a>
+                </div>
+
+                {/* 🚨 ULTRA SHIMMER SIGN IN BUTTON */}
+                <button type="submit" className="btn-ultra-signin" disabled={formik.isSubmitting}>
+                  {formik.isSubmitting ? <IonSpinner name="crescent" color="dark" /> : 'SIGN IN'}
+                </button>
+
+              </form>
+
+              {/* Divider */}
+              <div className="divider"><span>OR CONTINUE WITH</span></div>
+
+              {/* 🚨 GLASS GOOGLE BUTTON */}
+              <button type="button" className="btn-glass-google">
+                <IonIcon icon={logoGoogle} className="google-icon" />
+                Continue with Google
+              </button>
+
+              {/* Sign Up Link */}
+              <div className="signup-footer">
+                Don't have an account?
+                <a href="/register" className="green-link" style={{ marginLeft: '6px' }}>Create Account</a>
+              </div>
+
             </div>
-
-            {/* Sign In Button */}
-            <IonButton expand="block" type="submit" className="sign-in-btn">
-              Sign In
-            </IonButton>
-
-          </form>
-
-          {/* Divider */}
-          <div className="divider">or</div>
-
-          {/* Google Login Button */}
-          <IonButton expand="block" className="google-btn" type="button">
-            <IonIcon icon={logoGoogle} />
-            Continue with Google
-          </IonButton>
-
-          {/* Sign Up Link */}
-          <div className="signup-footer">
-            Don't have an account?
-            <a href="/register" className="signup-link">Sign Up</a>
           </div>
-
         </div>
       </IonContent>
     </IonPage>

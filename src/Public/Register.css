@@ -1,117 +1,189 @@
-/* src/auth/Register.css */
-
-.register-page {
-  /* Dark background with subtle glowing gradients */
-  --background: radial-gradient(circle at top left, rgba(74, 35, 35, 0.4) 0%, transparent 40%),
-                radial-gradient(circle at top right, rgba(56, 32, 74, 0.4) 0%, transparent 40%),
-                #0b1014; 
+/* Page Background */
+.register-page-bg {
+  --background: #0b1014;
 }
 
-.register-container {
-  padding: 40px 24px;
+.register-wrapper {
   display: flex;
-  flex-direction: column;
   justify-content: center;
-  min-height: 100%;
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background-color: #0b1014;
 }
 
-.header-text h1 {
-  font-size: 32px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 8px;
-  letter-spacing: -0.5px;
+/* 🚨 MOVING GLOW BORDER ANIMATION */
+.register-glow-card {
+  position: relative;
+  width: 100%;
+  max-width: 550px;
+  background-color: #12161b;
+  border-radius: 20px;
+  padding: 3px; 
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
 }
 
-.header-text p {
-  color: #8b9bb4;
-  font-size: 15px;
-  margin-top: 0;
+.register-glow-card::before,
+.register-glow-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    from 0deg, 
+    transparent 60%, 
+    rgba(0, 243, 141, 0.2) 80%, 
+    #00f38d 95%, 
+    #ffffff 100%
+  );
+  animation: border-rotate 4s linear infinite;
+}
+
+.register-glow-card::after {
+  filter: blur(15px); 
+  opacity: 0.8;
+}
+
+@keyframes border-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Inner Card */
+.register-card-inner {
+  position: relative;
+  background-color: #0d1217;
+  border-radius: 18px; 
+  padding: 40px;
+  z-index: 1; 
+}
+
+/* Header Text */
+.register-header {
   margin-bottom: 30px;
 }
+.register-header h2 {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  margin: 0 0 8px 0;
+  letter-spacing: 0.5px;
+}
+.register-header p {
+  color: #94a3b8;
+  font-size: 15px;
+  margin: 0;
+}
 
-/* Custom Input Styling */
+/* Flex Grid for Names */
+.form-row {
+  display: flex;
+  gap: 20px;
+}
+.form-row .input-group {
+  flex: 1;
+}
+
+/* Inputs & Labels */
 .input-group {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
 }
-
 .input-label {
-  display: block;
   color: #e2e8f0;
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 700;
   margin-bottom: 8px;
-  font-weight: 500;
+  letter-spacing: 0.8px;
 }
 
-/* Custom Input Styling */
+/* Custom Ionic Input Override */
 .custom-input {
-  --background: #151a21;
+  --background: #070a0d;
   --color: #ffffff;
-  --placeholder-color: #64748b;
+  --placeholder-color: #475569;
   --placeholder-opacity: 1;
   --padding-start: 16px;
   --padding-end: 16px;
   --padding-top: 16px;
   --padding-bottom: 16px;
-  --border-radius: 12px;
-  border: 1px solid #2a3441;
-  border-radius: 12px;
-  font-size: 15px;
-  
-  /* AUTOMATIC CAPITAL BAND KARNE KE LIYE */
-  text-transform: none !important; 
+  --border-radius: 10px;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  font-size: 14px;
+  text-transform: none !important;
+  transition: all 0.3s ease;
 }
 
-/* BROWSER AUTOFILL KA WHITE BOX HATANE KE LIYE (Very Important) */
-.custom-input input:-webkit-autofill,
-.custom-input input:-webkit-autofill:hover, 
-.custom-input input:-webkit-autofill:focus, 
-.custom-input input:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 30px #151a21 inset !important;
-    -webkit-text-fill-color: #ffffff !important;
-    transition: background-color 5000s ease-in-out 0s;
+.custom-input.ion-focused {
+  border-color: #00f38d;
+  box-shadow: 0 0 0 3px rgba(0, 243, 141, 0.15);
 }
-
 .custom-input.has-error {
   border-color: #ef4444;
 }
-
 .error-text {
   color: #ef4444;
   font-size: 12px;
-  margin-top: 5px;
-  margin-left: 4px;
+  margin-top: 6px;
+  margin-left: 2px;
 }
 
-/* Phone Prefix Styles */
+/* Phone Prefix */
+.phone-input {
+  --padding-start: 0px; 
+}
 .phone-prefix {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-right: 12px;
+  padding: 0 12px 0 16px;
   color: #e2e8f0;
 }
-
-.flag-icon {
-  font-size: 18px;
-}
-
-.prefix-text {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.prefix-dropdown-icon {
-  font-size: 14px;
-  color: #8b9bb4;
-}
-
+.flag-icon { font-size: 18px; }
+.prefix-text { font-size: 15px; font-weight: 500; }
+.prefix-dropdown-icon { font-size: 14px; color: #8b9bb4; }
 .vertical-divider {
   height: 20px;
   width: 1px;
-  background-color: #2a3441;
+  background-color: #1e293b;
   margin-left: 6px;
 }
+
+/* Password Box & Eye */
+.eye-icon {
+  color: #64748b;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 10;
+  margin-right: 16px;
+}
+.eye-icon:hover { color: #ffffff; }
+
+.password-rules-box {
+  background: #070a0d;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rule-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8b9bb4; 
+  transition: color 0.3s ease;
+}
+.rule-item.valid { color: #22c55e; }
+.rule-icon { font-size: 16px; }
 
 /* Checkbox & Terms */
 .terms-row {
@@ -121,106 +193,95 @@
   margin-bottom: 25px;
   margin-top: 10px;
 }
-
 .custom-checkbox {
   --size: 20px;
   --background: transparent;
-  --border-color: #334155;
+  --border-color: #1e293b;
   --border-width: 1.5px;
   --border-radius: 6px;
-  --checkmark-color: #22c55e;
+  --checkmark-color: #000000;
+  --checkbox-background-checked: #00f38d;
+  --border-color-checked: #00f38d;
   margin-top: 2px;
 }
-
 .terms-text {
   color: #8b9bb4;
   font-size: 14px;
   line-height: 1.4;
 }
-
-.terms-link {
-  color: #22c55e;
+.green-link {
+  color: #00f38d;
   text-decoration: none;
   font-weight: 500;
+  transition: color 0.2s;
+}
+.green-link:hover { color: #ffffff; }
+
+/* 🚨 GREEN GLOW SIGN UP BUTTON 🚨 */
+.btn-white-signup {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #00f38d; /* Neon Green Background */
+  color: #ffffff; /* Ekdum White Text */
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 243, 141, 0.4); /* Green Glow Effect */
 }
 
-/* Button */
-.sign-up-btn {
-  --background: linear-gradient(to right, #22c55e, #14b8a6);
-  /* Niche ki 3 lines blue hover aur click effect ko band karengi */
-  --background-hover: linear-gradient(to right, #22c55e, #14b8a6);
-  --background-focused: linear-gradient(to right, #22c55e, #14b8a6);
-  --background-activated: linear-gradient(to right, #16a34a, #0d9488); /* Click karne par bas thoda dark green hoga */
-  
-  --color: #000000;
-  --border-radius: 12px;
-  font-weight: bold;
-  font-size: 16px;
-  height: 56px;
-  margin-bottom: 20px;
-  --box-shadow: none;
+.btn-white-signup:hover:not(:disabled) {
+  background-color: #00e082; /* Thoda dark green hover par */
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 243, 141, 0.6); /* Hover par bada glow */
+}
+
+.btn-white-signup:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 /* Footer Link */
 .signin-footer {
   text-align: center;
-  margin-top: 15px;
+  margin-top: 20px;
   color: #8b9bb4;
   font-size: 14px;
 }
-
 .signin-link {
-  color: #22c55e;
+  color: #00f38d;
   text-decoration: none;
   font-weight: 600;
   margin-left: 5px;
 }
-.eye-icon {
-  color: #8b9bb4;
-  font-size: 20px;
-  cursor: pointer;
-  z-index: 10;
-}
-/* Password Rules Box */
-.password-rules-box {
-  background: #151a21;
-  border: 1px solid #2a3441;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-top: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: all 0.3s ease;
+
+/* Browser Autofill Fix */
+.custom-input input:-webkit-autofill,
+.custom-input input:-webkit-autofill:hover, 
+.custom-input input:-webkit-autofill:focus, 
+.custom-input input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #070a0d inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
-.rule-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #8b9bb4; /* Default gray text */
-  transition: color 0.3s ease;
-}
-
-.rule-item.valid {
-  color: #22c55e; /* Green text when valid */
-}
-
-.rule-icon {
-  font-size: 16px;
-}
-/* Ionic ke andar wale asli input aur placeholder ka Capitalization force band karna */
 ion-input.custom-input,
 ion-input.custom-input input,
 ion-input.custom-input .native-input,
-.custom-input::part(native) {
+.custom-input::part(native),
+ion-input.custom-input::part(placeholder) {
     text-transform: none !important;
 }
 
-/* Placeholder text ko bhi normal (small) case mein laane ke liye */
-ion-input.custom-input::part(placeholder),
-.custom-input input::-webkit-input-placeholder,
-.custom-input input::-moz-placeholder {
-    text-transform: none !important;
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+  .register-wrapper { padding: 20px 15px; }
+  .register-card-inner { padding: 25px 20px; }
+  .form-row { flex-direction: column; gap: 0; }
 }
