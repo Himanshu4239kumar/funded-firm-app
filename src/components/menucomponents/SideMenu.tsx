@@ -24,7 +24,8 @@ import {
   documentTextOutline,
   shieldHalfOutline,
   logOutOutline,
-  homeOutline // <-- Yahan Home ka icon import kiya hai
+  homeOutline, // <-- Yahan Home ka icon import kiya hai
+  close
 } from 'ionicons/icons';
 import { useHistory, useLocation } from 'react-router-dom';
 import './SideMenu.css';
@@ -166,7 +167,7 @@ const SideMenu: React.FC = () => {
         {/* ACCOUNT SECTION */}
         <div className="menu-section-title">Account</div>
         <div className="menu-list">
-          <button className="menu-item" onClick={closeMenu}>
+          <button className="menu-item" onClick={()=>{closeMenu();history.push('/editprofile')}}>
             <IonIcon icon={personOutline} className="menu-icon" />
             <span className="menu-text">Edit Profile</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
@@ -226,7 +227,7 @@ const SideMenu: React.FC = () => {
             <span className="menu-text">Help & Support</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />
           </button>
-          <button className="menu-item" onClick={closeMenu}>
+          <button className="menu-item" onClick={()=>{ closeMenu(); history.push('/terms');}}>
             <IonIcon icon={documentTextOutline} className="menu-icon" />
             <span className="menu-text">Terms & Conditions</span>
             <IonIcon icon={chevronForwardOutline} className="menu-right-icon" />

@@ -55,6 +55,8 @@ import CouponCodes from './components/menucomponents/couponCodes';
 import AdminCoupons from './components/Admin/AdminCoupons';
 import HelpSupport from './components/menucomponents/help&support/HelpSupport';
 import AdminSupport from './components/Admin/AdminSupport';
+import TermsAndConditions from './components/menucomponents/Terms & Conditions/TermsAndConditions';
+import EditProfile from './components/menucomponents/profile/EditProfile';
 
 
 axios.defaults.withCredentials = true;
@@ -107,6 +109,12 @@ const App: React.FC = () => {
           </Route>
           <Route exact path="/helpsupport">
             <HelpSupport/>
+          </Route>
+          <Route exact path="/terms">
+            <TermsAndConditions/>
+          </Route>
+          <Route exact path="/editprofile">
+            <EditProfile/>
           </Route>
           <Route exact path="/request-payout">
             <PayoutRequest />

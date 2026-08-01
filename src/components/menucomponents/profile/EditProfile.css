@@ -1,0 +1,276 @@
+/* Toolbar */
+.profile-toolbar {
+  --background: #06090c;
+  --color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.profile-page-bg {
+  --background: #06090c;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 🌟 AMBIENT BACKGROUND LIGHT BLOBS */
+.bg-glow-blob {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(120px);
+  opacity: 0.25;
+}
+.blob-1 {
+  top: -5%;
+  left: -10%;
+  background: radial-gradient(circle, #00f38d 0%, rgba(0,243,141,0) 70%);
+}
+.blob-2 {
+  bottom: 10%;
+  right: -10%;
+  background: radial-gradient(circle, #00d2ff 0%, rgba(0,210,255,0) 70%);
+}
+
+/* Main Layout */
+.profile-wrapper {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+  min-height: 100%;
+}
+
+/* 🚨 GLASSMORPHISM MAIN CARD */
+.profile-glass-card {
+  width: 100%;
+  max-width: 900px;
+  background-color: rgba(18, 22, 27, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* 📸 Profile Photo Section */
+.profile-photo-section {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 2px solid #1e293b;
+  padding: 3px;
+  background: #0b1015;
+}
+
+.profile-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.upload-btn {
+  position: absolute;
+  bottom: 0;
+  right: -5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #00f38d;
+  color: #000;
+  border: 3px solid #12161b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.upload-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(0, 243, 141, 0.5);
+}
+
+.avatar-text h3 {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  letter-spacing: 0.5px;
+}
+.avatar-text p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Custom Divider */
+.custom-divider {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 30px 0;
+}
+
+/* 📝 FORM GRID STYLES */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+.full-width {
+  grid-column: span 2;
+  margin-bottom: 25px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.8px;
+}
+
+.kyc-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #00f38d;
+  font-size: 10px;
+  background: rgba(0, 243, 141, 0.1);
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 243, 141, 0.2);
+}
+
+/* Custom Ionic Input Override */
+.custom-input {
+  --background: #05080b;
+  --color: #ffffff;
+  --placeholder-color: #475569;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+  --border-radius: 12px;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.custom-input.ion-focused {
+  border-color: #00f38d;
+  box-shadow: 0 0 12px rgba(0, 243, 141, 0.15);
+}
+
+.input-icon {
+  color: #64748b;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.hash-icon {
+  color: #64748b;
+  font-size: 18px;
+  margin-right: 12px;
+  font-weight: bold;
+}
+
+/* Locked & Verified Input States */
+.verified-input {
+  border-color: rgba(0, 243, 141, 0.3);
+}
+.verified-input .input-icon {
+  color: #00f38d;
+}
+
+.locked-input {
+  --background: #0b1015;
+  --color: #64748b; /* Grey out text */
+  pointer-events: none; /* User cant click/edit */
+  border-color: #1e293b;
+}
+
+.locked-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+/* 🚨 FORM ACTIONS (Save Button) */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 15px;
+}
+
+.btn-save-profile {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #00f38d 0%, #00d2ff 100%);
+  color: #05080b;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 30px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(0, 243, 141, 0.25);
+  min-width: 180px;
+}
+
+.btn-save-profile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 243, 141, 0.4);
+}
+
+/* Custom Scrollbar */
+.profile-page-bg::-webkit-scrollbar { width: 8px; }
+.profile-page-bg::-webkit-scrollbar-track { background: #06090c; }
+.profile-page-bg::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+.profile-page-bg::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .profile-wrapper { padding: 20px 15px; }
+  .profile-glass-card { padding: 25px 20px; }
+  
+  .form-grid { 
+    grid-template-columns: 1fr; /* Mobile me 1 column ho jayega */
+    gap: 20px;
+  }
+  
+  .full-width { grid-column: span 1; }
+  
+  .form-actions { justify-content: center; }
+  .btn-save-profile { width: 100%; }
+}

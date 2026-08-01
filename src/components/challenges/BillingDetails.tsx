@@ -99,7 +99,7 @@ const BillingDetails: React.FC = () => {
     try {
       // 1. Backend Database se delete karne ki API call
       // (Dhyan dein: Yahan hum man kar chal rahe hain ki aapki delete API ka route yehi hai)
-      await axios.delete(`https://backend-server-snowy.vercel.app/api/addresses/${addressId}`, );
+      await axios.delete(`https://backend-server-snowy.vercel.app/api/addresses/${addressId}`,);
 
       // 2. Agar API successful rahi, toh Frontend (React State) se bhi hata do
       const updatedList = addresses.filter(addr => addr.id !== addressId);
@@ -196,13 +196,17 @@ const BillingDetails: React.FC = () => {
     setShowModal(false);
     history.push('/trading-rules');
   };
+  const openTermAndConditionS = () => {
+    setShowModal(false);
+    history.push('/terms');
+  };
 
   const allAgreed = agreements.rule1 && agreements.rule2 && agreements.rule3;
 
   return (
     <IonPage>
       <IonHeader className="custom-header ion-no-border">
-        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top':'20px'}}>
+        <IonToolbar style={{ '--background': '#0b1014', '--color': '#fff', '--padding-top': '20px' }}>
           {/* <IonButtons slot="start">
             <IonBackButton defaultHref="/accounts" />
           </IonButtons> */}
@@ -420,7 +424,7 @@ const BillingDetails: React.FC = () => {
               </div>
               <div className="agreement-item">
                 <IonCheckbox className="agreement-checkbox" checked={agreements.rule3} onIonChange={e => setAgreements({ ...agreements, rule3: e.detail.checked })} />
-                <p className="agreement-text">I declare that I have read and agreed with the <span className="green-link">Terms & Conditions</span>.</p>
+                <p className="agreement-text">I declare that I have read and agreed with the <span className="green-link" onClick={openTermAndConditionS}>Terms & Conditions</span>.</p>
               </div>
             </div>
 
