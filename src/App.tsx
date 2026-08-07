@@ -58,15 +58,18 @@ import AdminSupport from './components/Admin/AdminSupport';
 import TermsAndConditions from './components/menucomponents/Terms & Conditions/TermsAndConditions';
 import EditProfile from './components/menucomponents/profile/EditProfile';
 
-
 axios.defaults.withCredentials = true;
 
 setupIonicReact();
 
 const App: React.FC = () => {
+  // 👇 YAHAN HUMNE CONDITION LAGA DI (GitHub ke liye rasta set kar diya)
+  const baseRasta = import.meta.env.PROD ? '/funded-firm-app/' : '/';
+
   return (
     <IonApp>
-      <IonReactRouter>
+      {/* 👇 Yahan Router me 'basename' daal diya */}
+      <IonReactRouter basename={baseRasta}>
 
         <SideMenu />
         <AdminMenu />
@@ -138,7 +141,6 @@ const App: React.FC = () => {
           <Route path="/terminal" component={TerminalTabs} />
           
         </IonRouterOutlet>
-
 
       </IonReactRouter>
     </IonApp>
