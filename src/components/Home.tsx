@@ -163,10 +163,10 @@ const Home: React.FC = () => {
                 mt5Id: generateMT5Id(acc._id || acc.id)
               }));
               setAccounts(accountsWithMT5);
-              
+
               // LocalStorage se memory nikalna ya default set karna
               const activeId = localStorage.getItem('activeMt5Id') || accountsWithMT5[0].mt5Id;
-              const activeAcc = accountsWithMT5.find((a:any) => a.mt5Id === activeId) || accountsWithMT5[0];
+              const activeAcc = accountsWithMT5.find((a: any) => a.mt5Id === activeId) || accountsWithMT5[0];
               setSelectedAccount(activeAcc);
               localStorage.setItem('activeMt5Id', activeAcc.mt5Id);
 
