@@ -226,21 +226,13 @@ const Login: React.FC = () => {
                   <a href="/forgot-password" className="green-link">Forgot Password?</a>
                 </div>
 
-                {/* 🚨 ULTRA SHIMMER SIGN IN BUTTON */}
+                {/*  ULTRA SHIMMER SIGN IN BUTTON */}
                 <button type="submit" className="btn-ultra-signin" disabled={formik.isSubmitting}>
                   {formik.isSubmitting ? <IonSpinner name="crescent" color="dark" /> : 'SIGN IN'}
                 </button>
 
               </form>
 
-              {/* Divider */}
-              <div className="divider"><span>OR CONTINUE WITH</span></div>
-
-              {/* 🚨 GLASS GOOGLE BUTTON */}
-              <button type="button" className="btn-glass-google">
-                <IonIcon icon={logoGoogle} className="google-icon" />
-                Continue with Google
-              </button>
 
               {/* Sign Up Link */}
               <div className="signup-footer">

@@ -99,7 +99,7 @@ const Home: React.FC = () => {
     else setGreeting('Good evening');
   }, []);
 
-  // 🚨 FIX: Function ko useIonViewWillEnter ke bahar rakha hai taaki sab use kar sakein
+  // FIX: Function ko useIonViewWillEnter ke bahar rakha hai taaki sab use kar sakein
   const fetchDashboardStats = (userId: string, mt5Id: string) => {
     // 1. Fetch Payouts (Withdrawn Amount)
     axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
@@ -110,7 +110,7 @@ const Home: React.FC = () => {
         }
       }).catch(err => console.log("Payout Error:", err));
 
-    // 2. Fetch Closed Trades (Profit aur Performance Stats) - 🚨 URL FIXED
+    // 2. Fetch Closed Trades (Profit aur Performance Stats) - URL FIXED
     axios.get(`https://backend-server-snowy.vercel.app/api/trades/closed/${userId}/${mt5Id}`)
       .then(res => {
         if (res.data && res.data.success) {
