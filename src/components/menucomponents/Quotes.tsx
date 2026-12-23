@@ -34,7 +34,7 @@ const Quotes: React.FC = () => {
 
   useEffect(() => {
     const streams = TARGET_SYMBOLS.map(s => s.toLowerCase() + '@ticker').join('/');
-    const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+    const ws = new WebSocket(`wss://data-stream.binance.vision/stream?streams=${streams}`);
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);

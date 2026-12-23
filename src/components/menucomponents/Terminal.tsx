@@ -142,7 +142,7 @@ const Terminal: React.FC = () => {
 
     const binanceInterval = BINANCE_TIMEFRAMES[activeTimeframe];
 
-    fetch(`https://api.binance.com/api/v3/klines?symbol=${currentSymbol}&interval=${binanceInterval}&limit=5000`)
+    fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${currentSymbol}&interval=${binanceInterval}&limit=1000`)
       .then((res) => res.json())
       .then((data) => {
         const formattedData = data.map((d: any) => ({
@@ -158,7 +158,7 @@ const Terminal: React.FC = () => {
       .catch((err) => console.error("History Fetch Error:", err));
 
     const wsStreamName = currentSymbol.toLowerCase();
-    const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${wsStreamName}@kline_${binanceInterval}`);
+    const ws = new WebSocket(`wss://data-stream.binance.vision/ws/${wsStreamName}@kline_${binanceInterval}`);
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);

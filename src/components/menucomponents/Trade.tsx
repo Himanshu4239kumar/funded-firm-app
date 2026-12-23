@@ -95,7 +95,7 @@ const Trade: React.FC = () => {
     const uniqueSymbols = Array.from(new Set(openTrades.map(t => t.symbol.toLowerCase())));
     const streams = uniqueSymbols.map(s => `${s}@ticker`).join('/');
     
-    const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+    const ws = new WebSocket(`wss://data-stream.binance.vision/stream?streams=${streams}`);
 
     ws.onmessage = (event) => {
       const message = JSON.parse(event.data);
