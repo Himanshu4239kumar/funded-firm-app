@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { IonPage, IonContent, IonIcon, useIonViewWillEnter } from '@ionic/react';
-import { useHistory } from 'react-router-dom';
 import { menuController } from '@ionic/core/components';
 import {
-  menuOutline, notificationsOutline, bagHandleOutline, chevronDownOutline,
+  menuOutline, notificationsOutline, chevronDownOutline,
   pulseOutline, trendingUpOutline, scaleOutline, swapVerticalOutline,
   shieldCheckmarkOutline, locateOutline, checkmarkOutline
 } from 'ionicons/icons';
@@ -25,7 +24,7 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, T
 const SemiCircleGauge = ({ value, color, label, subLabel }: { value: number, color: string, label: string, subLabel: string }) => {
   const radius = 40;
   const circumference = Math.PI * radius;
-  const safeValue = isNaN(value) ? 0 : value;
+  const safeValue = Math.min(100, Math.max(0, isNaN(value) ? 0 : value));
   const strokeDashoffset = circumference - (safeValue / 100) * circumference;
 
   return (
@@ -61,7 +60,7 @@ const Home: React.FC = () => {
   const [showAccountPopover, setShowAccountPopover] = useState(false);
   const [isOnline, setIsOnline] = useState<boolean>(true);
 
-  // 🚨 Naye States Asli Data Ke Liye
+  const [closedTrades, setClosedTrades] = useState<any[]>([]);
   const [realizedPnl, setRealizedPnl] = useState(0);
   const [withdrawnAmount, setWithdrawnAmount] = useState(0);
   const [tradeStats, setTradeStats] = useState({
@@ -99,22 +98,25 @@ const Home: React.FC = () => {
     else setGreeting('Good evening');
   }, []);
 
-  // FIX: Function ko useIonViewWillEnter ke bahar rakha hai taaki sab use kar sakein
   const fetchDashboardStats = (userId: string, mt5Id: string) => {
     // 1. Fetch Payouts (Withdrawn Amount)
     axios.get(`https://backend-server-snowy.vercel.app/api/payouts/user/${userId}`)
       .then(res => {
         if (res.data) {
-          const totalWithdrawn = res.data.filter((r: any) => r.status !== 'Rejected' && r.mt5Id === mt5Id).reduce((sum: number, req: any) => sum + req.amount, 0);
+          const totalWithdrawn = res.data
+            .filter((r: any) => r.status !== 'Rejected' && r.mt5Id === mt5Id)
+            .reduce((sum: number, req: any) => sum + (Number(req.amount) || 0), 0);
           setWithdrawnAmount(totalWithdrawn);
         }
       }).catch(err => console.log("Payout Error:", err));
 
-    // 2. Fetch Closed Trades (Profit aur Performance Stats) - URL FIXED
+    // 2. Fetch Closed Trades (Profit, Chart & Risk Stats)
     axios.get(`https://backend-server-snowy.vercel.app/api/trades/closed/${userId}/${mt5Id}`)
       .then(res => {
         if (res.data && res.data.success) {
-          const trades = res.data.trades;
+          const trades = res.data.trades || [];
+          setClosedTrades(trades);
+
           let totalPnl = 0;
           let wins = 0;
           let losses = 0;
@@ -122,20 +124,20 @@ const Home: React.FC = () => {
           let grossLoss = 0;
 
           trades.forEach((t: any) => {
-            const pnl = t.pnl || 0;
+            const pnl = Number(t.pnl) || 0;
             totalPnl += pnl;
             if (pnl > 0) {
               wins++;
               grossProfit += pnl;
             } else if (pnl < 0) {
               losses++;
-              grossLoss += Math.abs(pnl); // Ensure gross loss is positive for calculation
+              grossLoss += Math.abs(pnl);
             }
           });
 
           setRealizedPnl(totalPnl);
 
-          const total = wins + losses;
+          const total = trades.length;
           setTradeStats({
             totalTrades: total,
             winningTrades: wins,
@@ -149,12 +151,10 @@ const Home: React.FC = () => {
       }).catch(err => console.log("Trades Error:", err));
   };
 
-  // 🚨 API SE DATA FETCH KARNA
   useIonViewWillEnter(() => {
     if (currentUser) {
       const userId = currentUser.id || currentUser._id || currentUser.user?.id;
       if (userId) {
-        // Fetch Accounts
         axios.get(`https://backend-server-snowy.vercel.app/api/payments/user/${userId}`)
           .then(res => {
             if (res.data && res.data.length > 0) {
@@ -164,13 +164,11 @@ const Home: React.FC = () => {
               }));
               setAccounts(accountsWithMT5);
 
-              // LocalStorage se memory nikalna ya default set karna
               const activeId = localStorage.getItem('activeMt5Id') || accountsWithMT5[0].mt5Id;
               const activeAcc = accountsWithMT5.find((a: any) => a.mt5Id === activeId) || accountsWithMT5[0];
               setSelectedAccount(activeAcc);
               localStorage.setItem('activeMt5Id', activeAcc.mt5Id);
 
-              // Function call
               fetchDashboardStats(userId, activeAcc.mt5Id);
             } else {
               const dummyFallback = { mt5Id: "No Account", challengeSize: 0, challengeType: "" };
@@ -189,26 +187,88 @@ const Home: React.FC = () => {
     setShowAccountPopover(false);
     const userId = currentUser?.id || currentUser?._id || currentUser?.user?.id;
     if (userId) {
-      fetchDashboardStats(userId, acc.mt5Id); // 🚨 Yahan ab successfully call ho jayega
+      fetchDashboardStats(userId, acc.mt5Id);
     }
-  }
+  };
 
-  // 🚨 FINAL LIVE BALANCE CALCULATION
+  // --- LIVE BALANCE & DYNAMIC RISK RULES ---
   const baseAccountSize = Number(selectedAccount?.challengeSize) || 0;
   const currentBalance = baseAccountSize + realizedPnl - withdrawnAmount;
-  const todayPnL = realizedPnl; // Simplify for now
+  const todayPnL = realizedPnl;
+
+  // Prop-Firm Rule Percentages (zaroorat ho toh yahan change kar lena)
+  const profitTargetAmount = baseAccountSize * 0.08; // 8% Profit Target
+  const dailyLossLimit = baseAccountSize * 0.05;     // 5% Daily Loss Limit
+  const overallLossLimit = baseAccountSize * 0.10;   // 10% Overall Loss Limit
+
+  // Profit Target Progress
+  const profitTargetPercent = profitTargetAmount > 0
+    ? Math.min(100, Math.max(0, (realizedPnl / profitTargetAmount) * 100))
+    : 0;
+  const profitRemaining = Math.max(0, profitTargetAmount - realizedPnl);
+
+  // Daily Loss Used (Aaj ki date ke closed trades se)
+  const todayStr = new Date().toDateString();
+  const todayNetPnl = closedTrades.reduce((sum, t) => {
+    const tradeDate = t.closedAt || t.updatedAt || t.createdAt;
+    if (tradeDate && new Date(tradeDate).toDateString() === todayStr) {
+      return sum + (Number(t.pnl) || 0);
+    }
+    return sum;
+  }, 0);
+  const dailyLossAmount = todayNetPnl < 0 ? Math.abs(todayNetPnl) : 0;
+  const dailyLossPercent = dailyLossLimit > 0
+    ? Math.min(100, (dailyLossAmount / dailyLossLimit) * 100)
+    : 0;
+
+  // Overall Loss Used (Starting balance se total drawdown)
+  const overallLossAmount = realizedPnl < 0 ? Math.abs(realizedPnl) : 0;
+  const overallLossPercent = overallLossLimit > 0
+    ? Math.min(100, (overallLossAmount / overallLossLimit) * 100)
+    : 0;
+
+  // Dynamic Performance Gauge Ratios
+  const avgTotal = tradeStats.avgWin + tradeStats.avgLoss;
+  const avgWinGauge = avgTotal > 0 ? (tradeStats.avgWin / avgTotal) * 100 : 0;
+  const avgLossGauge = avgTotal > 0 ? (tradeStats.avgLoss / avgTotal) * 100 : 0;
+
+  // --- DYNAMIC EQUITY CURVE CHART ---
+  const sortedTrades = [...closedTrades].sort((a, b) => {
+    const dateA = new Date(a.closedAt || a.updatedAt || a.createdAt || 0).getTime();
+    const dateB = new Date(b.closedAt || b.updatedAt || b.createdAt || 0).getTime();
+    return dateA - dateB;
+  });
+
+  let runningBalance = baseAccountSize;
+  const equityLabels: string[] = ['Start'];
+  const equityPoints: number[] = [baseAccountSize];
+
+  sortedTrades.forEach((t, idx) => {
+    runningBalance += Number(t.pnl) || 0;
+    const d = t.closedAt || t.updatedAt || t.createdAt;
+    const label = d
+      ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : `T${idx + 1}`;
+    equityLabels.push(label);
+    equityPoints.push(Number(runningBalance.toFixed(2)));
+  });
+
+  if (sortedTrades.length === 0) {
+    equityLabels.push('Now');
+    equityPoints.push(baseAccountSize);
+  }
 
   const chartData = {
-    labels: ['May-4', 'May-5', 'May-6', 'May-7', 'May-8'],
+    labels: equityLabels,
     datasets: [
       {
         fill: true,
         label: 'Equity',
-        data: [33, 8, 100, 12, 8], // Dummy chart data
+        data: equityPoints,
         borderColor: '#52b788',
         backgroundColor: 'rgba(82, 183, 136, 0.1)',
         tension: 0.4,
-        pointRadius: 0,
+        pointRadius: 2,
       },
     ],
   };
@@ -219,7 +279,7 @@ const Home: React.FC = () => {
     plugins: { legend: { display: false } },
     scales: {
       x: { grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, ticks: { color: '#64748b' } },
-      y: { grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, ticks: { color: '#64748b', stepSize: 25 } },
+      y: { grid: { display: true, color: '#1a222d', borderDash: [5, 5] }, ticks: { color: '#64748b' } },
     },
   };
 
@@ -251,8 +311,10 @@ const Home: React.FC = () => {
                             <span className="popover-badge">STUDENT</span>
                           </div>
                           <div className="popover-balance">
-                            {/* LIVE BALANCE IN DROPDOWN */}
-                            ${(Number(acc.challengeSize || 0) + realizedPnl - withdrawnAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            ${(selectedAccount?.mt5Id === acc.mt5Id
+                              ? currentBalance
+                              : Number(acc.challengeSize || 0)
+                            ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </div>
                         </div>
                         {selectedAccount?.mt5Id === acc.mt5Id && (
@@ -281,7 +343,6 @@ const Home: React.FC = () => {
           <div className="greeting-flex">
             <div>
               <p className="greeting-text">{greeting}, {currentUser ? currentUser.firstName : "Trader"}</p>
-              {/* 🚨 LIVE BALANCE */}
               <h1 className="balance-text">${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h1>
               <p className="account-badge">
                 {selectedAccount?.challengeSize ? `${selectedAccount.challengeSize / 1000}K ${selectedAccount.challengeType}` : 'No active challenge'} • Student
@@ -295,7 +356,6 @@ const Home: React.FC = () => {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={pulseOutline} /></div>
             <div>
-              {/* 🚨 EQUITY */}
               <h2 className="stat-value">${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</h2>
               <p className="stat-label">EQUITY</p>
             </div>
@@ -303,7 +363,6 @@ const Home: React.FC = () => {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-green-dark"><IonIcon icon={trendingUpOutline} /></div>
             <div>
-              {/* 🚨 LIVE TOTAL PNL */}
               <h2 className={`stat-value ${todayPnL >= 0 ? 'positive' : 'negative'}`} style={{ color: todayPnL >= 0 ? '#4ade80' : '#ef4444' }}>
                 {todayPnL >= 0 ? '+' : ''}${todayPnL.toFixed(2)}
               </h2>
@@ -313,7 +372,6 @@ const Home: React.FC = () => {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-yellow-dark"><IonIcon icon={scaleOutline} /></div>
             <div>
-              {/* 🚨 LIVE PROFIT FACTOR */}
               <h2 className="stat-value">{tradeStats.profitFactor.toFixed(2)}</h2>
               <p className="stat-label">PROFIT FACTOR</p>
             </div>
@@ -321,7 +379,6 @@ const Home: React.FC = () => {
           <div className="stat-card">
             <div className="stat-icon-wrapper bg-purple-dark"><IonIcon icon={swapVerticalOutline} /></div>
             <div>
-              {/* 🚨 LIVE TOTAL TRADES */}
               <h2 className="stat-value">{tradeStats.totalTrades}</h2>
               <p className="stat-label">TRADES</p>
             </div>
@@ -340,10 +397,9 @@ const Home: React.FC = () => {
         <div className="section-container">
           <h2 className="section-title">Performance</h2>
           <div className="performance-card">
-            {/* 🚨 LIVE WIN RATE, AVG WIN & AVG LOSS */}
             <SemiCircleGauge value={tradeStats.winRate} color="#facc15" label={`${tradeStats.winRate.toFixed(1)}%`} subLabel="WIN RATE" />
-            <SemiCircleGauge value={75} color="#4ade80" label={`$${tradeStats.avgWin.toFixed(2)}`} subLabel="AVG WIN" />
-            <SemiCircleGauge value={40} color="#f43f5e" label={`$${tradeStats.avgLoss.toFixed(2)}`} subLabel="AVG LOSS" />
+            <SemiCircleGauge value={avgWinGauge} color="#4ade80" label={`$${tradeStats.avgWin.toFixed(2)}`} subLabel="AVG WIN" />
+            <SemiCircleGauge value={avgLossGauge} color="#f43f5e" label={`$${tradeStats.avgLoss.toFixed(2)}`} subLabel="AVG LOSS" />
           </div>
         </div>
 
@@ -351,7 +407,6 @@ const Home: React.FC = () => {
           <h2 className="section-title">Trade Summary</h2>
           <div className="trade-summary-card">
             <div className="summary-numbers">
-              {/* 🚨 LIVE WINNING/LOSING TRADES COUNT */}
               <div className="num-box"><h2>{tradeStats.winningTrades}</h2><p>WINNING</p></div>
               <div className="num-box"><h2 className="red-text">{tradeStats.losingTrades}</h2><p className="red-text">LOSING</p></div>
               <div className="num-box"><h2>{tradeStats.totalTrades}</h2><p>TOTAL</p></div>
@@ -369,33 +424,48 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* ACCOUNT PROGRESS */}
+        {/* DYNAMIC ACCOUNT PROGRESS */}
         <div className="section-container" style={{ paddingBottom: '100px' }}>
           <h2 className="section-title">Account Progress</h2>
           <div className="progress-card">
             <div className="prog-item">
               <div className="prog-header">
                 <span><IonIcon icon={locateOutline} className="green-text" /> Profit Target</span>
-                <span className="green-text">34.8%</span>
+                <span className="green-text">{profitTargetPercent.toFixed(1)}%</span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-green" style={{ width: '34.8%' }}></div></div>
-              <div className="prog-footer"><span>$325.76 remaining</span><span>Target: $500.00</span></div>
+              <div className="bar-bg"><div className="bar-fill bg-green" style={{ width: `${profitTargetPercent}%` }}></div></div>
+              <div className="prog-footer">
+                <span>{profitRemaining === 0 && profitTargetAmount > 0 ? 'Target Achieved!' : `$${profitRemaining.toFixed(2)} remaining`}</span>
+                <span>Target: ${profitTargetAmount.toFixed(2)}</span>
+              </div>
             </div>
 
             <div className="prog-item mt-3">
               <div className="prog-header">
                 <span><IonIcon icon={shieldCheckmarkOutline} className="red-text" /> Daily Loss Used</span>
-                <span className="yellow-text">69.7%</span>
+                <span className={dailyLossPercent >= 100 ? 'red-text' : 'yellow-text'}>
+                  {dailyLossPercent.toFixed(1)}%{dailyLossPercent >= 100 ? ' (BREACHED)' : ''}
+                </span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-yellow" style={{ width: '69.7%' }}></div></div>
+              <div className="bar-bg"><div className="bar-fill bg-yellow" style={{ width: `${dailyLossPercent}%` }}></div></div>
+              <div className="prog-footer">
+                <span>Used: ${dailyLossAmount.toFixed(2)}</span>
+                <span>Limit: ${dailyLossLimit.toFixed(2)}</span>
+              </div>
             </div>
 
             <div className="prog-item mt-3">
               <div className="prog-header">
                 <span><IonIcon icon={shieldCheckmarkOutline} className="yellow-text" /> Overall Loss Used</span>
-                <span className="yellow-text">34.8%</span>
+                <span className={overallLossPercent >= 100 ? 'red-text' : 'yellow-text'}>
+                  {overallLossPercent.toFixed(1)}%{overallLossPercent >= 100 ? ' (BREACHED)' : ''}
+                </span>
               </div>
-              <div className="bar-bg"><div className="bar-fill bg-orange" style={{ width: '34.8%' }}></div></div>
+              <div className="bar-bg"><div className="bar-fill bg-orange" style={{ width: `${overallLossPercent}%` }}></div></div>
+              <div className="prog-footer">
+                <span>Used: ${overallLossAmount.toFixed(2)}</span>
+                <span>Limit: ${overallLossLimit.toFixed(2)}</span>
+              </div>
             </div>
           </div>
         </div>
